@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 292" width="1200" height="292" role="img" aria-label="OpenIndo AI-Agent and Sandbox Architecture">
+  <defs>
+    <pattern id="adots-light" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#d6d0c2"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="292" rx="14" fill="#f6f3ea"/>
+  <rect width="1200" height="292" rx="14" fill="url(#adots-light)"/>
+  <rect x="1" y="1" width="1198" height="290" rx="13" fill="none" stroke="rgba(17,17,19,0.12)" stroke-width="1.4"/>
+
+  
+    <g transform="translate(36 36)">
+      <rect x="4" y="4" width="254" height="166" rx="10" fill="#111113"/>
+      <rect x="0" y="0" width="254" height="166" rx="10" fill="#ffffff" stroke="#111113" stroke-width="1.4"/>
+      <path d="M1 10 Q1 1 10 1 L244 1 Q253 1 253 10 L253 34 L1 34 Z" fill="#f4f0e4"/>
+      <line x1="1" y1="34" x2="253" y2="34" stroke="rgba(17,17,19,0.12)" stroke-width="1"/>
+      <rect x="14" y="13" width="7" height="7" fill="#52525b" shape-rendering="crispEdges"/>
+      <text x="28" y="21" fill="#52525b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" letter-spacing="1">AI AGENTS</text>
+      <text x="16" y="64" fill="#111113" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="19" font-weight="700" letter-spacing="-0.4">Claude & Codex</text>
+      <text x="16" y="88" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">Reads llms.txt & skills.md</text>
+      <text x="16" y="108" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">Connects mcp.indo.domains</text>
+      <rect x="14" y="126" width="226" height="26" rx="5" fill="#f4f0e4" stroke="rgba(17,17,19,0.12)" stroke-width="1"/>
+      <text x="127" y="143" text-anchor="middle" fill="#111113" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">MCP + 1-Click ?claim=</text>
+    </g>
+
+    <g transform="translate(326 36)">
+      <rect x="4" y="4" width="254" height="166" rx="10" fill="#111113"/>
+      <rect x="0" y="0" width="254" height="166" rx="10" fill="#ffffff" stroke="#111113" stroke-width="1.4"/>
+      <path d="M1 10 Q1 1 10 1 L244 1 Q253 1 253 10 L253 34 L1 34 Z" fill="#f4f0e4"/>
+      <line x1="1" y1="34" x2="253" y2="34" stroke="rgba(17,17,19,0.12)" stroke-width="1"/>
+      <rect x="14" y="13" width="7" height="7" fill="#52525b" shape-rendering="crispEdges"/>
+      <text x="28" y="21" fill="#52525b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" letter-spacing="1">SANDBOXES</text>
+      <text x="16" y="64" fill="#111113" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="19" font-weight="700" letter-spacing="-0.4">Cloud Runners</text>
+      <text x="16" y="88" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">Ephemeral preview builds</text>
+      <text x="16" y="108" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">Runs preview-dns.mjs</text>
+      <rect x="14" y="126" width="226" height="26" rx="5" fill="#f4f0e4" stroke="rgba(17,17,19,0.12)" stroke-width="1"/>
+      <text x="127" y="143" text-anchor="middle" fill="#111113" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">A · CNAME · Custom NS</text>
+    </g>
+
+    <g transform="translate(616 36)">
+      <rect x="4" y="4" width="254" height="166" rx="10" fill="#111113"/>
+      <rect x="0" y="0" width="254" height="166" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+      <path d="M1 10 Q1 1 10 1 L244 1 Q253 1 253 10 L253 34 L1 34 Z" fill="#f4f0e4"/>
+      <line x1="1" y1="34" x2="253" y2="34" stroke="rgba(17,17,19,0.12)" stroke-width="1"/>
+      <rect x="14" y="13" width="7" height="7" fill="#dc2626" shape-rendering="crispEdges"/>
+      <text x="28" y="21" fill="#dc2626" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" letter-spacing="1">REGISTRY</text>
+      <text x="16" y="64" fill="#111113" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="19" font-weight="700" letter-spacing="-0.4">OpenIndo Core</text>
+      <text x="16" y="88" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">GitHub OAuth + Star Check</text>
+      <text x="16" y="108" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">Anycast Edge DNS & RDAP</text>
+      <rect x="14" y="126" width="226" height="26" rx="5" fill="#f4f0e4" stroke="rgba(17,17,19,0.12)" stroke-width="1"/>
+      <text x="127" y="143" text-anchor="middle" fill="#dc2626" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">Powered by indo.domains</text>
+    </g>
+
+    <g transform="translate(906 36)">
+      <rect x="4" y="4" width="254" height="166" rx="10" fill="#111113"/>
+      <rect x="0" y="0" width="254" height="166" rx="10" fill="#ffffff" stroke="#111113" stroke-width="1.4"/>
+      <path d="M1 10 Q1 1 10 1 L244 1 Q253 1 253 10 L253 34 L1 34 Z" fill="#f4f0e4"/>
+      <line x1="1" y1="34" x2="253" y2="34" stroke="rgba(17,17,19,0.12)" stroke-width="1"/>
+      <rect x="14" y="13" width="7" height="7" fill="#52525b" shape-rendering="crispEdges"/>
+      <text x="28" y="21" fill="#52525b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" letter-spacing="1">LIVE EDGE</text>
+      <text x="16" y="64" fill="#111113" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="19" font-weight="700" letter-spacing="-0.4">*.indo.dev</text>
+      <text x="16" y="88" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">Auto-HTTPS Pixel Parked</text>
+      <text x="16" y="108" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">WHOIS Redacted (RFC 9537)</text>
+      <rect x="14" y="126" width="226" height="26" rx="5" fill="#f4f0e4" stroke="rgba(17,17,19,0.12)" stroke-width="1"/>
+      <text x="127" y="143" text-anchor="middle" fill="#111113" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">HTTP/2 Global Edge</text>
+    </g>
+  
+    <g transform="translate(292 118)">
+      <line x1="0" y1="0" x2="26" y2="0" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+      <polygon points="24,-5 33,0 24,5" fill="#dc2626"/>
+    </g>
+  
+    <g transform="translate(582 118)">
+      <line x1="0" y1="0" x2="26" y2="0" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+      <polygon points="24,-5 33,0 24,5" fill="#dc2626"/>
+    </g>
+  
+    <g transform="translate(872 118)">
+      <line x1="0" y1="0" x2="26" y2="0" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+      <polygon points="24,-5 33,0 24,5" fill="#dc2626"/>
+    </g>
+
+  <!-- Bottom Automated Verification Loop Bar -->
+  <g transform="translate(36 226)">
+    <rect x="0" y="0" width="1124" height="42" rx="8" fill="#ffffff" stroke="rgba(17,17,19,0.12)" stroke-width="1.2"/>
+    <rect x="14" y="17" width="8" height="8" fill="#dc2626" shape-rendering="crispEdges"/>
+    <text x="32" y="25" fill="#111113" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">AUTOMATED VERIFICATION LOOP</text>
+    <text x="275" y="25" fill="#52525b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="12.5">examples/catalog-verifier/verify-freshness.mjs audits 259+ free tiers &amp; 64+ Indonesian OSS repos against live docs</text>
+    <text x="1108" y="25" text-anchor="end" fill="#71717a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">MIT · Open Pipeline</text>
+  </g>
+</svg>
