@@ -5,6 +5,7 @@ import { IkonPanah } from './Ikon';
 import { AnycastGlobe, OpenIndoEmblem } from './OpenIndoCanvases';
 import OpenIndoAgentCard from './OpenIndoAgentCard';
 import IndoDevShowcase from './IndoDevShowcase';
+import { GitHubStarBar, GitHubStarModal, hasStarredOpenIndo } from './GitHubStarGate';
 import { useBahasa } from './BahasaProvider';
 import { navigasiUtm } from '@/lib/site';
 import './indodev.css';
@@ -100,6 +101,7 @@ export default function IndoDevPortal() {
   const [claimMsg, setClaimMsg] = useState(null);
   const [handoffDns, setHandoffDns] = useState(null);
   const [badgeCopied, setBadgeCopied] = useState(false);
+  const [starGateOpen, setStarGateOpen] = useState(false);
   const [tiers, setTiers] = useState([
     { key: 'std', labelId: '5 karakter atau lebih', labelEn: '5 characters or more', contoh: 'proyekku.indo.dev', reg: 0, ren: 0 },
     { key: 'short', labelId: '1 sampai 4 karakter', labelEn: '1 to 4 characters', contoh: 'app.indo.dev', reg: null, ren: null, ketId: 'Dicadangkan / minimal 5 karakter', ketEn: 'Reserved / min. 5 characters' },
@@ -164,8 +166,16 @@ export default function IndoDevPortal() {
     }
   }
 
-  async function daftarLangsung() {
+  async function daftarLangsung(skipStarCheck = false) {
     if (!result?.domain) return;
+    if (Number(result.price_create_idr) > 0) {
+      navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(result.domain)}`, { medium: 'indo_dev', content: 'indo-domains' });
+      return;
+    }
+    if (!skipStarCheck && !hasStarredOpenIndo()) {
+      setStarGateOpen(true);
+      return;
+    }
     if (!user) {
       const p = new URLSearchParams({ claim: result.label });
       if (handoffDns) {
@@ -175,10 +185,6 @@ export default function IndoDevPortal() {
       }
       const next = encodeURIComponent(`https://openindo.com/dev/?${p.toString()}`);
       window.location.href = `https://auth.openindo.com/login/google?next=${next}`;
-      return;
-    }
-    if (Number(result.price_create_idr) > 0) {
-      navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(result.domain)}`, { medium: 'indo_dev', content: 'indo-domains' });
       return;
     }
     setClaiming(true);
@@ -215,6 +221,18 @@ export default function IndoDevPortal() {
         <a href="/dev/policies/">{t('Kebijakan', 'Policies')}</a>
         <a href="/dev/report/">{t('Lapor Penyalahgunaan', 'Report Abuse')}</a>
       </div>
+
+      <GitHubStarBar />
+
+      <GitHubStarModal
+        open={starGateOpen}
+        domain={result?.domain || ''}
+        onClose={() => setStarGateOpen(false)}
+        onProceed={() => {
+          setStarGateOpen(false);
+          daftarLangsung(true);
+        }}
+      />
 
       <section className="rs-hero" style={{ paddingTop: 10 }}>
         <div>
@@ -322,7 +340,7 @@ export default function IndoDevPortal() {
               </div>
               <div className="dev-res-actions">
                 {result.available ? (
-                  <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={daftarLangsung}>
+                  <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={() => daftarLangsung(false)}>
                     {claiming ? 'Mendaftarkan...' : user ? (Number(result.price_create_idr) === 0 ? 'Klaim gratis sekarang' : 'Checkout di indo.domains') : 'Masuk & daftarkan'}
                   </button>
                 ) : (

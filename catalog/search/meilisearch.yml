@@ -1,5 +1,5 @@
 name: Meilisearch
-url: https://www.meilisearch.com
+url: https://github.com/meilisearch/meilisearch
 category: search
 summary: Mesin pencari open-source dengan toleransi salah ketik dan hybrid search.
 highlight: "MIT"

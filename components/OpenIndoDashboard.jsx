@@ -6,6 +6,7 @@ import { IkonGoogle, IkonKeluar } from './Ikon';
 import TombolTema from './TombolTema';
 import { TombolBahasa, useBahasa } from './BahasaProvider';
 import OpenIndoAgentCard from './OpenIndoAgentCard';
+import { GitHubStarModal, hasStarredOpenIndo } from './GitHubStarGate';
 import SyncBridge from './SyncBridge';
 import OpenIndoTopologyCanvas from './OpenIndoTopologyCanvas';
 import { navigasiUtm } from '@/lib/site';
@@ -515,6 +516,7 @@ export default function OpenIndoDashboard() {
   const [regResult, setRegResult] = useState(null);
   const [regErr, setRegErr] = useState('');
   const [claiming, setClaiming] = useState(false);
+  const [starGateOpen, setStarGateOpen] = useState(false);
 
   const me = packData?.me || null;
 
@@ -592,10 +594,14 @@ export default function OpenIndoDashboard() {
     }
   }
 
-  async function daftarIndoDev() {
+  async function daftarIndoDev(skipStarCheck = false) {
     if (!regResult?.domain) return;
     if (Number(regResult.price_create_idr) > 0) {
       navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(regResult.domain)}`, { medium: 'dashboard', content: 'indo-domains' });
+      return;
+    }
+    if (!skipStarCheck && !hasStarredOpenIndo()) {
+      setStarGateOpen(true);
       return;
     }
     setClaiming(true);
@@ -1064,7 +1070,7 @@ export default function OpenIndoDashboard() {
                     </div>
                     <div className="dev-res-actions">
                       {regResult.available ? (
-                        <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={daftarIndoDev}>
+                        <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={() => daftarIndoDev(false)}>
                           {claiming ? t('Mendaftarkan...', 'Registering...') : Number(regResult.price_create_idr) === 0 ? t('Klaim gratis sekarang', 'Claim free now') : t('Checkout di indo.domains', 'Checkout on indo.domains')}
                         </button>
                       ) : (
@@ -1151,6 +1157,15 @@ export default function OpenIndoDashboard() {
           </div>
         </div>
       )}
+      <GitHubStarModal
+        open={starGateOpen}
+        domain={regResult?.domain || ''}
+        onClose={() => setStarGateOpen(false)}
+        onProceed={() => {
+          setStarGateOpen(false);
+          daftarIndoDev(true);
+        }}
+      />
     </div>
   );
 }
