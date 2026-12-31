@@ -34,7 +34,7 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/impact-strip-dark.svg">
       <source media="(prefers-color-scheme: light)" srcset=".github/assets/impact-strip-light.svg">
-      <img alt="OpenIndo Ecosystem Telemetry" src=".github/assets/impact-strip-dark.svg" width="100%">
+      <img alt="Ringkasan komunitas OpenIndo" src=".github/assets/impact-strip-dark.svg" width="100%">
     </picture>
   </a>
 </p>
@@ -86,7 +86,7 @@
 ## Dokumentasi & Tata Kelola Repo
 
 - Arsitektur sistem: [ARCHITECTURE.md](ARCHITECTURE.md)
-- Peta jalan & OSS Grants: [ROADMAP.md](ROADMAP.md)
+- Peta jalan pengembangan: [ROADMAP.md](ROADMAP.md)
 - Catatan rilis: [CHANGELOG.md](CHANGELOG.md)
 - Tata kelola & kontribusi: [GOVERNANCE.md](GOVERNANCE.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 - Keamanan, kode etik & dukungan: [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SUPPORT.md](SUPPORT.md)

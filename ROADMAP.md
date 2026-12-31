@@ -1,6 +1,6 @@
 # OpenIndo Roadmap
 
-OpenIndo is developed in the open for Indonesian and global developers. Below is our active engineering roadmap and how ecosystem OSS grants accelerate each milestone.
+OpenIndo is developed in the open for Indonesian and global developers. Below is our active engineering roadmap.
 
 ## Shipped (2026)
 
@@ -13,10 +13,10 @@ OpenIndo is developed in the open for Indonesian and global developers. Below is
 
 ## Q1 2027 (In Progress)
 
-- [ ] **Automated Catalog Freshness Pipeline (AI Search OSS)**: Run scheduled AI web-search verification against official pricing pages for all 259+ services in `catalog/` and open automated PRs when free-tier limits change.
-- [ ] **Ephemeral Sandbox Preview Integration (Cloud Sandboxes OSS)**: Turnkey templates for spinning up isolated preview builds with automatic `<pr-id>.indo.dev` DNS provisioning.
+- [ ] **Automated Catalog Freshness Pipeline**: Run scheduled web-search verification against official pricing pages for all 259+ services in `catalog/` and open automated PRs when free-tier limits change.
+- [ ] **Ephemeral Sandbox Preview Integration**: Turnkey templates for spinning up isolated preview builds with automatic `<pr-id>.indo.dev` DNS provisioning.
 - [ ] **PR-Driven Featured Showcase**: Allow `.indo.dev` builders to submit project descriptions & screenshots via PR to be featured on `/dev/#direktori`.
-- [ ] **Agentic PR Triage & Contributor Bot (Claude OSS / Codex OSS)**: Automated schema validation, duplicate URL detection, and helpful review feedback on community PRs.
+- [ ] **Automated PR Triage & Contributor Bot**: Schema validation, duplicate URL detection, and automated review feedback on community PRs.
 
 ## Q2 2027 (Planned)
 
