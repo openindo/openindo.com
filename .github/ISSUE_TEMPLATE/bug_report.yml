@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a bug on openindo.com, .indo.dev portal, DNS presets, or scripts
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Affected URL or Command
+      placeholder: "https://openindo.com/dev/ or curl https://whois.indo.dev/..."
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See error ...
+    validations:
+      required: true

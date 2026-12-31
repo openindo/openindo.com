@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://openindo.com/dev/"><strong>Portal .indo.dev</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://openindo.com/#starter-pack"><strong>Starter Pack</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/dev/whois/"><strong>WHOIS &amp; RDAP</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/llms.txt"><strong>llms.txt</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/wall/"><strong>Dinding Nusantara</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
@@ -26,17 +27,24 @@
 
 > **Klaim `.indo.dev` gratis tahun pertama:** Klik ⭐ Star repo ini, login GitHub di **[openindo.com/dev](https://openindo.com/dev/)**, lalu klaim nama `.indo.dev` (minimal 5 huruf) langsung aktif.
 
+## Rekam Jejak Komunitas & Starter Pack Vol. 1
+
+- **Starter Pack Vol. 1 & Domain `.id` Gratis**: Bersama **[indo.domains](https://indo.domains/?utm_source=openindo-github)**, ratusan developer Indonesia telah mengklaim domain gratis dan memamerkannya secara organik.
+- **Ratusan Postingan Nyata di Threads**: Lihat langsung developer Indonesia berbagi domain dari `indo.domains` & OpenIndo:
+  - 👉 **[Lihat ratusan postingan `"indo.domains"` di Threads](https://www.threads.com/search?q=indo.domains&serp_type=default)**
+- **Ekosistem Terbuka**: `259+` layanan free tier di `20` kategori ([openindo.com/free](https://openindo.com/free/)), `64+` proyek open-source Indonesia ([openindo.com/open-source](https://openindo.com/open-source/)), dan `88+` kota di Dinding Nusantara ([openindo.com/wall](https://openindo.com/wall/)).
+
 ## Terhubung ke AI Coding Agents (MCP, `llms.txt` & `skills.md`)
 
 <table>
   <tr>
-    <td align="center" valign="top" width="14%"><img src="public/brands/claude.png" width="38" height="38" alt="Claude Code"><br><sub><strong>Claude Code</strong></sub></td>
-    <td align="center" valign="top" width="14%"><img src="public/brands/codex.svg" width="38" height="38" alt="OpenAI Codex"><br><sub><strong>OpenAI Codex</strong></sub></td>
-    <td align="center" valign="top" width="14%"><img src="public/brands/cursor.png" width="38" height="38" alt="Cursor"><br><sub><strong>Cursor</strong></sub></td>
-    <td align="center" valign="top" width="14%"><img src="public/brands/antigravity.png" width="38" height="38" alt="Antigravity"><br><sub><strong>Antigravity</strong></sub></td>
-    <td align="center" valign="top" width="14%"><img src="public/brands/gemini.png" width="38" height="38" alt="Gemini CLI"><br><sub><strong>Gemini CLI</strong></sub></td>
-    <td align="center" valign="top" width="14%"><img src="public/brands/opencode.png" width="38" height="38" alt="OpenCode"><br><sub><strong>OpenCode</strong></sub></td>
-    <td align="center" valign="top" width="14%"><img src="public/brands/openclaw.svg" width="38" height="38" alt="OpenClaw"><br><sub><strong>OpenClaw</strong></sub></td>
+    <td align="center" valign="top" width="14%"><a href="https://claude.ai/code"><img src="public/brands/claude.png" width="38" height="38" alt="Claude Code"><br><sub><strong>Claude Code</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://openai.com/codex/"><img src="public/brands/codex.svg" width="38" height="38" alt="OpenAI Codex"><br><sub><strong>OpenAI Codex</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://cursor.com"><img src="public/brands/cursor.png" width="38" height="38" alt="Cursor"><br><sub><strong>Cursor</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://antigravity.google"><img src="public/brands/antigravity.png" width="38" height="38" alt="Antigravity"><br><sub><strong>Antigravity</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://github.com/google-gemini/gemini-cli"><img src="public/brands/gemini.png" width="38" height="38" alt="Gemini CLI"><br><sub><strong>Gemini CLI</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://opencode.ai"><img src="public/brands/opencode.png" width="38" height="38" alt="OpenCode"><br><sub><strong>OpenCode</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://openclaw.ai"><img src="public/brands/openclaw.svg" width="38" height="38" alt="OpenClaw"><br><sub><strong>OpenClaw</strong></sub></a></td>
   </tr>
 </table>
 
@@ -44,43 +52,32 @@
 
 <table>
   <tr>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/vercel.png" width="32" height="32" alt="Vercel"><br><sub>Vercel</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/cloudflare-pages.png" width="32" height="32" alt="Cloudflare Pages"><br><sub>CF Pages</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/cloudflare-workers.png" width="32" height="32" alt="Cloudflare Workers"><br><sub>CF Workers</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/github-pages.png" width="32" height="32" alt="GitHub Pages"><br><sub>GitHub Pages</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/netlify.png" width="32" height="32" alt="Netlify"><br><sub>Netlify</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/railway.png" width="32" height="32" alt="Railway"><br><sub>Railway</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/render.svg" width="32" height="32" alt="Render"><br><sub>Render</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/fly-io.png" width="32" height="32" alt="Fly.io"><br><sub>Fly.io</sub></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://vercel.com"><img src="public/logos/vercel.png" width="32" height="32" alt="Vercel"><br><sub>Vercel</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://pages.cloudflare.com"><img src="public/logos/cloudflare-pages.png" width="32" height="32" alt="Cloudflare Pages"><br><sub>CF Pages</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://workers.cloudflare.com"><img src="public/logos/cloudflare-workers.png" width="32" height="32" alt="Cloudflare Workers"><br><sub>CF Workers</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://pages.github.com"><img src="public/logos/github-pages.png" width="32" height="32" alt="GitHub Pages"><br><sub>GitHub Pages</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://www.netlify.com"><img src="public/logos/netlify.png" width="32" height="32" alt="Netlify"><br><sub>Netlify</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://railway.com"><img src="public/logos/railway.png" width="32" height="32" alt="Railway"><br><sub>Railway</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://render.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-render-dark.svg"><img src="public/logos/render.svg" width="32" height="32" alt="Render"></picture><br><sub>Render</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://fly.io"><img src="public/logos/fly-io.png" width="32" height="32" alt="Fly.io"><br><sub>Fly.io</sub></a></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/modal.png" width="32" height="32" alt="Modal"><br><sub>Modal</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/github-codespaces.png" width="32" height="32" alt="GitHub Codespaces"><br><sub>Codespaces</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/deno-deploy.png" width="32" height="32" alt="Deno Deploy"><br><sub>Deno Deploy</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/coolify.png" width="32" height="32" alt="Coolify"><br><sub>Coolify</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/cloudflare-dns.png" width="32" height="32" alt="Cloudflare DNS"><br><sub>Anycast DNS</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/bunny-net.png" width="32" height="32" alt="Bunny DNS"><br><sub>Bunny DNS</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/supabase.png" width="32" height="32" alt="Supabase"><br><sub>Supabase</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/neon.png" width="32" height="32" alt="Neon"><br><sub>Neon</sub></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://modal.com"><img src="public/logos/modal.png" width="32" height="32" alt="Modal"><br><sub>Modal</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://github.com/features/codespaces"><img src="public/logos/github-codespaces.png" width="32" height="32" alt="GitHub Codespaces"><br><sub>Codespaces</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://deno.com/deploy"><img src="public/logos/deno-deploy.png" width="32" height="32" alt="Deno Deploy"><br><sub>Deno Deploy</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://coolify.io"><img src="public/logos/coolify.png" width="32" height="32" alt="Coolify"><br><sub>Coolify</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://www.cloudflare.com/dns/"><img src="public/logos/cloudflare-dns.png" width="32" height="32" alt="Cloudflare DNS"><br><sub>Anycast DNS</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://bunny.net/dns/"><img src="public/logos/bunny-net.png" width="32" height="32" alt="Bunny DNS"><br><sub>Bunny DNS</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://supabase.com"><img src="public/logos/supabase.png" width="32" height="32" alt="Supabase"><br><sub>Supabase</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://neon.com"><img src="public/logos/neon.png" width="32" height="32" alt="Neon"><br><sub>Neon</sub></a></td>
   </tr>
 </table>
 
-## Mulai Cepat 30 Detik
+## Dokumentasi & Tata Kelola Repo
 
-```bash
-# Hubungkan MCP di Claude Code atau Codex
-claude mcp add --transport http indo-domains https://mcp.indo.domains/mcp
-codex mcp add indo-domains --url https://mcp.indo.domains/mcp
-
-# Cek ketersediaan & WHOIS/RDAP tanpa login
-curl -s "https://registry.openindo.com/api/check?name=proyekku.indo.dev"
-curl -s https://whois.indo.dev/proyekku.indo.dev
-curl -s https://rdap.indo.dev/domain/proyekku.indo.dev
-```
-
-## Kontribusi & Keamanan
-
-- Panduan kontribusi: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Kebijakan keamanan & lapor penyalahgunaan: [SECURITY.md](SECURITY.md)
-- Kode etik komunitas: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- Arsitektur sistem: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Peta jalan & OSS Grants: [ROADMAP.md](ROADMAP.md)
+- Catatan rilis: [CHANGELOG.md](CHANGELOG.md)
+- Tata kelola & kontribusi: [GOVERNANCE.md](GOVERNANCE.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
+- Keamanan, kode etik & dukungan: [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SUPPORT.md](SUPPORT.md)
 - Lisensi: [MIT License](LICENSE)
