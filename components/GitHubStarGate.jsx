@@ -192,6 +192,35 @@ export function GitHubStarModal({
     };
   }, [open, connected, starred, waitingStar, verifyAndClaim]);
 
+  const [starring, setStarring] = useState(false);
+
+  async function oneClickStar(e) {
+    e.preventDefault();
+    if (starring) return;
+    setErrMsg('');
+    setStarring(true);
+    try {
+      const r = await fetch('/api/openindo/github/star', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d?.ok && d?.starred) {
+        if (onStatusChange) onStatusChange({ connected: true, login: d.login || githubStatus?.login, starred: true });
+        proceededRef.current = true;
+        setWaitingStar(false);
+        onProceed();
+        return;
+      }
+      // Fallback jika token OAuth lama belum punya scope public_repo: buka popup GitHub + auto-detect
+      openGitHubStarPopup(e);
+    } catch {
+      openGitHubStarPopup(e);
+    } finally {
+      setStarring(false);
+    }
+  }
+
   function openGitHubStarPopup(e) {
     e.preventDefault();
     setErrMsg('');
@@ -294,20 +323,21 @@ export function GitHubStarModal({
             </a>
           ) : (
             <>
-              <a
-                href={OPENINDO_REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 className="btn btn-primary gh-modal-btn"
-                onClick={openGitHubStarPopup}
+                disabled={starring}
+                onClick={oneClickStar}
               >
                 <IkonGithub size={16} />
                 <span>
-                  {waitingStar
-                    ? t('Menunggu ⭐ Star... (Buka GitHub lagi)', 'Waiting for ⭐ Star... (Reopen GitHub)')
-                    : t('Klik ⭐ Star openindo/openindo.com (1-Klik)', 'Click ⭐ Star openindo/openindo.com (1-Click)')}
+                  {starring
+                    ? t('Memberi ⭐ Star di GitHub...', 'Starring repo on GitHub...')
+                    : waitingStar
+                      ? t('Menunggu ⭐ Star... (Coba 1-Klik lagi)', 'Waiting for ⭐ Star... (Try 1-Click again)')
+                      : t('⭐ 1-Klik Star openindo/openindo.com', '⭐ 1-Click Star openindo/openindo.com')}
                 </span>
-              </a>
+              </button>
 
               <button
                 type="button"

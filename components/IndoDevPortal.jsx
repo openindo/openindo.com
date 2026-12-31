@@ -121,6 +121,7 @@ export default function IndoDevPortal() {
   const [starGateOpen, setStarGateOpen] = useState(false);
   const [ghStatus, setGhStatus] = useState(null);
   const [autoStartPending, setAutoStartPending] = useState(false);
+  const [claimVia, setClaimVia] = useState('openindo');
   const [tiers, setTiers] = useState([
     { key: 'std', labelId: '5 karakter atau lebih', labelEn: '5 characters or more', contoh: 'proyekku.indo.dev', reg: 0, ren: 0 },
     { key: 'short', labelId: '1 sampai 4 karakter', labelEn: '1 to 4 characters', contoh: 'app.indo.dev', reg: null, ren: null, ketId: 'Dicadangkan / minimal 5 karakter', ketEn: 'Reserved / min. 5 characters' },
@@ -192,6 +193,23 @@ export default function IndoDevPortal() {
     }
   }
 
+  useEffect(() => {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const utmSrc = String(qs.get('utm_source') || '').toLowerCase();
+      if (utmSrc.includes('tanpacoding')) {
+        setClaimVia('tanpacoding');
+        sessionStorage.setItem('oi_claim_via', 'tanpacoding');
+      } else if (utmSrc.includes('indodomains') || utmSrc.includes('indo.domains')) {
+        setClaimVia('indodomains');
+        sessionStorage.setItem('oi_claim_via', 'indodomains');
+      } else {
+        const saved = sessionStorage.getItem('oi_claim_via');
+        if (saved === 'tanpacoding' || saved === 'indodomains') setClaimVia(saved);
+      }
+    } catch {}
+  }, []);
+
   // Auto-resume setelah balik dari OAuth GitHub (?claim=<slug>&autostart=1)
   useEffect(() => {
     if (!autoStartPending || !result?.available || Number(result.price_create_idr) > 0) return;
@@ -220,7 +238,7 @@ export default function IndoDevPortal() {
       const r = await fetch('/api/domains/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ domain_name: result.domain, duration_years: 1 }),
+        body: JSON.stringify({ domain_name: result.domain, duration_years: 1, via: claimVia }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {

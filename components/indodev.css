@@ -631,7 +631,49 @@
   height: 8px;
   border-radius: 999px;
   background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+  animation: expPulse 1.8s ease-in-out infinite;
+}
+@keyframes expPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); opacity: 1; }
+  50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.06); opacity: 0.72; }
+}
+.exp-row.is-new {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.06);
+}
+.exp-via-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.exp-via-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  color: var(--muted-fg);
+  white-space: nowrap;
+}
+.exp-via-badge img,
+.exp-via-badge svg {
+  flex-shrink: 0;
+  display: block;
+}
+.exp-via-tc {
+  border-color: rgba(34, 197, 94, 0.28);
+}
+.exp-via-oi {
+  border-color: rgba(239, 51, 64, 0.26);
+}
+.exp-via-id {
+  border-color: rgba(59, 130, 246, 0.28);
 }
 .exp-title {
   margin: 0;

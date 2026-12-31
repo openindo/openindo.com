@@ -1,19 +1,27 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBahasa } from './BahasaProvider';
 import './indodev.css';
 
-function fmtDate(ms, isEn) {
+function fmtDateTimeSec(ms, isEn) {
   if (!ms) return '–';
   const d = new Date(Number(ms));
   if (Number.isNaN(d.getTime())) return '–';
-  return d.toLocaleDateString(isEn ? 'en-US' : 'id-ID', {
+  const tgl = d.toLocaleDateString(isEn ? 'en-US' : 'id-ID', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
     timeZone: 'Asia/Jakarta',
   });
+  const jam = d.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta',
+  }).replace(/\./g, ':');
+  return `${tgl} · ${jam} WIB`;
 }
 
 function fmtClock(ms) {
@@ -24,8 +32,45 @@ function fmtClock(ms) {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
+    hour12: false,
     timeZone: 'Asia/Jakarta',
-  }) + ' WIB';
+  }).replace(/\./g, ':') + ' WIB';
+}
+
+function ViaBadge({ via }) {
+  if (via === 'tanpacoding') {
+    return (
+      <span className="exp-via-badge exp-via-tc" title="Terdaftar lewat tanpacoding.com">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="4" width="10" height="8" fill="#22c55e" />
+          <rect x="5" y="2" width="2" height="2" fill="#22c55e" />
+          <rect x="9" y="2" width="2" height="2" fill="#22c55e" />
+          <rect x="5" y="7" width="2" height="2" fill="#ffffff" />
+          <rect x="9" y="7" width="2" height="2" fill="#ffffff" />
+          <rect x="6" y="7" width="1" height="1" fill="#09090b" />
+          <rect x="10" y="7" width="1" height="1" fill="#09090b" />
+        </svg>
+        <span>via tanpacoding</span>
+      </span>
+    );
+  }
+  if (via === 'indodomains') {
+    return (
+      <span className="exp-via-badge exp-via-id" title="Terdaftar lewat indo.domains">
+        <img src="/aset/indo-domains-ikon.svg" alt="" width="13" height="13" />
+        <span>via indo.domains</span>
+      </span>
+    );
+  }
+  return (
+    <span className="exp-via-badge exp-via-oi" title="Terdaftar lewat openindo.com">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="2.4" />
+        <circle cx="17.2" cy="6.8" r="2.6" fill="#ef3340" />
+      </svg>
+      <span>via OpenIndo</span>
+    </span>
+  );
 }
 
 function OwnerAvatar({ owner, size = 28 }) {
@@ -54,27 +99,61 @@ export default function ExploreDomains() {
   const { isEn, t } = useBahasa();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState('all'); // all | live | parked
+  const [viaFilter, setViaFilter] = useState('all'); // all | openindo | tanpacoding | indodomains
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all'); // all | builders
+  const [clockMs, setClockMs] = useState(() => Date.now());
+  const [newSet, setNewSet] = useState(() => new Set());
+  const seenRef = useRef(null);
 
   const load = useCallback(async (force = false) => {
-    if (force) setRefreshing(true);
     try {
       const r = await fetch(`/api/openindo/explore${force ? '?refresh=1' : ''}`, { cache: 'no-store' });
       const d = await r.json().catch(() => null);
-      if (r.ok && d?.ok) setData(d);
+      if (r.ok && d?.ok) {
+        const incoming = Array.isArray(d.domains) ? d.domains : [];
+        if (seenRef.current) {
+          const fresh = [];
+          for (const item of incoming) {
+            if (!seenRef.current.has(item.domain)) {
+              fresh.push(item.domain);
+              seenRef.current.add(item.domain);
+            }
+          }
+          if (fresh.length > 0) {
+            setNewSet((prev) => {
+              const next = new Set(prev);
+              for (const dom of fresh) next.add(dom);
+              return next;
+            });
+            setTimeout(() => {
+              setNewSet((prev) => {
+                const next = new Set(prev);
+                for (const dom of fresh) next.delete(dom);
+                return next;
+              });
+            }, 12000);
+          }
+        } else {
+          seenRef.current = new Set(incoming.map((x) => x.domain));
+        }
+        setData(d);
+      }
     } catch { /* ignore */ } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, []);
 
+  // Realtime auto-poll tiap 5 detik tanpa refresh + jam hidup tiap 1 detik
   useEffect(() => {
-    load(false);
-    const id = setInterval(() => load(false), 30000);
-    return () => clearInterval(id);
+    load(true);
+    const pollId = setInterval(() => load(false), 5000);
+    const clkId = setInterval(() => setClockMs(Date.now()), 1000);
+    return () => {
+      clearInterval(pollId);
+      clearInterval(clkId);
+    };
   }, [load]);
 
   const domains = useMemo(() => (Array.isArray(data?.domains) ? data.domains : []), [data]);
@@ -88,10 +167,12 @@ export default function ExploreDomains() {
     return domains.filter((item) => {
       if (filter === 'live' && !item.is_live) return false;
       if (filter === 'parked' && item.is_live) return false;
+      if (viaFilter !== 'all' && (item.via || 'openindo') !== viaFilter) return false;
       if (!q) return true;
       const hay = [
         item.domain,
         item.label,
+        item.via,
         item.owner?.name,
         item.owner?.handle,
         item.owner?.github_login,
@@ -99,7 +180,7 @@ export default function ExploreDomains() {
       ].filter(Boolean).join(' ').toLowerCase();
       return hay.includes(q);
     });
-  }, [domains, filter, query]);
+  }, [domains, filter, viaFilter, query]);
 
   return (
     <div className="dev-page exp-page">
@@ -107,18 +188,11 @@ export default function ExploreDomains() {
         <div className="exp-hero-top">
           <span className="rs-pill">
             <span className="exp-live-dot" aria-hidden="true" />
-            {t('Realtime · Diperbarui otomatis', 'Realtime · Auto-updated')}
-            {data?.updated_at ? <span className="mono" style={{ opacity: 0.72 }}>· {fmtClock(data.updated_at)}</span> : null}
+            <strong>LIVE</strong>
+            <span>· {t('Realtime otomatis tanpa refresh', 'Realtime auto-stream')}</span>
+            <span className="mono" style={{ opacity: 0.8 }}>· {fmtClock(clockMs)}</span>
           </span>
           <div className="exp-hero-actions">
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              onClick={() => load(true)}
-              disabled={refreshing}
-            >
-              {refreshing ? t('Memperbarui...', 'Refreshing...') : t('Muat ulang', 'Refresh')}
-            </button>
             <a className="rs-btn-chrome rs-btn-sm" href="/dev/">
               {t('+ Klaim .indo.dev', '+ Claim .indo.dev')}
             </a>
@@ -128,8 +202,8 @@ export default function ExploreDomains() {
         <h1 className="exp-title">{t('Explore Domain .indo.dev & Top Builders', 'Explore .indo.dev Domains & Top Builders')}</h1>
         <p className="exp-sub">
           {t(
-            'Semua domain .indo.dev yang terdaftar secara realtime beserta pemilik dan tanggal daftarnya. Urutan Top Builders hanya dihitung dari situs aktif (DNS atau Custom NS terpasang), bukan sekadar jumlah domain parkir.',
-            'All registered .indo.dev domains in realtime with owners and registration dates. Top Builders are ranked strictly by active sites (configured DNS or Custom NS), never by idle parked domains.'
+            'Semua domain .indo.dev yang terdaftar tampil realtime beserta sumber (OpenIndo, tanpacoding, indo.domains), pemilik, dan waktu daftar sampai detiknya. Urutan Top Builders hanya dihitung dari situs aktif.',
+            'All registered .indo.dev domains stream live with source badges (OpenIndo, tanpacoding, indo.domains), owners, and exact timestamps. Top Builders are ranked strictly by active sites.'
           )}
         </p>
 
@@ -300,7 +374,7 @@ export default function ExploreDomains() {
             <div>
               <h2>{t('Semua Domain Terdaftar', 'All Registered Domains')}</h2>
               <p className="exp-sec-note">
-                {t('Urutan terbaru daftar di atas. Klik pemilik untuk melihat profil dan semua domainnya.', 'Newest registrations first. Click any owner to open their profile and domains.')}
+                {t('Domain baru otomatis muncul di paling atas tanpa refresh. Klik pemilik untuk melihat profilnya.', 'New domains stream to the top automatically without refreshing. Click any owner to open their profile.')}
               </p>
             </div>
             <div className="exp-controls">
@@ -338,6 +412,24 @@ export default function ExploreDomains() {
             </div>
           </div>
 
+          <div className="exp-via-filter" role="tablist" aria-label={t('Filter sumber pendaftaran', 'Filter registration source')}>
+            {[
+              { id: 'all', label: t('Semua sumber', 'All sources') },
+              { id: 'openindo', label: 'OpenIndo' },
+              { id: 'tanpacoding', label: 'tanpacoding' },
+              { id: 'indodomains', label: 'indo.domains' },
+            ].map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                className={`dev-sc-tab${viaFilter === v.id ? ' is-active' : ''}`}
+                onClick={() => setViaFilter(v.id)}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+
           {loading ? (
             <div className="exp-list">
               {[1, 2, 3, 4].map((n) => (
@@ -360,8 +452,9 @@ export default function ExploreDomains() {
                   : item.is_live
                     ? (item.record_types?.length ? item.record_types.join(' · ') : 'DNS Aktif')
                     : t('Halaman parkir', 'Parked page');
+                const isNew = newSet.has(item.domain);
                 return (
-                  <div key={item.domain} className="exp-row">
+                  <div key={item.domain} className={`exp-row${isNew ? ' is-new' : ''}`}>
                     <div className="exp-row-main">
                       <a
                         href={`https://${item.domain}`}
@@ -375,6 +468,7 @@ export default function ExploreDomains() {
                       <span className={`dev-sc-badge${item.is_live ? ' is-live' : ''}`}>
                         {item.is_live ? t('Situs Aktif', 'Active Site') : t('Parkir', 'Parked')}
                       </span>
+                      <ViaBadge via={item.via || 'openindo'} />
                       <span className="exp-row-dns mono">{dnsLabel}</span>
                     </div>
 
@@ -388,8 +482,8 @@ export default function ExploreDomains() {
                     </div>
 
                     <div className="exp-row-dates mono">
-                      <span title={t('Tanggal terdaftar', 'Registered date')}>
-                        {t('Daftar', 'Reg')} {fmtDate(item.registered_at, isEn)}
+                      <span title={t('Waktu terdaftar (WIB)', 'Registered timestamp (WIB)')}>
+                        {fmtDateTimeSec(item.registered_at, isEn)}
                       </span>
                       <a href={`/dev/whois/?d=${encodeURIComponent(item.domain)}`} className="exp-row-link">
                         WHOIS
