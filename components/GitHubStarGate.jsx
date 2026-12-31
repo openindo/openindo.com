@@ -77,10 +77,10 @@ export function GitHubStarBar({ githubStatus = null }) {
       <div className="gh-star-ribbon-left">
         <span className="gh-star-icon"><IkonGithub size={16} /></span>
         <p className="gh-star-ribbon-text">
-          <strong>{t('Cara klaim gratis:', 'How to claim free:')}</strong>{' '}
+          <strong>{t('Unlimited gratis (⭐ Star GitHub):', 'Unlimited free (⭐ GitHub Star):')}</strong>{' '}
           {isVerifiedStar
-            ? t(`Akun @${githubStatus.login} sudah ⭐ Star. Tinggal pilih nama & klaim 1-klik!`, `Account @${githubStatus.login} verified starred. Pick any name & claim in 1 click!`)
-            : t('Pilih nama .indo.dev → Login GitHub → Klik ⭐ Star repo (otomatis terdeteksi & langsung aktif).', 'Pick a .indo.dev name → Sign in with GitHub → Click ⭐ Star (auto-verified & instant claim).')}
+            ? t(`Akun @${githubStatus.login} sudah ⭐ Star. Klaim unlimited domain .indo.dev (5+ huruf) dalam 1 klik!`, `Account @${githubStatus.login} verified starred. Claim unlimited .indo.dev domains (5+ chars) in 1 click!`)
+            : t('Pilih nama .indo.dev → Login GitHub → Klik ⭐ Star repo untuk klaim unlimited domain gratis (otomatis terdeteksi).', 'Pick a .indo.dev name → Sign in with GitHub → Click ⭐ Star to unlock unlimited free claims (auto-verified).')}
         </p>
       </div>
       <div className="gh-star-ribbon-right">

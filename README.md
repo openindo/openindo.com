@@ -36,7 +36,7 @@
 
 **OpenIndo** is an open-source, **AI-agent and sandbox-native developer infrastructure and community registry** for Indonesia, operated openly with **[indo.domains](https://indo.domains/?utm_source=openindo-github)** as Founding Registrar Partner.
 
-> **Claim your free `.indo.dev` domain:** Star this repository, sign in with GitHub at **[openindo.com/dev](https://openindo.com/dev/)**, and claim any available 5+ character `.indo.dev` domain free for year 1 (verified live via GitHub API).
+> **Claim unlimited free `.indo.dev` domains:** Star this repository, sign in with GitHub at **[openindo.com/dev](https://openindo.com/dev/)**, and claim unlimited available 5+ character `.indo.dev` domains free for year 1 (verified live via GitHub API).
 
 ---
 

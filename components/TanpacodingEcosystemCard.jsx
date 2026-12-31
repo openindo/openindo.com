@@ -57,8 +57,8 @@ export default function TanpacodingEcosystemCard({ source = 'home', githubLogin 
             </div>
             <p>
               {t(
-                'Klaim .indo.dev gratis tahun pertama (login GitHub + ⭐ Star), pasang 9 preset DNS 1-klik atau Custom NS, dan langsung dapat halaman parkir HTTPS pixel.',
-                'Claim a free first-year .indo.dev domain (GitHub login + ⭐ Star), apply 9 one-click DNS presets or Custom NS, and get an automatic HTTPS pixel parked page.'
+                'Klaim unlimited .indo.dev gratis tahun pertama (login GitHub + ⭐ Star), pasang 9 preset DNS 1-klik atau Custom NS, dan langsung dapat halaman parkir HTTPS pixel.',
+                'Claim unlimited free first-year .indo.dev domains (GitHub login + ⭐ Star), apply 9 one-click DNS presets or Custom NS, and get automatic HTTPS pixel parked pages.'
               )}
             </p>
           </div>

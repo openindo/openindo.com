@@ -17,7 +17,7 @@ const CHIPS = ['proyek', 'studio', 'karya', 'warung', 'pelita'];
 const FAQ_ID = [
   [
     'Bagaimana cara klaim .indo.dev gratis?',
-    'Cukup masuk dengan Google, sambungkan GitHub, lalu beri ⭐ Star di repo github.com/openindo/openindo.com. Status Star dicek langsung secara real-time, lalu domain 5+ huruf langsung aktif ke akun OpenIndo dan indo.domains kamu.',
+    'Cukup masuk dengan Google, sambungkan GitHub, lalu beri ⭐ Star di repo github.com/openindo/openindo.com. Status Star dicek langsung secara real-time, lalu kamu bisa klaim unlimited domain .indo.dev (5+ huruf) gratis tahun pertama ke akun OpenIndo dan indo.domains kamu.',
   ],
   [
     'Apa bedanya openindo.com dan tanpacoding.com?',
@@ -44,7 +44,7 @@ const FAQ_ID = [
 const FAQ_EN = [
   [
     'How do I claim a free .indo.dev domain?',
-    'Sign in with Google, connect GitHub, and ⭐ Star github.com/openindo/openindo.com. Your star is verified live via GitHub API, and any available 5+ character name is registered immediately to your unified OpenIndo and indo.domains account.',
+    'Sign in with Google, connect GitHub, and ⭐ Star github.com/openindo/openindo.com. Your star is verified live via GitHub API, unlocking unlimited free first-year 5+ character .indo.dev domains on your unified OpenIndo and indo.domains account.',
   ],
   [
     'How do openindo.com and tanpacoding.com relate?',

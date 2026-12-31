@@ -6,7 +6,7 @@ import { useBahasa } from './BahasaProvider';
 const FAQ_ID = [
   [
     'Apa itu ekstensi .indo.dev?',
-    'nama.indo.dev adalah ekstensi developer di bawah domain indo.dev untuk proyek, dokumentasi, dan AI agent, terhubung dengan akun indo.domains. Gratis tahun pertama untuk minimal 5 huruf (cukup login GitHub + ⭐ Star repo openindo/openindo.com) lengkap dengan 9 preset DNS 1-klik, Custom Nameserver, halaman parkir HTTPS pixel, privasi WHOIS, serta CLI/REST API/MCP.',
+    'nama.indo.dev adalah ekstensi developer di bawah domain indo.dev untuk proyek, dokumentasi, dan AI agent, terhubung dengan akun indo.domains. Klaim unlimited domain gratis tahun pertama untuk minimal 5 huruf (cukup login GitHub + ⭐ Star repo openindo/openindo.com) lengkap dengan 9 preset DNS 1-klik, Custom Nameserver, halaman parkir HTTPS pixel, privasi WHOIS, serta CLI/REST API/MCP.',
   ],
   [
     'Apa bedanya openindo.com dan tanpacoding.com?',
@@ -41,7 +41,7 @@ const FAQ_ID = [
 const FAQ_EN = [
   [
     'What is the .indo.dev extension?',
-    'name.indo.dev is a developer domain extension under indo.dev built for side projects, docs, and AI agents, synced directly with your indo.domains account. Free first year for 5+ character names (GitHub login + ⭐ Star openindo/openindo.com) with 9 one-click DNS presets, Custom Nameservers, HTTPS pixel parked pages, WHOIS privacy, plus CLI/REST API/MCP.',
+    'name.indo.dev is a developer domain extension under indo.dev built for side projects, docs, and AI agents, synced directly with your indo.domains account. Claim unlimited free first-year 5+ character domains (GitHub login + ⭐ Star openindo/openindo.com) with 9 one-click DNS presets, Custom Nameservers, HTTPS pixel parked pages, WHOIS privacy, plus CLI/REST API/MCP.',
   ],
   [
     'How do openindo.com and tanpacoding.com relate?',
