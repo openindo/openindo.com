@@ -25,6 +25,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/openindo/openindo.com/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/openindo/openindo.com/actions/workflows/ci.yml/badge.svg?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-09090b?style=flat-square"></a>
   <a href="https://openindo.com/dev/"><img alt=".indo.dev Free 5+ chars" src="https://img.shields.io/badge/.indo.dev-free%205%2B%20chars-ef3340?style=flat-square"></a>
   <a href="https://mcp.indo.domains/mcp"><img alt="MCP Ready" src="https://img.shields.io/badge/MCP-Claude%20%26%20Codex-09090b?style=flat-square"></a>
