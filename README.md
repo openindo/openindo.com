@@ -126,6 +126,23 @@ Built-in Anycast Edge DNS (`A`, `AAAA`, apex `CNAME`, `TXT`, `MX`, `CAA`) plus *
   </a>
 </p>
 
+### Install or Run the Zero-Dependency CLI
+
+```bash
+# Run instantly without cloning (Node 18+, zero runtime dependencies)
+npx github:openindo/openindo.com check myproject
+npx github:openindo/openindo.com whois yunend.indo.dev
+npx github:openindo/openindo.com free postgres
+npx github:openindo/openindo.com preset vercel
+npx github:openindo/openindo.com mcp claude
+
+# Or install globally
+npm install -g github:openindo/openindo.com
+openindo --help
+```
+
+### Connect via MCP or Direct HTTP
+
 ```bash
 # 1. Connect MCP in Claude Code or OpenAI Codex
 claude mcp add --transport http indo-domains https://mcp.indo.domains/mcp
@@ -151,6 +168,7 @@ Runnable zero-dependency examples in [`examples/`](examples/):
 
 | Path | Purpose |
 | :-- | :-- |
+| [`bin/openindo.mjs`](bin/openindo.mjs) | Zero-dependency Node 18+ CLI (`check`, `whois`, `rdap`, `showcase`, `free`, `preset`, `mcp`) |
 | [`app/`](app/) & [`components/`](components/) | Next.js App Router portal (`/dev`, `/dashboard`, `/wall`, `/free`, `/open-source`, `/card`) |
 | [`docs/`](docs/) | Technical guides ([`.indo.dev` API](docs/indo-dev-api.md), [MCP & Agents](docs/mcp-and-agents.md), [Self-Hosting](docs/self-hosting.md)) |
 | [`public/llms.txt`](public/llms.txt) & [`public/skills.md`](public/skills.md) | Machine-readable discovery & skill guides for LLMs and coding agents |
