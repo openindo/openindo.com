@@ -11,6 +11,6 @@ node examples/catalog-verifier/verify-freshness.mjs
 # Custom threshold in days
 node examples/catalog-verifier/verify-freshness.mjs --max-age=14
 
-# Machine-readable JSON queue for AI web-search verification pipelines
+# Machine-readable JSON queue of stale entries
 node examples/catalog-verifier/verify-freshness.mjs --max-age=30 --json
 ```

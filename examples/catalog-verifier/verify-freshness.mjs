@@ -3,7 +3,7 @@
  * OpenIndo Catalog Freshness Auditor (zero dependencies, Node 18+)
  *
  * Scans catalog/<category>/*.yml entries, reports stale verification dates (> max-age days),
- * and outputs a machine-readable queue ready for automated AI web-search verification.
+ * and outputs a machine-readable JSON queue of entries that need re-verification.
  *
  * Usage:
  *   node examples/catalog-verifier/verify-freshness.mjs [--max-age=60] [--json]

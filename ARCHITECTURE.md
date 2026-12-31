@@ -64,6 +64,6 @@ OpenIndo is built as an open-source, lightweight developer ecosystem that combin
 ### 3. GitHub OAuth & Real-Time Star Verification
 - Free year-1 `.indo.dev` claims verify GitHub identity via OAuth (`/api/openindo/github/start`) and perform a live O(1) check against `GET https://api.github.com/user/starred/openindo/openindo.com` using the user's own OAuth token (5,000 req/hr per user, avoiding shared IP rate limits).
 
-### 4. Automated Catalog & OSS Freshness
+### 4. Catalog Freshness Auditing
 - All 259+ free-tier entries live as individual YAML files in `catalog/<category>/<service>.yml` with `source` and `checked` timestamps.
-- `examples/catalog-verifier/verify-freshness.mjs` outputs a machine-readable queue of stale entries ready for automated AI web-search verification pipelines.
+- `examples/catalog-verifier/verify-freshness.mjs` outputs a machine-readable JSON queue of stale entries that need re-verification.

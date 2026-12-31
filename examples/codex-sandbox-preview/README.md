@@ -1,6 +1,6 @@
 # Sandbox & CI Preview DNS (`preview-dns.mjs`)
 
-Zero-dependency Node 18+ helper for checking `.indo.dev` availability or pointing a `.indo.dev` domain to an ephemeral cloud sandbox preview URL (Vercel, Cloudflare, Railway, Fly.io, Modal, Daytona, E2B, etc.).
+Zero-dependency Node 18+ helper for checking `.indo.dev` availability or pointing a `.indo.dev` domain to an ephemeral preview URL or custom host.
 
 ## Check Availability & Generate 1-Click Handoff Link (No Auth)
 

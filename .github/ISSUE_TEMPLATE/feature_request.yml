@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a new feature, DNS preset, AI agent integration, or OSS partnership
+description: Propose a new feature, DNS preset, CLI command, or AI agent integration
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
