@@ -1,6 +1,6 @@
 // Ambil daftar kontributor repo dari GitHub API ke lib/contributors.json + foto ke public/avatars/.
 // Dijalankan saat build. Pakai GITHUB_TOKEN kalau ada (batas API lebih longgar).
-// Gagal = tidak apa-apa: data lama dipakai, Claude tetap disertakan lewat loader.
+// Gagal = tidak apa-apa: data lama dipakai, Claude dan Cursor tetap disertakan lewat loader.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -16,7 +16,8 @@ try {
   const r = await fetch(`https://api.github.com/repos/${REPO}/contributors?per_page=100`, { headers: H, signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error(String(r.status));
   const j = await r.json();
-  orang = j.filter((c) => c && c.type === 'User' && c.login).map((c) => ({ login: c.login, url: c.html_url, commits: c.contributions, avatar: `/avatars/${c.login.toLowerCase()}.png` }));
+  const AI = new Set(['claude', 'cursor', 'cursoragent', 'cursor[bot]']);
+  orang = j.filter((c) => c && c.type === 'User' && c.login && !AI.has(String(c.login).toLowerCase())).map((c) => ({ login: c.login, url: c.html_url, commits: c.contributions, avatar: `/avatars/${c.login.toLowerCase()}.png` }));
   for (const c of orang) {
     const fo = path.join(AV, `${c.login.toLowerCase()}.png`);
     try { if (Date.now() - fs.statSync(fo).mtimeMs < 7 * 864e5) continue; } catch {}
