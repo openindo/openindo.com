@@ -150,47 +150,23 @@ export default function IndoDevHeroSearch({ me }) {
 
   async function daftar() {
     if (!result?.domain) return;
-    if (!me) {
-      const next = encodeURIComponent(`https://openindo.com/dev/?d=${result.label}`);
-      window.location.href = `https://auth.openindo.com/login/google?next=${next}`;
-      return;
-    }
     if (Number(result.price_create_idr) > 0) {
+      if (!me) {
+        const next = encodeURIComponent(`/dev/?claim=${result.label}`);
+        window.location.href = `https://auth.openindo.com/login/google?next=${next}`;
+        return;
+      }
       navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(result.domain)}`, { medium: 'hero_search', content: 'indo-domains' });
       return;
     }
-    setClaiming(true);
-    setClaimMsg(null);
-    try {
-      const r = await fetch('/api/domains/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ domain_name: result.domain, duration_years: 1 }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        setClaimMsg({ ok: false, text: d.message || d.error || t('Pendaftaran belum bisa diproses.', 'Registration could not be completed yet.') });
-      } else {
-        setClaimMsg({
-          ok: true,
-          domain: result.domain,
-          text: isEn
-            ? `${result.domain} is now registered to your account and ready to manage in Dashboard.`
-            : `${result.domain} berhasil terdaftar ke akun kamu dan siap diatur DNS-nya di Dashboard.`,
-        });
-        setResult((prev) => (prev ? { ...prev, available: false, status: 'active' } : prev));
-      }
-    } catch {
-      setClaimMsg({ ok: false, text: t('Koneksi terputus saat mendaftarkan domain. Coba lagi.', 'Connection lost while registering domain. Please try again.') });
-    } finally {
-      setClaiming(false);
-    }
+    // Satu pintu klaim .indo.dev gratis di /dev/ (dengan flow GitHub OAuth + ⭐ Star 1-klik)
+    window.location.href = `/dev/?claim=${encodeURIComponent(result.label)}&autostart=1`;
   }
 
   const slideTabs = [
     { id: 'indodev', label: '.indo.dev' },
     { id: 'partners', label: 'Starter Pack' },
-    { id: 'catalog', label: t('255+ Free Tier', '255+ Free Tiers') },
+    { id: 'catalog', label: t('259+ Free Tier', '259+ Free Tiers') },
     { id: 'community', label: t('Komunitas', 'Community') },
   ];
 

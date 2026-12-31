@@ -16,7 +16,7 @@ export default function SiteNav({ aktif }) {
           <NavLinks aktif={aktif} />
         </div>
         <div className="kanan">
-          {REPO_PUBLIC && <a className="btn btn-outline btn-sm" href={REPO} target="_blank" rel="noopener">GitHub</a>}
+          {REPO_PUBLIC && <a className="btn btn-outline btn-sm" href={REPO} target="_blank" rel="noopener noreferrer">★ Star GitHub</a>}
           <TombolBahasa />
           <TombolTema />
         </div>
@@ -71,14 +71,17 @@ export function SiteFooter() {
               <a href="/dev/whois/">WHOIS &amp; RDAP</a>
               <a href="/dev/policies/">{t('Kebijakan & Privasi', 'Policies & Privacy')}</a>
               <a href="/dev/report/">{t('Lapor Penyalahgunaan', 'Report Abuse')}</a>
+              <a href="/llms.txt">llms.txt</a>
               <a href="/skills.md">skills.md</a>
               <a href="https://registry.openindo.com/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
             </div>
             <div className="bs-foot-col">
               <h4>{t('Ekosistem', 'Ecosystem')}</h4>
               <a href={utm('https://indo.domains/')} target="_blank" rel="noopener">indo.domains</a>
+              <a href="https://tanpacoding.com/?utm_source=openindo&utm_medium=footer&utm_campaign=openindo_2027" target="_blank" rel="noopener noreferrer">tanpacoding.com</a>
               <a href="/card/">{t('Kartu Anggota', 'Member Card')}</a>
-              {REPO_PUBLIC && <a href={REPO} target="_blank" rel="noopener">GitHub OpenIndo</a>}
+              {REPO_PUBLIC && <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub OpenIndo</a>}
+              <a href="https://www.threads.com/search?q=indo.domains&serp_type=default" target="_blank" rel="noopener noreferrer">Threads &ldquo;indo.domains&rdquo;</a>
               <a href={utm('https://indo.domains/terms/')} target="_blank" rel="noopener">{t('Ketentuan', 'Terms')}</a>
               <a href={utm('https://indo.domains/privacy/')} target="_blank" rel="noopener">{t('Privasi', 'Privacy')}</a>
             </div>

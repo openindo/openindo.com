@@ -6,7 +6,11 @@ import { useBahasa } from './BahasaProvider';
 const FAQ_ID = [
   [
     'Apa itu ekstensi .indo.dev?',
-    'nama.indo.dev adalah ekstensi developer di bawah domain indo.dev untuk proyek, dokumentasi, dan AI agent, terhubung dengan akun indo.domains. Gratis tahun pertama untuk minimal 5 huruf lengkap dengan DNS bawaan, Custom Nameserver, privasi WHOIS, serta REST API dan MCP.',
+    'nama.indo.dev adalah ekstensi developer di bawah domain indo.dev untuk proyek, dokumentasi, dan AI agent, terhubung dengan akun indo.domains. Gratis tahun pertama untuk minimal 5 huruf (cukup login GitHub + ⭐ Star repo openindo/openindo.com) lengkap dengan 9 preset DNS 1-klik, Custom Nameserver, halaman parkir HTTPS pixel, privasi WHOIS, serta CLI/REST API/MCP.',
+  ],
+  [
+    'Apa bedanya openindo.com dan tanpacoding.com?',
+    'Dua situs ini satu ekosistem, tapi perannya berbeda biar tidak bingung: klaim & kelola domain .indo.dev tetap di openindo.com/dev/, sedangkan tanpacoding.com adalah pendamping untuk membuat profil AI Coding Wrapped & Pixel Pet yang bisa langsung mengarahkan klaim <username>.indo.dev balik ke sini dalam 1 klik.',
   ],
   [
     'Apa itu Starter Pack?',
@@ -37,7 +41,11 @@ const FAQ_ID = [
 const FAQ_EN = [
   [
     'What is the .indo.dev extension?',
-    'name.indo.dev is a developer domain extension under indo.dev built for side projects, docs, and AI agents, synced directly with your indo.domains account. Free first year for 5+ character names with built-in DNS, Custom Nameservers, WHOIS privacy, plus REST API and MCP.',
+    'name.indo.dev is a developer domain extension under indo.dev built for side projects, docs, and AI agents, synced directly with your indo.domains account. Free first year for 5+ character names (GitHub login + ⭐ Star openindo/openindo.com) with 9 one-click DNS presets, Custom Nameservers, HTTPS pixel parked pages, WHOIS privacy, plus CLI/REST API/MCP.',
+  ],
+  [
+    'How do openindo.com and tanpacoding.com relate?',
+    'Both sites belong to the same ecosystem with distinct roles so there is zero confusion: claiming and managing .indo.dev DNS always lives at openindo.com/dev/, while tanpacoding.com generates your AI Coding Wrapped profile and Pixel Pet with a 1-click claim handoff back here.',
   ],
   [
     'What is OpenIndo Starter Pack?',

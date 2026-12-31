@@ -5,6 +5,7 @@ import { IkonPanah } from './Ikon';
 import { AnycastGlobe, OpenIndoEmblem } from './OpenIndoCanvases';
 import OpenIndoAgentCard from './OpenIndoAgentCard';
 import IndoDevShowcase from './IndoDevShowcase';
+import TanpacodingEcosystemCard from './TanpacodingEcosystemCard';
 import { GitHubStarBar, GitHubStarModal, fetchGitHubStarStatus } from './GitHubStarGate';
 import { useBahasa } from './BahasaProvider';
 import { navigasiUtm } from '@/lib/site';
@@ -15,16 +16,24 @@ const CHIPS = ['proyek', 'studio', 'karya', 'warung', 'pelita'];
 
 const FAQ_ID = [
   [
+    'Bagaimana cara klaim .indo.dev gratis?',
+    'Cukup masuk dengan Google, sambungkan GitHub, lalu beri ⭐ Star di repo github.com/openindo/openindo.com. Status Star dicek langsung secara real-time, lalu domain 5+ huruf langsung aktif ke akun OpenIndo dan indo.domains kamu.',
+  ],
+  [
+    'Apa bedanya openindo.com dan tanpacoding.com?',
+    'Dua situs ini satu ekosistem, tapi tugasnya berbeda biar kamu tidak bingung: klaim & kelola DNS .indo.dev tetap di sini (openindo.com/dev/), sedangkan tanpacoding.com adalah pendamping untuk bikin profil AI Coding Wrapped + Pixel Pet yang bisa langsung nyambung klaim <username>.indo.dev dalam 1 klik.',
+  ],
+  [
     'Apakah .indo.dev adalah TLD resmi ICANN?',
     'Bukan. nama.indo.dev adalah ekstensi developer di bawah domain indo.dev dengan RDAP publik dan kebijakan tertulis, terhubung langsung dengan akun indo.domains.',
   ],
   [
     'Di mana domain .indo.dev dikelola setelah terdaftar?',
-    'Seluruh pendaftaran, saldo, invoice, manajemen DNS (A, AAAA, CNAME, TXT, MX, CAA), Custom Nameserver, serta API/MCP dikelola melalui dashboard OpenIndo dan indo.domains (akun yang sama).',
+    'Seluruh pendaftaran, saldo, invoice, manajemen DNS (A, AAAA, CNAME, TXT, MX, CAA) dengan 9 preset 1-klik, Custom Nameserver, serta API/MCP dikelola melalui dashboard OpenIndo dan indo.domains (akun yang sama).',
   ],
   [
     'Apakah bisa memakai nameserver sendiri (Custom NS)?',
-    'Bisa. Kamu dapat memakai DNS bawaan OpenIndo lengkap dengan apex CNAME untuk Vercel/Netlify/Pages, atau mendelegasikan 2 sampai 6 nameserver eksternal sendiri.',
+    'Bisa. Kamu dapat memakai DNS bawaan OpenIndo lengkap dengan apex CNAME untuk Vercel/Netlify/Pages, atau mendelegasikan 2 sampai 6 nameserver eksternal sendiri. Sebelum DNS dipasang, domain otomatis menampilkan halaman parkir HTTPS pixel.',
   ],
   [
     'Apakah data pribadi saya tampil di WHOIS atau RDAP?',
@@ -34,16 +43,24 @@ const FAQ_ID = [
 
 const FAQ_EN = [
   [
+    'How do I claim a free .indo.dev domain?',
+    'Sign in with Google, connect GitHub, and ⭐ Star github.com/openindo/openindo.com. Your star is verified live via GitHub API, and any available 5+ character name is registered immediately to your unified OpenIndo and indo.domains account.',
+  ],
+  [
+    'How do openindo.com and tanpacoding.com relate?',
+    'They are two companion sites in one ecosystem: claiming and managing .indo.dev DNS always happens here (openindo.com/dev/), while tanpacoding.com lets you generate your AI Coding Wrapped profile and Pixel Pet with a 1-click handoff back here.',
+  ],
+  [
     'Is .indo.dev an ICANN top-level domain?',
     'No. name.indo.dev is a developer domain extension under indo.dev with public WHOIS/RDAP and written policies, synced directly with your indo.domains account.',
   ],
   [
     'Where do I manage my .indo.dev domains?',
-    'Registrations, DNS records (A, AAAA, CNAME, TXT, MX, CAA), Custom Nameservers, billing, and API/MCP access all work across OpenIndo Dashboard and indo.domains using the same account.',
+    'Registrations, 9 one-click DNS presets (A, AAAA, CNAME, TXT, MX, CAA), Custom Nameservers, billing, and API/MCP access all work across OpenIndo Dashboard and indo.domains using the same account.',
   ],
   [
     'Can I use my own Custom Nameservers?',
-    'Yes. Use OpenIndo built-in DNS with apex CNAME support for Vercel/Netlify/Pages, or delegate 2 to 6 external nameservers anytime.',
+    'Yes. Use OpenIndo built-in DNS with apex CNAME support for Vercel/Netlify/Pages, or delegate 2 to 6 external nameservers anytime. Until you point DNS, your domain automatically serves an HTTPS pixel parked page.',
   ],
   [
     'Are my personal details exposed in WHOIS or RDAP?',
@@ -467,8 +484,8 @@ export default function IndoDevPortal() {
           <div className="rs-trio-card">
             <span className="rs-alu"><IkonGlobe /></span>
             <div>
-              <h3>{t('DNS bawaan penuh', 'Built-in DNS')}</h3>
-              <p>{t('A, AAAA, apex CNAME untuk Vercel/Netlify/Pages, TXT, MX, dan CAA lengkap dengan cek status DNS live.', 'A, AAAA, apex CNAME for Vercel/Netlify/Pages, TXT, MX, and CAA with live DNS status checks.')}</p>
+              <h3>{t('9 Preset DNS 1-Klik & Parkir Pixel', '9 One-Click DNS Presets & Pixel Park')}</h3>
+              <p>{t('A, AAAA, apex CNAME (Vercel, CF Pages, GitHub Pages, Netlify, Railway, Fly.io), TXT/MX/CAA, plus halaman parkir HTTPS pixel otomatis.', 'A, AAAA, apex CNAME (Vercel, CF Pages, GitHub Pages, Netlify, Railway, Fly.io), TXT/MX/CAA, plus automatic HTTPS pixel parked pages.')}</p>
             </div>
           </div>
           <div className="rs-trio-card">
@@ -491,6 +508,8 @@ export default function IndoDevPortal() {
       <OpenIndoAgentCard />
 
       <IndoDevShowcase />
+
+      <TanpacodingEcosystemCard source="dev" githubLogin={ghStatus?.login || ''} />
 
       <section className="dev-section">
         <h2>{t('Infrastruktur & harga transparan', 'Transparent pricing & infrastructure')}</h2>

@@ -474,3 +474,129 @@
 .gh-step-sep {
   color: var(--faint, var(--muted-fg));
 }
+
+/* OpenIndo x Tanpacoding Ecosystem Card (0-bingung) */
+.tc-eco-wrap {
+  max-width: 1120px;
+  margin: 28px auto;
+  padding: 0 20px;
+}
+.tc-eco-card {
+  border-radius: 18px;
+  padding: 24px 26px;
+  background: var(--card, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--line-2, rgba(255, 255, 255, 0.1));
+  display: grid;
+  gap: 18px;
+}
+.tc-eco-head {
+  display: grid;
+  gap: 10px;
+}
+.tc-eco-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tc-eco-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-fg);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2, rgba(255, 255, 255, 0.12));
+}
+.tc-eco-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(18px, 2.2vw, 22px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.tc-eco-pet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  background: rgba(239, 51, 64, 0.12);
+  border: 1px solid rgba(239, 51, 64, 0.28);
+}
+.tc-eco-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted-fg);
+  max-width: 78ch;
+}
+.tc-eco-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tc-eco-role {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+.tc-eco-role-primary {
+  border-color: rgba(239, 51, 64, 0.32);
+}
+.tc-eco-role-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  color: var(--fg);
+}
+.tc-eco-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.tc-eco-dot-red {
+  background: #ef3340;
+}
+.tc-eco-dot-green {
+  background: #22c55e;
+}
+.tc-eco-pill {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-fg);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+.tc-eco-role p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted-fg);
+}
+.tc-eco-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  .tc-eco-card {
+    padding: 18px 16px;
+  }
+  .tc-eco-roles {
+    grid-template-columns: 1fr;
+  }
+}

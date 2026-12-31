@@ -108,10 +108,18 @@ curl -s "https://rdap.indo.dev/domain/namaproyek.indo.dev"`,
 const MODES = [
   { id: 'prompt', label: 'Prompt' },
   { id: 'mcp', label: 'MCP' },
+  { id: 'cli', label: 'CLI (npx)' },
   { id: 'sandbox', label: 'Sandbox / CI' },
   { id: 'skills', label: 'llms.txt & skills.md' },
-  { id: 'rest', label: 'REST & CLI' },
+  { id: 'rest', label: 'REST API' },
 ];
+
+const CLI_SNIPPET = `# Jalankan langsung tanpa clone (Node 18+, zero runtime dependency)
+npx github:openindo/openindo.com check proyekku
+npx github:openindo/openindo.com whois yunend.indo.dev
+npx github:openindo/openindo.com free postgres
+npx github:openindo/openindo.com preset vercel
+npx github:openindo/openindo.com mcp claude`;
 
 const SANDBOX_SNIPPET = `# Cek ketersediaan & buat link handoff dari sandbox / CI mana pun
 curl -s "https://registry.openindo.com/api/check?name=preview-app.indo.dev"
@@ -130,6 +138,7 @@ export default function OpenIndoAgentCard({ compact = false, heading = true }) {
   const code =
     mode === 'prompt' ? (isEn ? client.promptEn : client.promptId)
     : mode === 'mcp' ? client.mcpSnippet
+    : mode === 'cli' ? CLI_SNIPPET
     : mode === 'sandbox' ? SANDBOX_SNIPPET
     : mode === 'skills' ? client.skillsSnippet
     : client.restSnippet;
@@ -137,6 +146,7 @@ export default function OpenIndoAgentCard({ compact = false, heading = true }) {
   const stagePath =
     mode === 'prompt' ? (isEn ? `Paste into ${client.name} chat` : `Tempel ke chat ${client.name}`)
     : mode === 'mcp' ? client.mcpPath
+    : mode === 'cli' ? 'github.com/openindo/openindo.com · bin/openindo.mjs'
     : mode === 'sandbox' ? 'github.com/openindo/openindo.com/tree/main/examples'
     : mode === 'skills' ? 'https://openindo.com/llms.txt · /skills.md'
     : 'https://registry.openindo.com · whois.indo.dev';

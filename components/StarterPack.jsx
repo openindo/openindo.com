@@ -16,6 +16,7 @@ import AjakGulir from './AjakGulir';
 import Salin from './Salin';
 import IndoDevHeroSearch from './IndoDevHeroSearch';
 import OpenIndoAgentCard from './OpenIndoAgentCard';
+import TanpacodingEcosystemCard from './TanpacodingEcosystemCard';
 import { PACK, api, simpanRef, urlMasukGoogle } from '@/lib/api';
 import { translatePerk } from '@/lib/i18n';
 import { navigasiUtm, utm } from '@/lib/site';
@@ -62,15 +63,16 @@ function KartuGithub({ buka = false }) {
       <p className="label">{t('Bangun bareng di GitHub', 'Build together on GitHub')}</p>
       <p className="sub">
         {buka
-          ? t('Semua isi OpenIndo dirawat terbuka. Kontribusi yang diterima ikut menambah jatah domain kamu.', 'Everything on OpenIndo is maintained openly. Merged contributions increase your domain allowance.')
-          : t('Semua isi OpenIndo dirawat terbuka oleh komunitas. Ikut lengkapi direktori dan profil developer Indonesia langsung lewat GitHub.', 'Everything on OpenIndo is maintained openly by the community. Help expand Indonesian developer directories and profiles on GitHub.')}
+          ? t('Semua isi OpenIndo dirawat terbuka. Beri ⭐ Star untuk membuka klaim .indo.dev gratis, atau kirim PR untuk menambah jatah.', 'Everything on OpenIndo is maintained openly. Star the repo to unlock free .indo.dev claims, or submit PRs to grow the directory.')
+          : t('Semua isi OpenIndo dirawat terbuka oleh komunitas (MIT License). Beri ⭐ Star untuk klaim .indo.dev gratis dan ikut lengkapi direktori langsung di GitHub.', 'Everything on OpenIndo is maintained openly under MIT License. Star the repo to unlock free .indo.dev claims and contribute directly on GitHub.')}
       </p>
       <ul>
         <li><a href="/wall/">{t('Masuk Dinding Developer', 'Join the Developer Wall')}</a>{buka ? <b>+5</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
-        <li><a href="/free/">{t('Tambah layanan ke katalog', 'Add a service to the catalog')}</a>{buka ? <b>+2</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
-        <li><a href="/open-source/">{t('Tambah repo open source Indonesia', 'Submit an Indonesian open-source repo')}</a>{buka ? <b>+1</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
+        <li><a href="/free/">{t('Tambah layanan ke katalog (259+)', 'Add a service to the catalog (259+)')}</a>{buka ? <b>+2</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
+        <li><a href="/open-source/">{t('Tambah repo open source Indonesia (64+)', 'Submit an Indonesian open-source repo (64+)')}</a>{buka ? <b>+1</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
+        <li><a href="https://www.threads.com/search?q=indo.domains&serp_type=default" target="_blank" rel="noopener noreferrer">{t('Lihat ratusan post "indo.domains" di Threads', 'Browse hundreds of "indo.domains" posts on Threads')}</a><span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>↗</span></li>
       </ul>
-      <a className="btn btn-primary btn-sm" href="https://github.com/openindo/openindo.com" target="_blank" rel="noopener">{t('Buka repo di GitHub', 'Open GitHub repo')}</a>
+      <a className="btn btn-primary btn-sm" href="https://github.com/openindo/openindo.com" target="_blank" rel="noopener noreferrer">{t('★ Star repo di GitHub', '★ Star repo on GitHub')}</a>
     </div>
   );
 }
@@ -499,6 +501,9 @@ export default function StarterPack({ children }) {
             )}
           </>}
         </section>
+
+        {/* 2b. Ekosistem OpenIndo x Tanpacoding (0 bingung, 2 situs 1 kesatuan) */}
+        <TanpacodingEcosystemCard source="home" />
 
         {/* 3. YC-style AI Agent Connect Card ala a-i.sh */}
         <OpenIndoAgentCard />
