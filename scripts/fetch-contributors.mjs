@@ -1,6 +1,6 @@
 // Ambil daftar kontributor repo dari GitHub API ke lib/contributors.json + foto ke public/avatars/.
 // Dijalankan saat build. Pakai GITHUB_TOKEN kalau ada (batas API lebih longgar).
-// Gagal = tidak apa-apa: data lama dipakai, Claude dan Cursor tetap disertakan lewat loader.
+// Gagal = tidak apa-apa: data lama dipakai.
 import fs from 'node:fs';
 import path from 'node:path';
 

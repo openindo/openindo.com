@@ -16,7 +16,7 @@ export default function Kontributor({ orang }) {
                 ? <img className="kontrib-foto" src={o.avatar} alt="" width="40" height="40" loading="lazy" />
                 : <span className="kontrib-foto kontrib-inisial">{(o.nama || '?')[0].toUpperCase()}</span>}
               <span className="kontrib-nama">{o.nama}</span>
-              <span className="kontrib-ket mono">{o.ai ? o.peran : `${o.commits} ${t('commit', 'commits')}`}</span>
+              {o.ai ? null : <span className="kontrib-ket mono">{`${o.commits} ${t('commit', 'commits')}`}</span>}
             </>
           );
           return (
