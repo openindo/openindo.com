@@ -1,16 +1,12 @@
-# Open source buatan developer Indonesia
+# Indonesian Open-Source Directory
 
-Satu berkas per repo: `open-source/<owner>--<repo>.yml`, huruf kecil. Tampil di [openindo.com/open-source](https://openindo.com/open-source/).
+One file per repository: `open-source/<owner>--<repo>.yml` (lowercase). Displayed at [openindo.com/open-source](https://openindo.com/open-source/).
 
 ```yaml
-repo: gojek/heimdall          # owner/nama di GitHub
-summary: HTTP client Go dengan retry, timeout, dan circuit breaker.
+repo: gojek/heimdall          # owner/repo on GitHub
+summary: Go HTTP client with retries, timeouts, and circuit breakers.
 topic: backend                # ai, backend, frontend, mobile, data, devtools, payment, lainnya
-city: Jakarta                 # opsional, kota pembuat
-code: ABC123                  # opsional, kode ajakan OpenIndo untuk bonus domain
+city: Jakarta                 # optional maintainer city
 ```
 
-Syarat: repo publik, dibuat atau dirawat developer atau perusahaan Indonesia, masih hidup (bukan arsip), dan berguna buat orang lain.
-Boleh repo kamu sendiri. Ringkasan ditulis sendiri dalam Bahasa Indonesia, tanpa kata promosi.
-
-Repo yang diterima dapat bonus 1 domain .my.id, .web.id, atau .biz.id selama kampanye berjalan.
+Requirements: public repository, built or maintained by Indonesian developers/teams, actively maintained (not archived), and useful to others. Keep `summary` factual and under 140 characters.

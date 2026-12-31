@@ -1,80 +1,59 @@
-# Kontribusi
+# Contributing to OpenIndo
 
-Katalog di [openindo.com/free](https://openindo.com/free/) dan daftar di README dibangun dari `catalog/`.
-Satu layanan = satu berkas YAML.
+Thank you for helping build open developer infrastructure and directories for Indonesia.
+
+You can contribute in four ways:
+1. **Code, CLI & Docs**: improve `bin/openindo.mjs`, `components/`, `docs/`, `examples/`, or `tests/`.
+2. **Free-Tier Catalog (`catalog/`)**: add or update verified developer services at [openindo.com/free](https://openindo.com/free/).
+3. **Nusantara Developer Wall (`wall/`)**: add your profile at [openindo.com/wall](https://openindo.com/wall/).
+4. **Indonesian Open-Source Directory (`open-source/`)**: submit active Indonesian OSS repos at [openindo.com/open-source](https://openindo.com/open-source/).
 
 > [!TIP]
-> Tidak sempat bikin pull request? [Usulkan layanan](https://github.com/openindo/openindo.com/issues/new?template=add-service.yml)
-> atau [laporkan data basi](https://github.com/openindo/openindo.com/issues/new?template=stale-data.yml) lewat issue.
+> No time for a PR? [Propose a service](https://github.com/openindo/openindo.com/issues/new?template=add-service.yml), [report stale data](https://github.com/openindo/openindo.com/issues/new?template=stale-data.yml), or [report a bug](https://github.com/openindo/openindo.com/issues/new?template=bug_report.yml) via GitHub Issues.
 
-## Bonus kontributor
+---
 
-Kontribusi yang **diterima** dapat perk. Hari ini (13 Des 2026, sampai 22.45 WIB) perknya domain .my.id, .web.id, atau .biz.id:
-
-| Kontribusi | Bonus |
-| :-- | :-- |
-| Masuk [Dinding](wall/README.md) | 5 domain |
-| Layanan baru di katalog | 2 domain per layanan, maks 4 |
-| Repo [open source Indonesia](open-source/README.md) | 1 domain per repo |
-
-- Tulis kode ajakan OpenIndo kamu di berkas (kolom `code`) atau di deskripsi PR. Kodenya ada sesudah masuk dengan Google di [openindo.com](https://openindo.com).
-- Yang dinilai isi, bukan jumlah: sumber resmi, belum ada di katalog, tanpa tautan afiliasi. Usulan yang tidak memenuhi syarat ditutup tanpa bonus.
-- Saat Starter Pack dibuka lagi, perknya bisa berbeda. Star, follow, dan fork tidak pernah diberi hadiah.
-
-## Alur singkat
-
-1. Buat atau ubah `catalog/<kategori>/<id>.yml`. `<id>` berisi huruf kecil, angka, dan tanda minus, sama dengan nama berkas.
-2. Isi semua kolom wajib dari **halaman resmi layanan**, bukan dari blog atau ingatan.
-3. Isi `checked` dengan tanggal kamu mengecek halaman sumber.
-4. Jalankan cek, lalu buka pull request.
+## Quick Workflow
 
 ```bash
 npm ci
-npm run check    # wajib lolos
-npm run readme   # opsional, perbarui daftar di README
+npm test        # run CLI, freshness auditor & SVG XML tests
+npm run check   # validate catalog/, wall/ & open-source/ YAML files
 ```
 
-> [!IMPORTANT]
-> PR yang menambah item tanpa sumber resmi, menyalin dari daftar lain, atau berisi tautan afiliasi akan ditutup.
+Both `npm test` and `npm run check` run automatically in GitHub Actions CI on every pull request.
 
-## Format
+---
+
+## Adding or Updating a Free-Tier Entry (`catalog/`)
+
+1. Create or edit `catalog/<category>/<id>.yml` (`<id>` uses lowercase letters, numbers, and hyphens).
+2. Copy limits directly from the **official pricing/docs page** (no affiliate links, no blog summaries).
+3. Set `checked` to today's date (`YYYY-MM-DD`).
+4. Add the official square icon at `public/logos/<id>.png` (min 64px) or `.svg`.
 
 ```yaml
-name: Nama layanan
-url: https://situs-resmi.com
-category: database            # slug dari catalog/_categories.yml
-summary: Apa yang gratis, satu kalimat.
-highlight: 500 MB             # opsional: angka kunci, maks 24 karakter, diambil dari limits
-limits:                       # batas terpenting, 1 sampai 5 poin
-  - 500 MB penyimpanan
-  - 1 proyek
-requires: Tanpa kartu kredit  # opsional: syarat (kartu kredit, verifikasi, dsb.)
+name: Service Name
+url: https://official-site.com
+category: database            # slug from catalog/_categories.yml
+summary: One-sentence factual summary of what is free.
+highlight: 500 MB             # optional key figure, max 24 chars
+limits:                       # 1 to 5 concrete limits
+  - 500 MB storage
+  - 1 project
+requires: No credit card      # optional requirement note
 type: free-tier               # free-tier | credits | open-source | free | trial
-source: https://situs-resmi.com/pricing   # halaman resmi tempat info diambil
-checked: 2026-12-12           # YYYY-MM-DD
-tags: [postgres, serverless]  # opsional
-local: false                  # opsional: true kalau produk Indonesia
+source: https://official-site.com/pricing
+checked: 2026-12-31           # YYYY-MM-DD
+tags: [postgres, serverless]  # optional
+local: false                  # true if built in Indonesia
 ```
 
-| `type` | Artinya |
-| :-- | :-- |
-| `free-tier` | Paket gratis permanen dengan batas. |
-| `credits` | Kredit sekali, misalnya $100 di awal. |
-| `open-source` | Perangkat lunak terbuka yang bisa dijalankan sendiri. |
-| `free` | Gratis tanpa batas berarti, misalnya data publik. |
-| `trial` | Uji coba berbatas waktu. |
+## Adding Yourself to the Nusantara Wall or Open-Source Directory
 
-## Logo
+- Nusantara Wall: see [wall/README.md](wall/README.md)
+- Indonesian Open Source: see [open-source/README.md](open-source/README.md)
 
-Simpan ikon resmi di `public/logos/<id>.png` (persegi, minimal 64 px) atau `.svg`. Pakai ikon dari situs resminya,
-bukan gambar buatan sendiri. Tanpa logo, situs menampilkan huruf pertama dan README menampilkan ikon kosong.
+## Writing Style
 
-## Gaya tulisan
-
-Bahasa Indonesia yang wajar, singkat, dan faktual. Tanpa kata promosi ("terbaik", "wajib"), tanpa membandingkan
-atau menjelekkan layanan lain, tanpa em-dash. Angka ditulis seperti di halaman resmi.
-
-## Item basi
-
-Kalau batas berubah atau layanan tutup, perbarui berkasnya atau hapus. Item dengan `checked` lebih dari 6 bulan
-diberi tanda "perlu dicek ulang" di situs.
+Keep descriptions concise, factual, and free of promotional superlatives or affiliate links. Avoid em-dashes (`—`).

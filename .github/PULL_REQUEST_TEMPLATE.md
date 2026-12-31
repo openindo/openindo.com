@@ -1,19 +1,16 @@
-## Perubahan
+## Summary
 
-<!-- Layanan apa yang ditambah, diubah, atau dihapus, dan kenapa. -->
+<!-- Describe what this PR adds, fixes, or updates. -->
 
-## Sumber
+## Type of Change
 
-<!-- Tautan halaman resmi tempat info diambil. -->
+- [ ] Code / CLI / UI improvement (`bin/`, `app/`, `components/`, `tests/`)
+- [ ] Documentation (`docs/`, `README.md`, `examples/`)
+- [ ] Free-tier catalog entry (`catalog/<category>/<id>.yml`)
+- [ ] Nusantara Wall (`wall/<github-username>.yml`) or Open Source (`open-source/<owner>--<repo>.yml`)
 
-## Kode ajakan OpenIndo
+## Verification
 
-<!-- Opsional. Layanan yang diterima dapat bonus 1 domain gratis, maks 3 per akun, selama Starter Pack berjalan. -->
-
-## Cek
-
-- [ ] Satu berkas per layanan di `catalog/<kategori>/<id>.yml`, nama berkas sama dengan `<id>`.
-- [ ] Info diambil dari halaman resmi, `checked` diisi tanggal cek.
-- [ ] Tanpa tautan afiliasi, kata promosi, atau em-dash.
-- [ ] `npm run check` lolos.
-- [ ] Logo resmi di `public/logos/<id>.png` atau `.svg` (kalau ada).
+- [ ] `npm test` passes locally
+- [ ] `npm run check` passes locally
+- [ ] All info is sourced from official pages (no affiliate links or promotional fluff)

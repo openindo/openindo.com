@@ -1,11 +1,10 @@
-# Dinding Developer Indonesia
+# Nusantara Developer Wall
 
-Satu berkas per orang: `wall/<username-github>.yml`, huruf kecil. Tampil di [openindo.com/wall](https://openindo.com/wall/).
+One file per developer: `wall/<github-username>.yml` (lowercase). Displayed on [openindo.com/wall](https://openindo.com/wall/) and `openindo.com/@<github-username>`.
 
 ```yaml
 name: Budi Santoso
 city: Bandung
-code: ABC123   # opsional, kode ajakan OpenIndo untuk bonus domain
 ```
 
-Cara paling gampang: isi form di [openindo.com/wall](https://openindo.com/wall/), GitHub membuatkan pull request-nya.
+Fastest way: use the form at [openindo.com/wall](https://openindo.com/wall/) or sign in with GitHub on [openindo.com](https://openindo.com).
