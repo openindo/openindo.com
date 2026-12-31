@@ -246,6 +246,18 @@ OpenIndo is maintained openly under the **[MIT License](LICENSE)** for the Indon
 
 ---
 
+## Star History
+
+<a href="https://www.star-history.com/#openindo/openindo.com&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=openindo/openindo.com&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=openindo/openindo.com&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=openindo/openindo.com&type=Date" width="100%" />
+  </picture>
+</a>
+
+---
+
 ## Local Development
 
 ```bash

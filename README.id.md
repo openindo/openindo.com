@@ -110,3 +110,13 @@ openindo --help
 - Tata kelola & kontribusi: [GOVERNANCE.md](GOVERNANCE.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 - Keamanan, kode etik & dukungan: [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SUPPORT.md](SUPPORT.md)
 - Lisensi: [MIT License](LICENSE)
+
+## Star History
+
+<a href="https://www.star-history.com/#openindo/openindo.com&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=openindo/openindo.com&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=openindo/openindo.com&type=Date" />
+    <img alt="Grafik Star History OpenIndo" src="https://api.star-history.com/svg?repos=openindo/openindo.com&type=Date" width="100%" />
+  </picture>
+</a>
