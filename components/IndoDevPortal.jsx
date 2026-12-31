@@ -5,7 +5,7 @@ import { IkonPanah } from './Ikon';
 import { AnycastGlobe, OpenIndoEmblem } from './OpenIndoCanvases';
 import OpenIndoAgentCard from './OpenIndoAgentCard';
 import IndoDevShowcase from './IndoDevShowcase';
-import { GitHubStarBar, GitHubStarModal, hasStarredOpenIndo } from './GitHubStarGate';
+import { GitHubStarBar, GitHubStarModal, fetchGitHubStarStatus } from './GitHubStarGate';
 import { useBahasa } from './BahasaProvider';
 import { navigasiUtm } from '@/lib/site';
 import './indodev.css';
@@ -102,6 +102,7 @@ export default function IndoDevPortal() {
   const [handoffDns, setHandoffDns] = useState(null);
   const [badgeCopied, setBadgeCopied] = useState(false);
   const [starGateOpen, setStarGateOpen] = useState(false);
+  const [ghStatus, setGhStatus] = useState(null);
   const [tiers, setTiers] = useState([
     { key: 'std', labelId: '5 karakter atau lebih', labelEn: '5 characters or more', contoh: 'proyekku.indo.dev', reg: 0, ren: 0 },
     { key: 'short', labelId: '1 sampai 4 karakter', labelEn: '1 to 4 characters', contoh: 'app.indo.dev', reg: null, ren: null, ketId: 'Dicadangkan / minimal 5 karakter', ketEn: 'Reserved / min. 5 characters' },
@@ -110,7 +111,12 @@ export default function IndoDevPortal() {
   useEffect(() => {
     fetch('/api/openindo/me', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.user) setUser(d.user); })
+      .then((d) => {
+        if (d?.user) {
+          setUser(d.user);
+          fetchGitHubStarStatus(false).then((st) => { if (st) setGhStatus(st); });
+        }
+      })
       .catch(() => {});
 
     fetch('/api/domains/pricing', { cache: 'no-store' })
@@ -166,25 +172,14 @@ export default function IndoDevPortal() {
     }
   }
 
-  async function daftarLangsung(skipStarCheck = false) {
+  async function daftarLangsung(skipGate = false) {
     if (!result?.domain) return;
     if (Number(result.price_create_idr) > 0) {
       navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(result.domain)}`, { medium: 'indo_dev', content: 'indo-domains' });
       return;
     }
-    if (!skipStarCheck && !hasStarredOpenIndo()) {
+    if (!skipGate && (!user || !ghStatus?.connected || !ghStatus?.starred)) {
       setStarGateOpen(true);
-      return;
-    }
-    if (!user) {
-      const p = new URLSearchParams({ claim: result.label });
-      if (handoffDns) {
-        p.set('type', handoffDns.type);
-        p.set('name', handoffDns.name);
-        p.set('value', handoffDns.value);
-      }
-      const next = encodeURIComponent(`https://openindo.com/dev/?${p.toString()}`);
-      window.location.href = `https://auth.openindo.com/login/google?next=${next}`;
       return;
     }
     setClaiming(true);
@@ -197,6 +192,15 @@ export default function IndoDevPortal() {
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
+        if (d.error === 'wajib_github' || d.error === 'wajib_star_github') {
+          if (d.error === 'wajib_star_github' && d.github_login) {
+            setGhStatus({ connected: true, login: d.github_login, starred: false });
+          } else if (d.error === 'wajib_github') {
+            setGhStatus({ connected: false, login: null, starred: false });
+          }
+          setStarGateOpen(true);
+          return;
+        }
         setClaimMsg({ ok: false, text: d.message || d.error || 'Pendaftaran belum bisa diproses.' });
       } else {
         setClaimMsg({
@@ -222,11 +226,25 @@ export default function IndoDevPortal() {
         <a href="/dev/report/">{t('Lapor Penyalahgunaan', 'Report Abuse')}</a>
       </div>
 
-      <GitHubStarBar />
+      <GitHubStarBar githubStatus={ghStatus} />
 
       <GitHubStarModal
         open={starGateOpen}
         domain={result?.domain || ''}
+        user={user}
+        githubStatus={ghStatus}
+        nextPath={(() => {
+          const p = new URLSearchParams();
+          if (result?.label) p.set('claim', result.label);
+          if (handoffDns) {
+            p.set('type', handoffDns.type);
+            p.set('name', handoffDns.name);
+            p.set('value', handoffDns.value);
+          }
+          const qs = p.toString();
+          return qs ? `/dev/?${qs}` : '/dev/';
+        })()}
+        onStatusChange={(st) => setGhStatus(st)}
         onClose={() => setStarGateOpen(false)}
         onProceed={() => {
           setStarGateOpen(false);

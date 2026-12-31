@@ -441,3 +441,10 @@
   color: var(--faint, var(--muted-fg));
   text-align: center;
 }
+
+.gh-modal-btn svg {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: currentColor;
+}

@@ -6,7 +6,7 @@ import { IkonGoogle, IkonKeluar } from './Ikon';
 import TombolTema from './TombolTema';
 import { TombolBahasa, useBahasa } from './BahasaProvider';
 import OpenIndoAgentCard from './OpenIndoAgentCard';
-import { GitHubStarModal, hasStarredOpenIndo } from './GitHubStarGate';
+import { GitHubStarModal, fetchGitHubStarStatus } from './GitHubStarGate';
 import SyncBridge from './SyncBridge';
 import OpenIndoTopologyCanvas from './OpenIndoTopologyCanvas';
 import { navigasiUtm } from '@/lib/site';
@@ -517,6 +517,7 @@ export default function OpenIndoDashboard() {
   const [regErr, setRegErr] = useState('');
   const [claiming, setClaiming] = useState(false);
   const [starGateOpen, setStarGateOpen] = useState(false);
+  const [ghStatus, setGhStatus] = useState(null);
 
   const me = packData?.me || null;
 
@@ -532,6 +533,7 @@ export default function OpenIndoDashboard() {
         const d = await api('/api/domains');
         list = Array.isArray(d?.domains) ? d.domains : [];
         setDomains(list);
+        fetchGitHubStarStatus(false).then((st) => { if (st) setGhStatus(st); });
       } else {
         setDomains([]);
       }
@@ -594,13 +596,13 @@ export default function OpenIndoDashboard() {
     }
   }
 
-  async function daftarIndoDev(skipStarCheck = false) {
+  async function daftarIndoDev(skipGate = false) {
     if (!regResult?.domain) return;
     if (Number(regResult.price_create_idr) > 0) {
       navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(regResult.domain)}`, { medium: 'dashboard', content: 'indo-domains' });
       return;
     }
-    if (!skipStarCheck && !hasStarredOpenIndo()) {
+    if (!skipGate && (!ghStatus?.connected || !ghStatus?.starred)) {
       setStarGateOpen(true);
       return;
     }
@@ -611,6 +613,11 @@ export default function OpenIndoDashboard() {
         body: JSON.stringify({ domain_name: regResult.domain, duration_years: 1 }),
       });
       if (!r.ok) {
+        if (r.error === 'wajib_github' || r.error === 'wajib_star_github') {
+          setGhStatus(r.error === 'wajib_star_github' ? { connected: true, login: r.github_login, starred: false } : { connected: false, login: null, starred: false });
+          setStarGateOpen(true);
+          return;
+        }
         setNotice({ ok: false, text: r.message || r.error || 'Pendaftaran belum bisa diproses.' });
       } else {
         setNotice({ ok: true, text: `${regResult.domain} berhasil didaftarkan! Sekarang kamu bisa langsung atur DNS-nya di sini.` });
@@ -1160,6 +1167,10 @@ export default function OpenIndoDashboard() {
       <GitHubStarModal
         open={starGateOpen}
         domain={regResult?.domain || ''}
+        user={me}
+        githubStatus={ghStatus}
+        nextPath="/dashboard/?tab=register"
+        onStatusChange={(st) => setGhStatus(st)}
         onClose={() => setStarGateOpen(false)}
         onProceed={() => {
           setStarGateOpen(false);
