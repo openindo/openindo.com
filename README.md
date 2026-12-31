@@ -152,6 +152,7 @@ Runnable zero-dependency examples in [`examples/`](examples/):
 | Path | Purpose |
 | :-- | :-- |
 | [`app/`](app/) & [`components/`](components/) | Next.js App Router portal (`/dev`, `/dashboard`, `/wall`, `/free`, `/open-source`, `/card`) |
+| [`docs/`](docs/) | Technical guides ([`.indo.dev` API](docs/indo-dev-api.md), [MCP & Agents](docs/mcp-and-agents.md), [Self-Hosting](docs/self-hosting.md)) |
 | [`public/llms.txt`](public/llms.txt) & [`public/skills.md`](public/skills.md) | Machine-readable discovery & skill guides for LLMs and coding agents |
 | [`examples/`](examples/) | Runnable zero-dependency MCP, sandbox DNS, and catalog freshness scripts |
 | [`catalog/`](catalog/) | 259+ verified developer free tiers in YAML across 20 categories |
@@ -162,6 +163,7 @@ Runnable zero-dependency examples in [`examples/`](examples/):
 | [`CHANGELOG.md`](CHANGELOG.md) | Public release history from Starter Pack Vol. 1 to `.indo.dev` |
 | [`GOVERNANCE.md`](GOVERNANCE.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Open governance, PR workflow, and contributor guide |
 | [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SUPPORT.md`](SUPPORT.md) | Vulnerability/abuse disclosure, community standards, and support links |
+| [`Makefile`](Makefile), [`.env.example`](.env.example), [`.editorconfig`](.editorconfig), [`.nvmrc`](.nvmrc) | Local dev shortcuts, environment template, and Node 20 runtime config |
 
 ---
 
