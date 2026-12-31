@@ -41,6 +41,16 @@
 
 ## Community Track Record & Starter Pack Vol. 1 Impact
 
+<p align="center">
+  <a href="https://openindo.com/dev/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/impact-strip-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/impact-strip-light.svg">
+      <img alt="OpenIndo Ecosystem Telemetry: 10,000+ users on indo.domains, 259+ free tiers, 64+ Indonesian OSS repos, 88+ cities" src=".github/assets/impact-strip-dark.svg" width="100%">
+    </picture>
+  </a>
+</p>
+
 OpenIndo is backed by real, verifiable community adoption across Indonesia:
 
 - **Starter Pack Vol. 1 & Free `.id` Domains**: Together with **[indo.domains](https://indo.domains/?utm_source=openindo-github)**, we distributed **hundreds of free domains** to Indonesian developers, students, and indie builders.
@@ -105,6 +115,16 @@ Built-in Anycast Edge DNS (`A`, `AAAA`, apex `CNAME`, `TXT`, `MX`, `CAA`) plus *
 ---
 
 ## 30-Second Quickstart (CLI, AI Agents & Sandboxes)
+
+<p align="center">
+  <a href="ARCHITECTURE.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/arch-flow-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/arch-flow-light.svg">
+      <img alt="OpenIndo Architecture Flow: AI Agents -> Cloud Sandboxes -> OpenIndo Registry -> Live .indo.dev + Automated Verification" src=".github/assets/arch-flow-dark.svg" width="100%">
+    </picture>
+  </a>
+</p>
 
 ```bash
 # 1. Connect MCP in Claude Code or OpenAI Codex

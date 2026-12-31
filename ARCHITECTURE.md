@@ -4,6 +4,14 @@ OpenIndo is built as an open-source, lightweight developer ecosystem that combin
 
 ## System Overview
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/arch-flow-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/arch-flow-light.svg">
+    <img alt="OpenIndo AI-Agent and Sandbox Architecture Flow" src=".github/assets/arch-flow-dark.svg" width="100%">
+  </picture>
+</p>
+
 ```text
                          ┌──────────────────────────────────────────┐
                          │      Developers & AI Coding Agents       │

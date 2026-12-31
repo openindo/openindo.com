@@ -29,6 +29,16 @@
 
 ## Rekam Jejak Komunitas & Starter Pack Vol. 1
 
+<p align="center">
+  <a href="https://openindo.com/dev/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/impact-strip-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/impact-strip-light.svg">
+      <img alt="OpenIndo Ecosystem Telemetry" src=".github/assets/impact-strip-dark.svg" width="100%">
+    </picture>
+  </a>
+</p>
+
 - **Starter Pack Vol. 1 & Domain `.id` Gratis**: Bersama **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (dipercaya **10.000+ pengguna** dengan domain termurah di Indonesia hingga gratis untuk developer), ratusan developer Indonesia telah mengklaim domain gratis dan memamerkannya secara organik.
 - **Ratusan Postingan Nyata di Threads**: Lihat langsung developer Indonesia berbagi domain dari `indo.domains` & OpenIndo:
   - 👉 **[Lihat ratusan postingan `"indo.domains"` di Threads](https://www.threads.com/search?q=indo.domains&serp_type=default)**
