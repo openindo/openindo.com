@@ -46,7 +46,7 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/impact-strip-dark.svg">
       <source media="(prefers-color-scheme: light)" srcset=".github/assets/impact-strip-light.svg">
-      <img alt="OpenIndo Ecosystem Telemetry: 10,000+ users on indo.domains, 259+ free tiers, 64+ Indonesian OSS repos, 88+ cities" src=".github/assets/impact-strip-dark.svg" width="100%">
+      <img alt="OpenIndo community footprint: 10,000+ users on indo.domains, 259+ free tiers, 64+ Indonesian OSS repos, 88+ cities" src=".github/assets/impact-strip-dark.svg" width="100%">
     </picture>
   </a>
 </p>
@@ -158,23 +158,19 @@ Runnable zero-dependency examples in [`examples/`](examples/):
 | [`open-source/`](open-source/) | 64+ Indonesian open-source project submissions |
 | [`wall/`](wall/) | Nusantara Developer Wall community profiles |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | System diagram, registry/DNS flow, GitHub Star OAuth verification |
-| [`ROADMAP.md`](ROADMAP.md) | Active Q1-Q2 2027 milestones & OSS grant engineering needs |
+| [`ROADMAP.md`](ROADMAP.md) | Active Q1-Q2 2027 engineering milestones |
 | [`CHANGELOG.md`](CHANGELOG.md) | Public release history from Starter Pack Vol. 1 to `.indo.dev` |
 | [`GOVERNANCE.md`](GOVERNANCE.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Open governance, PR workflow, and contributor guide |
 | [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SUPPORT.md`](SUPPORT.md) | Vulnerability/abuse disclosure, community standards, and support links |
 
 ---
 
-## Open Source Sponsors & Ecosystem Grants
+## Infrastructure & Sponsors
 
 OpenIndo is maintained openly under the **[MIT License](LICENSE)** for the Indonesian developer community.
 
-- **Founding Registrar Partner**: **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (Registrar #1, serving **10,000+ users** with Indonesia's most affordable domains including free developer domains, powering the `.indo.dev` registry backend, Anycast DNS, and MCP server).
-- **Open OSS Grant Slots**: We welcome open-source program support across four concrete engineering needs (see [ROADMAP.md](ROADMAP.md)):
-  1. **AI Coding Agents OSS** (agentic PR triage, documentation sync, and MCP workflow maintenance).
-  2. **Cloud Sandboxes OSS** (isolated ephemeral build runners and instant `*.indo.dev` preview deployments for community PRs).
-  3. **AI Search & Automated Verification OSS** (scheduled web-search verification of 259+ free-tier limits and 64+ Indonesian OSS repos against live official docs).
-  4. **Edge, Hosting & Observability OSS** (bandwidth, static hosting, and error/uptime monitoring).
+- **Registrar & DNS Partner**: **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (serving **10,000+ users** with affordable and free developer domains in Indonesia, powering the `.indo.dev` registry backend, Anycast Edge DNS, and MCP server).
+- **Community Support**: Interested in supporting Indonesian open-source developers with infrastructure, sandbox runners, or developer tooling? Reach out via [openindo.com/dev](https://openindo.com/dev/) or open a discussion in this repository.
 
 ---
 

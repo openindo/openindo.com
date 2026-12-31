@@ -2,7 +2,7 @@
 
 All notable milestones and public releases of OpenIndo are documented here.
 
-## [2026-12-31] `.indo.dev` Registry, AI-Agent Handoff & World-Class OSS Repositioning
+## [2026-12-31] `.indo.dev` Registry, MCP Support & Open Governance
 
 ### Added
 - **`.indo.dev` Developer Domain Portal (`/dev`)**: Free 5+ char domains for year 1 with Anycast Edge DNS, Custom Nameservers (2 to 6 NS), WHOIS CLI (`whois.indo.dev`), and RDAP (`rdap.indo.dev`).

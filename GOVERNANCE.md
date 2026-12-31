@@ -17,4 +17,4 @@ OpenIndo is an open-source community project licensed under the [MIT License](LI
 
 - No commercial lock-in: the web portal, documentation, schemas, and agent examples in this repository are MIT-licensed.
 - Founding infrastructure and registrar connectivity are provided by `indo.domains`.
-- Ecosystem OSS grants and sponsors are credited transparently in [README.md](README.md).
+- Infrastructure partners and sponsors are credited transparently in [README.md](README.md).
