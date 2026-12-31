@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import SalinTautan from './SalinTautan';
 import Verifikasi from './Verifikasi';
+import './indodev.css';
 
 const tgl = (ms, panjang) => new Date(ms).toLocaleDateString('id-ID', { day: 'numeric', month: panjang ? 'long' : 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
@@ -98,6 +99,57 @@ export default function ProfilAnggota({ github = {} }) {
       )}
 
       <section className="pf-klaim">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+          <h2 style={{ margin: 0 }}>Domain .indo.dev</h2>
+          {Array.isArray(d.domains) && d.domains.length > 0 && (
+            <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted-fg)' }}>
+              {d.domain_stats?.active_sites || 0} situs aktif · {d.domains.length} total domain
+            </span>
+          )}
+        </div>
+        {Array.isArray(d.domains) && d.domains.length > 0 ? (
+          <ul className="pf-dom-list">
+            {d.domains.map((dom) => {
+              const modeLabel = dom.mode === 'ns'
+                ? 'Custom NS'
+                : dom.is_live
+                  ? (dom.record_types?.length ? dom.record_types.join(' · ') : 'DNS Aktif')
+                  : 'Parkir';
+              return (
+                <li key={dom.domain} className="pf-dom-item">
+                  <div className="pf-dom-left">
+                    <a href={`https://${dom.domain}`} target="_blank" rel="noopener noreferrer" className="exp-row-domain mono">
+                      <span>{dom.label}</span>
+                      <span className="dev-sc-ext">.indo.dev</span>
+                    </a>
+                    <span className={`dev-sc-badge${dom.is_live ? ' is-live' : ''}`}>
+                      {dom.is_live ? 'Situs Aktif' : 'Parkir'}
+                    </span>
+                    <span className="exp-row-dns mono">{modeLabel}</span>
+                  </div>
+                  <div className="pf-dom-right mono">
+                    <span>Daftar {dom.registered_at ? tgl(dom.registered_at) : '–'}</span>
+                    <a href={`/dev/whois/?d=${encodeURIComponent(dom.domain)}`} className="exp-row-link">WHOIS</a>
+                    <a href={`https://${dom.domain}`} target="_blank" rel="noopener noreferrer" className="exp-row-link">Buka ↗</a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="pf-kosong">
+            Belum ada domain .indo.dev terdaftar.{' '}
+            {d.milikmu ? <a href="/dev/">Klaim .indo.dev gratis →</a> : null}
+          </p>
+        )}
+        {d.milikmu && (d.domain_stats?.parked_count || 0) > 0 && (
+          <p className="pf-kosong" style={{ marginTop: 10 }}>
+            Punya domain yang masih parkir? <a href="/dashboard/">Pasang DNS di Dashboard →</a> agar situs aktif dan naik ke papan Top Builders.
+          </p>
+        )}
+      </section>
+
+      <section className="pf-klaim">
         <h2>Perk yang sudah diklaim</h2>
         {d.perk.length ? (
           <ul>
@@ -112,7 +164,8 @@ export default function ProfilAnggota({ github = {} }) {
         ) : <p className="pf-kosong">Belum ada perk yang diklaim</p>}
       </section>
 
-      <section className="pf-sekota">
+      <section className="pf-sekota" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <a className="pm-balik" href="/explore/">Explore semua domain &amp; Top Builders</a>
         <a className="pm-balik" href="/wall/">Lihat semua anggota di Dinding</a>
       </section>
     </>

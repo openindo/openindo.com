@@ -3,13 +3,16 @@
 import { useEffect, useState } from 'react';
 import { useBahasa } from './BahasaProvider';
 
-const REGISTRY_API = 'https://registry.openindo.com';
-
 function fmtDate(ms, isEn) {
   if (!ms) return '';
   const d = new Date(Number(ms));
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(isEn ? 'en-US' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(isEn ? 'en-US' : 'id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  });
 }
 
 export default function IndoDevShowcase() {
@@ -19,7 +22,7 @@ export default function IndoDevShowcase() {
   const [filter, setFilter] = useState('all');
 
   useEffect(() => {
-    fetch(`${REGISTRY_API}/api/showcase`, { cache: 'no-store' })
+    fetch('/api/openindo/explore', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.ok) setData(d);
@@ -29,9 +32,9 @@ export default function IndoDevShowcase() {
   }, []);
 
   const allDomains = Array.isArray(data?.domains) ? data.domains : [];
-  const liveCount = Number(data?.live_count || 0);
-  const total = Number(data?.total || allDomains.length);
-  const shown = filter === 'live' ? allDomains.filter((d) => d.has_dns) : allDomains;
+  const liveCount = Number(data?.stats?.active_sites || 0);
+  const total = Number(data?.stats?.total_domains || allDomains.length);
+  const shown = (filter === 'live' ? allDomains.filter((d) => d.is_live) : allDomains).slice(0, 12);
 
   if (!loading && allDomains.length === 0) return null;
 
@@ -41,13 +44,13 @@ export default function IndoDevShowcase() {
         <div>
           <span className="rs-pill" style={{ marginBottom: 12 }}>
             <span className="rs-pill-badge">{loading ? '...' : `${total}`}</span>
-            {t('Direktori komunitas .indo.dev', '.indo.dev community directory')}
+            {t('Direktori realtime .indo.dev', '.indo.dev realtime directory')}
           </span>
-          <h2>{t('Aktif di .indo.dev', 'Active on .indo.dev')}</h2>
+          <h2>{t('Terdaftar di .indo.dev', 'Registered on .indo.dev')}</h2>
           <p className="dev-sec-sub" style={{ marginBottom: 0 }}>
             {t(
-              'Nama .indo.dev yang sudah diklaim developer Indonesia. Domain yang baru terdaftar otomatis punya halaman parkir resmi sampai DNS diatur.',
-              'Live .indo.dev names claimed by Indonesian developers. Newly claimed names get an automatic OpenIndo parked page until custom DNS is configured.'
+              'Nama .indo.dev terbaru beserta pemilik dan tanggal daftarnya. Situs yang sudah terpasang DNS/NS naik ke papan Top Builders.',
+              'Latest .indo.dev names with owners and registration dates. Domains with live DNS or Custom NS climb the Top Builders board.'
             )}
           </p>
         </div>
@@ -67,12 +70,12 @@ export default function IndoDevShowcase() {
                 className={`dev-sc-tab${filter === 'live' ? ' is-active' : ''}`}
                 onClick={() => setFilter('live')}
               >
-                {t('DNS Aktif', 'Live DNS')} ({liveCount})
+                {t('Situs Aktif', 'Active Sites')} ({liveCount})
               </button>
             </div>
           )}
-          <a href="#top" className="btn btn-outline btn-sm" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-            {t('+ Klaim namamu', '+ Claim yours')}
+          <a href="/explore/" className="btn btn-outline btn-sm">
+            {t('Explore Semua & Top Builders →', 'Explore All & Top Builders →')}
           </a>
         </div>
       </div>
@@ -92,9 +95,9 @@ export default function IndoDevShowcase() {
             const label = item.label || item.domain.replace(/\.indo\.dev$/i, '');
             const modeLabel = item.mode === 'ns'
               ? 'Custom NS'
-              : item.has_dns
+              : item.is_live
                 ? (item.record_types?.length ? item.record_types.join(' · ') : 'DNS Aktif')
-                : t('Siap diarahkan', 'Ready for DNS');
+                : t('Parkir', 'Parked');
             return (
               <div key={item.domain} className="dev-sc-card">
                 <div className="dev-sc-top">
@@ -107,17 +110,23 @@ export default function IndoDevShowcase() {
                     <span>{label}</span>
                     <span className="dev-sc-ext">.indo.dev</span>
                   </a>
-                  <span className={`dev-sc-badge${item.has_dns ? ' is-live' : ''}`}>
-                    {item.has_dns ? 'Live' : t('Terdaftar', 'Registered')}
+                  <span className={`dev-sc-badge${item.is_live ? ' is-live' : ''}`}>
+                    {item.is_live ? t('Aktif', 'Live') : t('Parkir', 'Parked')}
                   </span>
                 </div>
                 <div className="dev-sc-meta">
-                  <span>{modeLabel}</span>
-                  {item.created_at && <span>· {fmtDate(item.created_at, isEn)}</span>}
+                  <a href={item.owner?.profile_url || '/explore/'} style={{ color: 'var(--fg)', textDecoration: 'none', fontWeight: 600 }}>
+                    {item.owner?.github_login ? `@${item.owner.github_login}` : (item.owner?.name || 'Builder')}
+                  </a>
+                  <span>· {modeLabel}</span>
+                  {item.registered_at && <span>· {fmtDate(item.registered_at, isEn)}</span>}
                 </div>
                 <div className="dev-sc-foot">
                   <a href={`https://${item.domain}`} target="_blank" rel="noopener noreferrer">
                     {t('Kunjungi', 'Visit')} ↗
+                  </a>
+                  <a href={item.owner?.profile_url || '/explore/'}>
+                    {t('Profil', 'Profile')}
                   </a>
                   <a href={`/dev/whois/?d=${encodeURIComponent(item.domain)}`}>
                     WHOIS

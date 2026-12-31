@@ -30,6 +30,7 @@ export function NavLinks({ aktif }) {
   return (
     <div className="nav-link">
       <a href="/dev/" className="nav-dev-accent" aria-current={aktif === 'dev' ? 'page' : undefined}>.indo.dev</a>
+      <a href="/explore/" aria-current={aktif === 'explore' ? 'page' : undefined}>Explore</a>
       <a href="/dashboard/" aria-current={aktif === 'dashboard' ? 'page' : undefined}>Dashboard</a>
       <a href="/#starter-pack" aria-current={aktif === 'pack' ? 'page' : undefined}>Starter Pack</a>
       <a href="/free/" aria-current={aktif === 'free' ? 'page' : undefined}>{t('Katalog', 'Catalog')}</a>
@@ -59,6 +60,7 @@ export function SiteFooter() {
             <div className="bs-foot-col">
               <h4>Platform</h4>
               <a href="/dev/">{t('Ekstensi .indo.dev', '.indo.dev Extension')}</a>
+              <a href="/explore/">{t('Explore Domain & Top Builders', 'Explore Domains & Top Builders')}</a>
               <a href="/dashboard/">Dashboard</a>
               <a href="/#starter-pack">Starter Pack Vol. 2</a>
               <a href="/free/">{t('Katalog Free Tier', 'Free Tier Catalog')}</a>

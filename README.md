@@ -189,6 +189,7 @@ Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with 
 | :-- | :-- |
 | [`openindo.com/`](https://openindo.com/) · [`/en/`](https://openindo.com/en/) | Home & Starter Pack (Indonesian & English) |
 | [`openindo.com/dev/`](https://openindo.com/dev/) | `.indo.dev` claim portal (supports `?claim=<slug>&autostart=1&type=CNAME&value=...`) |
+| [`openindo.com/explore/`](https://openindo.com/explore/) | Realtime `.indo.dev` explorer & Top Builders leaderboard (ranked by active sites) |
 | [`openindo.com/dev/#direktori`](https://openindo.com/dev/#direktori) | Live `.indo.dev` community showcase directory |
 | [`openindo.com/dev/whois/`](https://openindo.com/dev/whois/) | Web WHOIS & RDAP lookup |
 | [`openindo.com/dev/policies/`](https://openindo.com/dev/policies/) | `.indo.dev` policies & privacy rules |
@@ -209,6 +210,7 @@ Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with 
 | [`openindo.com/skills.md`](https://openindo.com/skills.md) | Full curl, REST, and MCP command cookbook |
 | [`registry.openindo.com/api/check?name=<slug>.indo.dev`](https://registry.openindo.com/api/check?name=myproject.indo.dev) | Instant availability check (no auth) |
 | [`registry.openindo.com/api/whois?domain=<slug>.indo.dev&live=1`](https://registry.openindo.com/api/whois?domain=yunend.indo.dev&live=1) | Structured WHOIS JSON + live DoH check |
+| [`openindo.com/api/openindo/explore`](https://openindo.com/api/openindo/explore) | Realtime registered `.indo.dev` domains, owners & Top Builders JSON |
 | [`registry.openindo.com/api/showcase`](https://registry.openindo.com/api/showcase) | Active `.indo.dev` domains JSON (PII-free) |
 | [`registry.openindo.com/openapi.json`](https://registry.openindo.com/openapi.json) | OpenAPI 3.1 specification |
 | [`whois.indo.dev/<slug>.indo.dev`](https://whois.indo.dev/yunend.indo.dev) | Plain-text WHOIS for terminal & curl |

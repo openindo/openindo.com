@@ -10,6 +10,7 @@ export default function sitemap() {
   return [
     { url: `${base}/`, changeFrequency: 'weekly', priority: 1 },
     { url: `${base}/dev/`, changeFrequency: 'daily', priority: 0.95 },
+    { url: `${base}/explore/`, changeFrequency: 'hourly', priority: 0.92 },
     { url: `${base}/dashboard/`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${base}/dev/whois/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/dev/policies/`, changeFrequency: 'monthly', priority: 0.6 },

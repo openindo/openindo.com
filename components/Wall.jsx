@@ -6,6 +6,7 @@ import { useBahasa } from './BahasaProvider';
 import Overlay from './Overlay';
 import PetaTitik from './PetaTitik';
 import { KOTA, rapikanKota } from '@/lib/kota.mjs';
+import './indodev.css';
 
 const USER = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/;
 const awal = (s) => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -121,11 +122,13 @@ export default function Wall({ orang, kota }) {
   // Anggota Starter Pack (masuk lewat Google): inisial + nomor anggota saja, tanpa nama lengkap.
   const [anggota, setAnggota] = useState([]);
   const [bukaTampil, setBukaTampil] = useState(false);
+  const [explore, setExplore] = useState(null);
   // Kota anggota yang tidak mengisi kota sendiri, dihitung server dari IP masuk terakhir (cuma nama kota + jumlah).
   const [kotaIp, setKotaIp] = useState([]);
   const muatAnggota = () => fetch('/api/openindo/dinding', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j?.anggota)) setAnggota(j.anggota); }).catch(() => {});
   useEffect(() => {
     muatAnggota();
+    fetch('/api/openindo/explore', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.ok) setExplore(j); }).catch(() => {});
     fetch('/peta-ip.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j?.kota)) setKotaIp(j.kota); }).catch(() => {});
     // Balik dari halaman masuk: buka formulir tampil langsung.
     if (new URLSearchParams(location.search).get('tampil') === '1') { setBukaTampil(true); history.replaceState(null, '', '/wall/'); }
@@ -190,6 +193,68 @@ export default function Wall({ orang, kota }) {
           </ol>
           {kotaSemua.length < 10 && <p className="dw-ajak">{t('Kotamu belum ada? Tambah namamu, titiknya langsung menyala', 'City not listed yet? Add your name to light it up')}</p>}
         </div>
+      </section>
+
+      <section className="dw-top-strip" aria-label={t('Top Builders .indo.dev', '.indo.dev Top Builders')}>
+        <div className="dw-top-head">
+          <div>
+            <h2>{t('Top Builders .indo.dev (Situs Aktif Terbanyak)', '.indo.dev Top Builders (Most Active Sites)')}</h2>
+            <p>
+              {t(
+                'Urutan Top dihitung dari jumlah situs .indo.dev yang benar-benar aktif (DNS/NS terpasang), bukan sekadar domain parkir.',
+                'Top ranking counts live .indo.dev sites with configured DNS or Custom NS, not idle parked domains.'
+              )}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <a className="btn btn-outline btn-sm" href="/explore/">
+              {t('Explore Semua Domain →', 'Explore All Domains →')}
+            </a>
+          </div>
+        </div>
+        {explore?.builders?.some((b) => b.is_top) ? (
+          <div className="exp-builder-grid">
+            {explore.builders.filter((b) => b.is_top).slice(0, 6).map((b) => (
+              <div key={b.handle} className={`exp-builder-card${b.rank === 1 ? ' is-first' : ''}`}>
+                <div className="exp-builder-top">
+                  <span className="exp-rank mono">#{b.rank}</span>
+                  <div className="exp-builder-info">
+                    <a href={b.profile_url || '/wall/'} className="exp-builder-name">{b.name}</a>
+                    <span className="exp-builder-sub mono">
+                      {b.github_login ? `@${b.github_login}` : t('Anggota OpenIndo', 'OpenIndo Member')}
+                      {b.kota ? ` · ${b.kota}` : ''}
+                    </span>
+                  </div>
+                  <div className="exp-builder-score">
+                    <span className="exp-score-live mono">{b.active_sites} {t('aktif', 'live')}</span>
+                    <span className="exp-score-total mono">{b.total_domains} {t('domain', 'domains')}</span>
+                  </div>
+                </div>
+                <div className="exp-builder-domains">
+                  {b.domains.slice(0, 3).map((d) => (
+                    <a key={d.domain} href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className={`exp-dom-chip mono${d.is_live ? ' is-live' : ''}`}>
+                      <span className="exp-chip-dot" aria-hidden="true" />
+                      {d.domain}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="exp-empty-top">
+            <div>
+              <strong>{t('Posisi Top #1 Builder masih kosong', 'The #1 Top Builder spot is open')}</strong>
+              <p>
+                {t(
+                  `Saat ini ada ${explore?.stats?.total_domains ?? 0} domain .indo.dev terdaftar, dan belum ada yang diarahkan ke situs aktif. Pasang DNS di Dashboard untuk jadi Top #1.`,
+                  `${explore?.stats?.total_domains ?? 0} .indo.dev domains are registered so far, all still parked. Point your DNS in Dashboard to claim #1.`
+                )}
+              </p>
+            </div>
+            <a className="btn btn-primary btn-sm" href="/dashboard/">{t('Atur DNS di Dashboard', 'Configure DNS')}</a>
+          </div>
+        )}
       </section>
 
       <section className="dw-dinding" aria-label={t('Developer di dinding', 'Developers on the wall')}>
