@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
 import TombolTema from './TombolTema';
 import { TombolBahasa, useBahasa } from './BahasaProvider';
@@ -25,18 +26,97 @@ export default function SiteNav({ aktif }) {
   );
 }
 
+function NavCaret() {
+  return (
+    <svg className="nav-caret" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function NavLinks({ aktif }) {
   const { t } = useBahasa();
+  const [buka, setBuka] = useState(null);
+  const akar = useRef(null);
+  const produkAktif = aktif === 'pack' || aktif === 'free' || aktif === 'premium';
+  const komunitasAktif = aktif === 'wall' || aktif === 'os';
+
+  useEffect(() => {
+    function tutup(e) {
+      if (e.type === 'keydown' && e.key !== 'Escape') return;
+      if (e.type === 'mousedown' && akar.current?.contains(e.target)) return;
+      setBuka(null);
+    }
+    document.addEventListener('mousedown', tutup);
+    document.addEventListener('keydown', tutup);
+    return () => {
+      document.removeEventListener('mousedown', tutup);
+      document.removeEventListener('keydown', tutup);
+    };
+  }, []);
+
+  const produk = [
+    { href: '/#starter-pack', id: 'pack', label: 'Starter Pack' },
+    { href: '/free/', id: 'free', label: t('Katalog', 'Catalog') },
+    { href: '/premium/', id: 'premium', label: 'Premium' },
+  ];
+  const komunitas = [
+    { href: '/wall/', id: 'wall', label: t('Dinding', 'Wall') },
+    { href: '/open-source/', id: 'os', label: 'Open Source' },
+  ];
+
   return (
-    <div className="nav-link">
-      <a href="/dev/" className="nav-dev-accent" aria-current={aktif === 'dev' ? 'page' : undefined}>.indo.dev</a>
-      <a href="/explore/" aria-current={aktif === 'explore' ? 'page' : undefined}>Explore</a>
-      <a href="/dashboard/" aria-current={aktif === 'dashboard' ? 'page' : undefined}>Dashboard</a>
-      <a href="/#starter-pack" aria-current={aktif === 'pack' ? 'page' : undefined}>Starter Pack</a>
-      <a href="/free/" aria-current={aktif === 'free' ? 'page' : undefined}>{t('Katalog', 'Catalog')}</a>
-      <a href="/wall/" aria-current={aktif === 'wall' ? 'page' : undefined}>{t('Dinding', 'Wall')}</a>
-      <a href="/open-source/" aria-current={aktif === 'os' ? 'page' : undefined}>Open Source</a>
-      <a href="/premium/" aria-current={aktif === 'premium' ? 'page' : undefined}>Premium</a>
+    <div className="nav-link" ref={akar}>
+      <div className="nav-desk">
+        <a href="/dev/" className="nav-dev-accent" aria-current={aktif === 'dev' ? 'page' : undefined}>.indo.dev</a>
+        <a href="/explore/" aria-current={aktif === 'explore' ? 'page' : undefined}>Explore</a>
+        <a href="/dashboard/" aria-current={aktif === 'dashboard' ? 'page' : undefined}>Dashboard</a>
+        <div className="nav-drop">
+          <button type="button" className={produkAktif ? 'is-aktif' : undefined} aria-expanded={buka === 'produk'} aria-haspopup="menu" onClick={() => setBuka((v) => (v === 'produk' ? null : 'produk'))}>
+            {t('Produk', 'Products')}<NavCaret />
+          </button>
+          {buka === 'produk' && (
+            <div className="nav-panel" role="menu">
+              {produk.map((i) => (
+                <a key={i.id} role="menuitem" href={i.href} aria-current={aktif === i.id ? 'page' : undefined} onClick={() => setBuka(null)}>{i.label}</a>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="nav-drop">
+          <button type="button" className={komunitasAktif ? 'is-aktif' : undefined} aria-expanded={buka === 'komunitas'} aria-haspopup="menu" onClick={() => setBuka((v) => (v === 'komunitas' ? null : 'komunitas'))}>
+            {t('Komunitas', 'Community')}<NavCaret />
+          </button>
+          {buka === 'komunitas' && (
+            <div className="nav-panel" role="menu">
+              {komunitas.map((i) => (
+                <a key={i.id} role="menuitem" href={i.href} aria-current={aktif === i.id ? 'page' : undefined} onClick={() => setBuka(null)}>{i.label}</a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <button type="button" className="nav-menu-btn" aria-expanded={buka === 'menu'} aria-controls="nav-menu-panel" onClick={() => setBuka((v) => (v === 'menu' ? null : 'menu'))}>
+        {t('Menu', 'Menu')}
+      </button>
+      {buka === 'menu' && (
+        <div className="nav-mobile" id="nav-menu-panel" role="menu">
+          <a role="menuitem" href="/dev/" aria-current={aktif === 'dev' ? 'page' : undefined} onClick={() => setBuka(null)}>.indo.dev</a>
+          <a role="menuitem" href="/explore/" aria-current={aktif === 'explore' ? 'page' : undefined} onClick={() => setBuka(null)}>Explore</a>
+          <a role="menuitem" href="/dashboard/" aria-current={aktif === 'dashboard' ? 'page' : undefined} onClick={() => setBuka(null)}>Dashboard</a>
+          {produk.map((i) => (
+            <a key={i.id} role="menuitem" href={i.href} aria-current={aktif === i.id ? 'page' : undefined} onClick={() => setBuka(null)}>{i.label}</a>
+          ))}
+          {komunitas.map((i) => (
+            <a key={i.id} role="menuitem" href={i.href} aria-current={aktif === i.id ? 'page' : undefined} onClick={() => setBuka(null)}>{i.label}</a>
+          ))}
+          {REPO_PUBLIC && <a role="menuitem" href={REPO} target="_blank" rel="noopener noreferrer" onClick={() => setBuka(null)}>★ Star GitHub</a>}
+          <div className="nav-mobile-alat">
+            <TombolBahasa />
+            <TombolTema />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

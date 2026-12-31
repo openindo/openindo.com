@@ -294,24 +294,37 @@ footer a:hover{color:var(--fg)}
 
 /* nav: tautan halaman dalam floating pill */
 .kiri-nav{display:flex;align-items:center;gap:18px;min-width:0}
-.nav-link{display:flex;align-items:center;gap:2px;font-size:13.5px;line-height:20px}
-.nav-link a{color:var(--muted-fg);text-decoration:none;white-space:nowrap;padding:7px 11px;border-radius:10px;transition:color 140ms var(--ease),background-color 140ms var(--ease)}
-.nav-link a:hover,.nav-link a[aria-current=page]{color:var(--fg);background:rgba(255,255,255,.06)}
-:root[data-tema=terang] .nav-link a:hover,:root[data-tema=terang] .nav-link a[aria-current=page]{background:rgba(15,15,20,.06)}
-.nav-link a[aria-current=page]{font-weight:500}
+.nav-link{display:flex;align-items:center;gap:2px;font-size:13.5px;line-height:20px;position:relative}
+.nav-desk{display:flex;align-items:center;gap:2px}
+.nav-link a,.nav-drop>button,.nav-menu-btn{color:var(--muted-fg);text-decoration:none;white-space:nowrap;padding:7px 11px;border-radius:10px;border:0;background:transparent;font:inherit;cursor:pointer;transition:color 140ms var(--ease),background-color 140ms var(--ease)}
+.nav-link a:hover,.nav-link a[aria-current=page],.nav-drop>button:hover,.nav-drop>button.is-aktif,.nav-drop>button[aria-expanded=true],.nav-menu-btn:hover,.nav-menu-btn[aria-expanded=true]{color:var(--fg);background:rgba(255,255,255,.06)}
+:root[data-tema=terang] .nav-link a:hover,:root[data-tema=terang] .nav-link a[aria-current=page],:root[data-tema=terang] .nav-drop>button:hover,:root[data-tema=terang] .nav-drop>button.is-aktif,:root[data-tema=terang] .nav-drop>button[aria-expanded=true],:root[data-tema=terang] .nav-menu-btn:hover,:root[data-tema=terang] .nav-menu-btn[aria-expanded=true]{background:rgba(15,15,20,.06)}
+.nav-link a[aria-current=page],.nav-drop>button.is-aktif{font-weight:500}
 .nav-link a.nav-dev-accent{color:var(--oi-red-400)}
 :root[data-tema=terang] .nav-link a.nav-dev-accent{color:var(--oi-red-600)}
 .nav-link a.nav-dev-accent[aria-current=page]{background:rgba(239,51,64,.14);color:var(--oi-red-200)}
 :root[data-tema=terang] .nav-link a.nav-dev-accent[aria-current=page]{background:rgba(239,51,64,.1);color:var(--oi-red-600)}
-@media (max-width:960px){
+.nav-drop{position:relative}
+.nav-drop>button{display:inline-flex;align-items:center;gap:4px}
+.nav-caret{width:12px;height:12px;opacity:.7}
+.nav-drop>button[aria-expanded=true] .nav-caret{transform:rotate(180deg)}
+.nav-panel,.nav-mobile{position:absolute;top:calc(100% + 10px);min-width:188px;padding:6px;border-radius:14px;border:1px solid transparent;background:var(--n-surface) padding-box,var(--m-rim) border-box;box-shadow:var(--n-raise);display:flex;flex-direction:column;gap:2px;z-index:60}
+.nav-panel{left:0}
+.nav-panel a,.nav-mobile a{display:block;padding:8px 10px}
+.nav-menu-btn,.nav-mobile,.nav-mobile-alat{display:none}
+@media (max-width:980px){
   .nav-wrap{padding:0 12px;top:10px;margin-top:10px}
-  nav.top{height:auto;flex-wrap:wrap;padding:0 12px;border-radius:14px;gap:0}
-  nav.top .kiri-nav{display:contents}
-  nav.top .merk{order:1;height:52px}
-  nav.top .kanan{order:2;height:52px}
-  nav.top .nav-link{order:3;flex:1 0 100%;height:42px;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 10px;border-top:1px solid var(--line)}
-  nav.top .nav-link::-webkit-scrollbar{display:none}
-  nav.top .nav-link a{padding:6px 10px;font-size:13px}
+  nav.top{padding:0 12px;border-radius:14px;gap:8px}
+  nav.top .kiri-nav{flex:1;min-width:0}
+  nav.top .kanan a.btn{display:none}
+  .nav-desk{display:none}
+  .nav-menu-btn{display:inline-flex;align-items:center;margin-left:auto}
+  .nav-mobile{display:flex;right:0;left:auto;min-width:220px}
+}
+@media (max-width:640px){
+  nav.top .kanan .lang-switch,
+  nav.top .kanan .btn-tema{display:none}
+  .nav-mobile-alat{display:flex;align-items:center;gap:8px;padding:8px 6px 4px}
 }
 
 /* Segmented ID | EN Language Toggle (Obsidian pill ala indo.domains) */
