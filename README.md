@@ -202,12 +202,9 @@ Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with 
 
 ---
 
-## Infrastructure & Sponsors
+## Infrastructure
 
-OpenIndo is maintained openly under the **[MIT License](LICENSE)** for the Indonesian developer community.
-
-- **Registrar & DNS Partner**: **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (serving **10,000+ users** with affordable and free developer domains in Indonesia, powering the `.indo.dev` registry backend, Anycast Edge DNS, and MCP server).
-- **Community Support**: Interested in supporting Indonesian open-source developers with infrastructure, sandbox runners, or developer tooling? Reach out via [openindo.com/dev](https://openindo.com/dev/) or open a discussion in this repository.
+OpenIndo is maintained openly under the **[MIT License](LICENSE)** for the Indonesian developer community. Core registrar connectivity, `.indo.dev` registry backend, Anycast Edge DNS, and the MCP server are powered by **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (serving **10,000+ users** with affordable and free developer domains in Indonesia).
 
 ---
 

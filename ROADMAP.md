@@ -21,5 +21,5 @@ OpenIndo is developed in the open for Indonesian and global developers. Below is
 ## Q2 2027 (Planned)
 
 - [ ] **DNSSEC Support for Delegated Zones**: Expose DS record management in `/dashboard/` and MCP tools.
-- [ ] **Starter Pack Vol. 2 & Global OSS Partner Perks**: Bring verified cloud, observability, and IDE credits directly to Indonesian open-source maintainers.
+- [ ] **Starter Pack Vol. 2**: Expand community perks and developer tooling for Indonesian builders and open-source maintainers.
 - [ ] **OpenIndo CLI (`npx openindo`)**: One-command terminal tool for checking `.indo.dev`, running WHOIS/RDAP, and syncing DNS presets.
