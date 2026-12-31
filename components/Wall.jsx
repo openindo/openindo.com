@@ -165,7 +165,11 @@ export default function Wall({ orang, kota }) {
       <div className="dw-aksi">
         <button className="btn btn-primary" type="button" onClick={() => setBukaTampil(true)}>{t('Tampilkan namaku', 'Display my name')}</button>
         <a className="btn btn-outline" href="/api/openindo/github/start">{t('Sambungkan GitHub', 'Connect GitHub')}</a>
-        <p className="dw-meta mono">{orang.length} {t('developer', 'developers')} · {anggotaUnik.length} {t('anggota OpenIndo', 'OpenIndo members')} · {kotaSemua.length} {t('kota', 'cities')}</p>
+        <p className="dw-meta mono">
+          {orang.length} {t('developer', 'developers')} · {anggotaUnik.length} {t('anggota OpenIndo', 'OpenIndo members')}
+          {explore?.stats ? <> · <a href="/explore/" style={{ color: 'inherit', textDecoration: 'underline' }}>{explore.stats.total_domains} {t('domain .indo.dev terdaftar', '.indo.dev domains registered')}</a></> : null}
+          {' '}· {kotaSemua.length} {t('kota', 'cities')}
+        </p>
       </div>
 
       <section className="dw-sebaran" aria-label={t('Sebaran developer', 'Developer distribution')}>

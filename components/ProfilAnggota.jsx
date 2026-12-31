@@ -114,7 +114,7 @@ export default function ProfilAnggota({ github = {} }) {
                 ? 'Custom NS'
                 : dom.is_live
                   ? (dom.record_types?.length ? dom.record_types.join(' · ') : 'DNS Aktif')
-                  : 'Parkir';
+                  : 'Halaman parkir';
               return (
                 <li key={dom.domain} className="pf-dom-item">
                   <div className="pf-dom-left">
