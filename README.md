@@ -164,11 +164,27 @@ Runnable zero-dependency examples in [`examples/`](examples/):
 
 ---
 
+## Instant HTTPS Pixel Parked Pages (`*.indo.dev`)
+
+Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with interactive pixel pets, Obsidian Dark / Paper Light toggle, and a 1-click WHOIS CLI bar until you point your own DNS or Custom Nameservers. Live example: **[yunend.indo.dev](https://yunend.indo.dev)**.
+
+<p align="center">
+  <a href="https://yunend.indo.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/preview-parked-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/preview-parked-light.png">
+      <img alt="Live .indo.dev pixel parked page preview at yunend.indo.dev" src=".github/assets/preview-parked-dark.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+---
+
 ## Repository Structure
 
 | Path | Purpose |
 | :-- | :-- |
-| [`bin/openindo.mjs`](bin/openindo.mjs) | Zero-dependency Node 18+ CLI (`check`, `whois`, `rdap`, `showcase`, `free`, `preset`, `mcp`) |
+| [`bin/openindo.mjs`](bin/openindo.mjs) & [`tests/`](tests/) | Zero-dependency Node 18+ CLI (`check`, `whois`, `rdap`, `showcase`, `free`, `preset`, `mcp`) & automated `node --test` suite |
 | [`app/`](app/) & [`components/`](components/) | Next.js App Router portal (`/dev`, `/dashboard`, `/wall`, `/free`, `/open-source`, `/card`) |
 | [`docs/`](docs/) | Technical guides ([`.indo.dev` API](docs/indo-dev-api.md), [MCP & Agents](docs/mcp-and-agents.md), [Self-Hosting](docs/self-hosting.md)) |
 | [`public/llms.txt`](public/llms.txt) & [`public/skills.md`](public/skills.md) | Machine-readable discovery & skill guides for LLMs and coding agents |

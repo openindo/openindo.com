@@ -1,10 +1,13 @@
-.PHONY: install dev check audit build
+.PHONY: install dev test check audit build
 
 install:
 	npm install
 
 dev:
 	npm run dev
+
+test:
+	npm test
 
 check:
 	node scripts/check-catalog.mjs
