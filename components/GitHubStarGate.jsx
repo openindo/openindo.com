@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBahasa } from './BahasaProvider';
 
 export const OPENINDO_REPO_URL = 'https://github.com/openindo/openindo.com';
@@ -77,10 +77,10 @@ export function GitHubStarBar({ githubStatus = null }) {
       <div className="gh-star-ribbon-left">
         <span className="gh-star-icon"><IkonGithub size={16} /></span>
         <p className="gh-star-ribbon-text">
-          <strong>{t('Wajib login GitHub & ⭐ Star repo untuk klaim .indo.dev gratis:', 'GitHub login & ⭐ Star required to claim .indo.dev free:')}</strong>{' '}
+          <strong>{t('Cara klaim gratis:', 'How to claim free:')}</strong>{' '}
           {isVerifiedStar
-            ? t(`Akun @${githubStatus.login} sudah terverifikasi Star. Siap klaim!`, `Account @${githubStatus.login} verified starred. Ready to claim!`)
-            : t('diverifikasi otomatis lewat GitHub API sebelum pendaftaran.', 'verified automatically via GitHub API before registration.')}
+            ? t(`Akun @${githubStatus.login} sudah ⭐ Star. Tinggal pilih nama & klaim 1-klik!`, `Account @${githubStatus.login} verified starred. Pick any name & claim in 1 click!`)
+            : t('Pilih nama .indo.dev → Login GitHub → Klik ⭐ Star repo (otomatis terdeteksi & langsung aktif).', 'Pick a .indo.dev name → Sign in with GitHub → Click ⭐ Star (auto-verified & instant claim).')}
         </p>
       </div>
       <div className="gh-star-ribbon-right">
@@ -117,43 +117,100 @@ export function GitHubStarModal({
   const { t } = useBahasa();
   const stars = useOpenIndoStars();
   const [checking, setChecking] = useState(false);
+  const [waitingStar, setWaitingStar] = useState(false);
   const [errMsg, setErrMsg] = useState('');
-
-  useEffect(() => {
-    if (open) setErrMsg('');
-  }, [open]);
-
-  if (!open) return null;
+  const proceededRef = useRef(false);
 
   const connected = Boolean(githubStatus?.connected && githubStatus?.login);
   const starred = Boolean(connected && githubStatus?.starred);
-  const ghAuthUrl = buildGitHubAuthUrl(nextPath);
+
+  // Tambahkan &autostart=1 agar setelah OAuth balik langsung auto-lanjut tanpa klik ulang
+  const nextWithAuto = (() => {
+    try {
+      const u = new URL(nextPath || '/dev/', 'https://openindo.com');
+      u.searchParams.set('autostart', '1');
+      return `${u.pathname}${u.search}`;
+    } catch {
+      return nextPath || '/dev/';
+    }
+  })();
+
+  const ghAuthUrl = buildGitHubAuthUrl(nextWithAuto);
   const googleThenGithubUrl = `https://auth.openindo.com/login/google?next=${encodeURIComponent(ghAuthUrl)}`;
 
-  async function verifyAndClaim() {
-    setChecking(true);
-    setErrMsg('');
+  const verifyAndClaim = useCallback(async (silent = false) => {
+    if (proceededRef.current) return;
+    if (!silent) {
+      setChecking(true);
+      setErrMsg('');
+    }
     try {
       const fresh = await fetchGitHubStarStatus(true);
       if (fresh && onStatusChange) onStatusChange(fresh);
-      if (!fresh?.connected) {
-        setErrMsg(t('Akun GitHub belum tersambung. Klik tombol Sambungkan GitHub dulu.', 'GitHub account is not connected yet. Connect GitHub first.'));
+      if (fresh?.connected && fresh?.starred) {
+        proceededRef.current = true;
+        setWaitingStar(false);
+        onProceed();
         return;
       }
-      if (!fresh.starred) {
-        setErrMsg(
-          t(
-            `Akun @${fresh.login} belum terdeteksi memberi ⭐ Star di openindo/openindo.com. Klik Star di GitHub dulu lalu tekan Verifikasi lagi.`,
-            `Account @${fresh.login} has not starred openindo/openindo.com yet. Click Star on GitHub first, then retry verification.`
-          )
-        );
-        return;
+      if (!silent) {
+        if (!fresh?.connected) {
+          setErrMsg(t('Akun GitHub belum tersambung. Klik tombol Sambungkan GitHub dulu.', 'GitHub account is not connected yet. Connect GitHub first.'));
+        } else {
+          setErrMsg(
+            t(
+              `Akun @${fresh.login} belum terdeteksi klik ⭐ Star di openindo/openindo.com. Klik Star di GitHub dulu ya.`,
+              `Account @${fresh.login} has not starred openindo/openindo.com yet. Click Star on GitHub first.`
+            )
+          );
+        }
       }
-      onProceed();
     } finally {
-      setChecking(false);
+      if (!silent) setChecking(false);
+    }
+  }, [onProceed, onStatusChange, t]);
+
+  useEffect(() => {
+    if (open) {
+      setErrMsg('');
+      setWaitingStar(false);
+      proceededRef.current = false;
+    }
+  }, [open]);
+
+  // Auto-detect Star saat user balik dari popup/tab GitHub (focus event + polling ringan tiap 3 detik)
+  useEffect(() => {
+    if (!open || !connected || starred || !waitingStar) return;
+    const onFocus = () => { verifyAndClaim(true); };
+    window.addEventListener('focus', onFocus);
+    const iv = window.setInterval(() => { verifyAndClaim(true); }, 3000);
+    const stop = window.setTimeout(() => { window.clearInterval(iv); }, 90000);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(iv);
+      window.clearTimeout(stop);
+    };
+  }, [open, connected, starred, waitingStar, verifyAndClaim]);
+
+  function openGitHubStarPopup(e) {
+    e.preventDefault();
+    setErrMsg('');
+    setWaitingStar(true);
+    const w = 980;
+    const h = 700;
+    const left = Math.max(0, Math.round((window.screen.width - w) / 2));
+    const top = Math.max(0, Math.round((window.screen.height - h) / 2));
+    const pop = window.open(
+      OPENINDO_REPO_URL,
+      'openindo_github_star',
+      `width=${w},height=${h},left=${left},top=${top},noopener=no`
+    );
+    if (!pop) {
+      window.open(OPENINDO_REPO_URL, '_blank', 'noopener,noreferrer');
     }
   }
+
+  if (!open) return null;
 
   return (
     <div className="gh-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gh-star-modal-title" onClick={onClose}>
@@ -174,28 +231,48 @@ export function GitHubStarModal({
           </div>
         </div>
 
+        {/* 3-Step Visual Progress (nol bingung) */}
+        <div className="gh-steps" aria-label={t('Tahap klaim', 'Claim steps')}>
+          <span className={`gh-step${connected ? ' is-done' : ' is-now'}`}>
+            {connected ? '✓' : '•'} {t('Login GitHub', 'GitHub Login')}
+          </span>
+          <span className="gh-step-sep">→</span>
+          <span className={`gh-step${starred ? ' is-done' : connected ? ' is-now' : ''}`}>
+            {starred ? '✓' : '•'} {t('Klik ⭐ Star', 'Click ⭐ Star')}
+          </span>
+          <span className="gh-step-sep">→</span>
+          <span className={`gh-step${starred ? ' is-now' : ''}`}>
+            • {t('Langsung Aktif', 'Instant Claim')}
+          </span>
+        </div>
+
         <h3 id="gh-star-modal-title" className="gh-modal-title">
           {!connected
-            ? t('Login GitHub & ⭐ Star dulu untuk klaim', 'Connect GitHub & ⭐ Star to claim')
-            : t('Beri ⭐ Star dulu untuk klaim', 'Star our repo to claim')}{' '}
+            ? t('Login GitHub untuk klaim', 'Sign in with GitHub to claim')
+            : t('Tinggal 1 klik ⭐ Star untuk klaim', 'One click ⭐ Star to claim')}{' '}
           <span className="gh-modal-dom mono">{domain}</span>
         </h3>
 
         <p className="gh-modal-desc">
           {!user
             ? t(
-                'Klaim .indo.dev gratis tahun pertama diverifikasi otomatis lewat akun GitHub yang sudah memberi ⭐ Star di repo openindo/openindo.com.',
-                'Free year-1 .indo.dev claims are verified automatically against a GitHub account that has starred openindo/openindo.com.'
+                'Login cepat sekali saja. Setelah login GitHub & klik ⭐ Star di repo OpenIndo, domain kamu langsung terdaftar otomatis.',
+                'Quick one-time sign in. After connecting GitHub & clicking ⭐ Star, your domain registers automatically.'
               )
             : !connected
               ? t(
-                  'Sambungkan akun GitHub kamu sekarang. Setelah tersambung, sistem otomatis memeriksa ⭐ Star pada openindo/openindo.com lalu langsung membuka klaim gratis.',
-                  'Connect your GitHub account now. Once connected, we verify your ⭐ Star on openindo/openindo.com automatically and unlock your free claim.'
+                  'Sambungkan akun GitHub kamu. Jika kamu sudah Star repo openindo/openindo.com, domain langsung aktif tanpa langkah tambahan.',
+                  'Connect your GitHub account. If you already starred openindo/openindo.com, your domain activates immediately.'
                 )
-              : t(
-                  `Akun GitHub @${githubStatus.login} sudah tersambung, tapi belum memberi ⭐ Star di openindo/openindo.com. Klik Star di GitHub dulu lalu tekan tombol verifikasi di bawah.`,
-                  `GitHub account @${githubStatus.login} is connected, but has not starred openindo/openindo.com yet. Click Star on GitHub, then press Verify below.`
-                )}
+              : waitingStar
+                ? t(
+                    `Klik tombol ⭐ Star di jendela GitHub yang baru terbuka. Halaman ini otomatis mendeteksi Star dari @${githubStatus.login} dan langsung mengklaim ${domain}!`,
+                    `Click the ⭐ Star button in the GitHub window. This page automatically detects @${githubStatus.login}'s star and claims ${domain} immediately!`
+                  )
+                : t(
+                    `Akun @${githubStatus.login} sudah siap. Klik tombol di bawah untuk membuka GitHub lalu tekan ⭐ Star, setelah itu domain langsung otomatis diklaim.`,
+                    `Account @${githubStatus.login} is ready. Click below to open GitHub and hit ⭐ Star, then we will auto-claim your domain right away.`
+                  )}
         </p>
 
         {errMsg && (
@@ -222,22 +299,25 @@ export function GitHubStarModal({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary gh-modal-btn"
+                onClick={openGitHubStarPopup}
               >
                 <IkonGithub size={16} />
-                <span>{t('Buka GitHub & Klik ⭐ Star', 'Open GitHub & Click ⭐ Star')}</span>
+                <span>
+                  {waitingStar
+                    ? t('Menunggu ⭐ Star... (Buka GitHub lagi)', 'Waiting for ⭐ Star... (Reopen GitHub)')
+                    : t('Klik ⭐ Star openindo/openindo.com (1-Klik)', 'Click ⭐ Star openindo/openindo.com (1-Click)')}
+                </span>
               </a>
 
               <button
                 type="button"
                 className="btn btn-outline gh-modal-btn"
                 disabled={checking}
-                onClick={verifyAndClaim}
+                onClick={() => verifyAndClaim(false)}
               >
                 {checking
-                  ? t('Memeriksa ⭐ Star ke GitHub API...', 'Checking ⭐ Star via GitHub API...')
-                  : starred
-                    ? t(`Lanjut klaim ${domain} →`, `Continue claiming ${domain} →`)
-                    : t(`Saya sudah ⭐ Star, verifikasi & klaim`, `I starred it, verify & claim`)}
+                  ? t('Memeriksa ⭐ Star ke GitHub...', 'Checking ⭐ Star on GitHub...')
+                  : t('Sudah klik Star? Cek & Klaim Sekarang', 'Already starred? Check & Claim Now')}
               </button>
             </>
           )}
@@ -245,8 +325,8 @@ export function GitHubStarModal({
 
         <p className="gh-modal-note">
           {connected
-            ? t(`Terverifikasi sebagai @${githubStatus.login} · Cek real-time ke GitHub API.`, `Connected as @${githubStatus.login} · Real-time GitHub API check.`)
-            : t('OAuth GitHub hanya membaca profil publik & status Star repo.', 'GitHub OAuth only reads your public profile & repo star status.')}
+            ? t(`Terhubung sebagai @${githubStatus.login} · Deteksi Star otomatis aktif.`, `Connected as @${githubStatus.login} · Auto star detection active.`)
+            : t('Aman & read-only: OAuth GitHub tidak meminta akses tulis ke repo kamu.', 'Safe & read-only: GitHub OAuth never requests write access to your repos.')}
         </p>
       </div>
     </div>

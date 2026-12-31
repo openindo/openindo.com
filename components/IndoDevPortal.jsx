@@ -103,6 +103,7 @@ export default function IndoDevPortal() {
   const [badgeCopied, setBadgeCopied] = useState(false);
   const [starGateOpen, setStarGateOpen] = useState(false);
   const [ghStatus, setGhStatus] = useState(null);
+  const [autoStartPending, setAutoStartPending] = useState(false);
   const [tiers, setTiers] = useState([
     { key: 'std', labelId: '5 karakter atau lebih', labelEn: '5 characters or more', contoh: 'proyekku.indo.dev', reg: 0, ren: 0 },
     { key: 'short', labelId: '1 sampai 4 karakter', labelEn: '1 to 4 characters', contoh: 'app.indo.dev', reg: null, ren: null, ketId: 'Dicadangkan / minimal 5 karakter', ketEn: 'Reserved / min. 5 characters' },
@@ -135,12 +136,14 @@ export default function IndoDevPortal() {
     try {
       const qs = new URLSearchParams(window.location.search);
       const d = (qs.get('claim') || qs.get('d') || qs.get('q') || '').trim();
+      const autoStart = qs.get('autostart') === '1';
       const qType = (qs.get('type') || '').trim().toUpperCase();
       const qName = (qs.get('name') || '@').trim();
       const qVal = (qs.get('value') || '').trim();
       if (qType && qVal) {
         setHandoffDns({ type: qType, name: qName || '@', value: qVal });
       }
+      if (autoStart) setAutoStartPending(true);
       if (d) {
         const clean = d.toLowerCase().replace(/\.indo\.dev$/, '');
         setInput(clean);
@@ -171,6 +174,18 @@ export default function IndoDevPortal() {
       setLoading(false);
     }
   }
+
+  // Auto-resume setelah balik dari OAuth GitHub (?claim=<slug>&autostart=1)
+  useEffect(() => {
+    if (!autoStartPending || !result?.available || Number(result.price_create_idr) > 0) return;
+    if (!user || !ghStatus) return;
+    setAutoStartPending(false);
+    if (ghStatus.connected && ghStatus.starred) {
+      daftarLangsung(true);
+    } else {
+      setStarGateOpen(true);
+    }
+  }, [autoStartPending, result, user, ghStatus]);
 
   async function daftarLangsung(skipGate = false) {
     if (!result?.domain) return;
@@ -359,7 +374,15 @@ export default function IndoDevPortal() {
               <div className="dev-res-actions">
                 {result.available ? (
                   <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={() => daftarLangsung(false)}>
-                    {claiming ? 'Mendaftarkan...' : user ? (Number(result.price_create_idr) === 0 ? 'Klaim gratis sekarang' : 'Checkout di indo.domains') : 'Masuk & daftarkan'}
+                    {claiming
+                      ? 'Mendaftarkan...'
+                      : Number(result.price_create_idr) > 0
+                        ? 'Checkout di indo.domains'
+                        : !user || !ghStatus?.connected
+                          ? 'Login GitHub & Klaim Gratis →'
+                          : !ghStatus?.starred
+                            ? '⭐ Star & Klaim Gratis →'
+                            : 'Klaim Gratis (1-Klik) →'}
                   </button>
                 ) : (
                   <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(result.domain)}`}>
