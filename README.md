@@ -132,7 +132,7 @@ Built-in Anycast Edge DNS (`A`, `AAAA`, apex `CNAME`, `TXT`, `MX`, `CAA`) plus *
 ```bash
 # Run instantly without cloning (Node 18+, zero runtime dependencies)
 npx github:openindo/openindo.com check myproject
-npx github:openindo/openindo.com whois yunend.indo.dev
+npx github:openindo/openindo.com whois yourapp.indo.dev
 npx github:openindo/openindo.com free postgres
 npx github:openindo/openindo.com preset vercel
 npx github:openindo/openindo.com mcp claude
@@ -167,14 +167,14 @@ Runnable zero-dependency examples in [`examples/`](examples/):
 
 ## Instant HTTPS Pixel Parked Pages (`*.indo.dev`)
 
-Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with interactive pixel pets, Obsidian Dark / Paper Light toggle, and a 1-click WHOIS CLI bar until you point your own DNS or Custom Nameservers. Live example: **[yunend.indo.dev](https://yunend.indo.dev)**.
+Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with interactive pixel pets, Obsidian Dark / Paper Light toggle, and a 1-click WHOIS CLI bar until you point your own DNS or Custom Nameservers. Live example: **[yourapp.indo.dev](https://yourapp.indo.dev)**.
 
 <p align="center">
-  <a href="https://yunend.indo.dev">
+  <a href="https://yourapp.indo.dev">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/preview-parked-dark.png">
       <source media="(prefers-color-scheme: light)" srcset=".github/assets/preview-parked-light.png">
-      <img alt="Live .indo.dev pixel parked page preview at yunend.indo.dev" src=".github/assets/preview-parked-dark.png" width="100%">
+      <img alt="Live .indo.dev pixel parked page preview at yourapp.indo.dev" src=".github/assets/preview-parked-dark.png" width="100%">
     </picture>
   </a>
 </p>
@@ -209,12 +209,12 @@ Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with 
 | [`openindo.com/llms.txt`](https://openindo.com/llms.txt) | Concise LLM discovery & 1-click claim handoff guide |
 | [`openindo.com/skills.md`](https://openindo.com/skills.md) | Full curl, REST, and MCP command cookbook |
 | [`registry.openindo.com/api/check?name=<slug>.indo.dev`](https://registry.openindo.com/api/check?name=myproject.indo.dev) | Instant availability check (no auth) |
-| [`registry.openindo.com/api/whois?domain=<slug>.indo.dev&live=1`](https://registry.openindo.com/api/whois?domain=yunend.indo.dev&live=1) | Structured WHOIS JSON + live DoH check |
+| [`registry.openindo.com/api/whois?domain=<slug>.indo.dev&live=1`](https://registry.openindo.com/api/whois?domain=yourapp.indo.dev&live=1) | Structured WHOIS JSON + live DoH check |
 | [`openindo.com/api/openindo/explore`](https://openindo.com/api/openindo/explore) | Realtime registered `.indo.dev` domains, owners & Top Builders JSON |
 | [`registry.openindo.com/api/showcase`](https://registry.openindo.com/api/showcase) | Active `.indo.dev` domains JSON (PII-free) |
 | [`registry.openindo.com/openapi.json`](https://registry.openindo.com/openapi.json) | OpenAPI 3.1 specification |
-| [`whois.indo.dev/<slug>.indo.dev`](https://whois.indo.dev/yunend.indo.dev) | Plain-text WHOIS for terminal & curl |
-| [`rdap.indo.dev/domain/<slug>.indo.dev`](https://rdap.indo.dev/domain/yunend.indo.dev) | RDAP RFC 9083 + RFC 9537 privacy redaction |
+| [`whois.indo.dev/<slug>.indo.dev`](https://whois.indo.dev/yourapp.indo.dev) | Plain-text WHOIS for terminal & curl |
+| [`rdap.indo.dev/domain/<slug>.indo.dev`](https://rdap.indo.dev/domain/yourapp.indo.dev) | RDAP RFC 9083 + RFC 9537 privacy redaction |
 | [`mcp.indo.domains/mcp`](https://mcp.indo.domains/mcp) | MCP server (`npx -y @indodomains/mcp`) |
 
 ---

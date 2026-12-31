@@ -96,7 +96,7 @@ export default function TanpacodingEcosystemCard({ source = 'home', githubLogin 
           ) : (
             <a
               className="btn btn-outline btn-sm"
-              href="https://yunend.indo.dev"
+              href="https://yourapp.indo.dev"
               target="_blank"
               rel="noopener noreferrer"
             >

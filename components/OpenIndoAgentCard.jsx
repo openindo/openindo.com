@@ -116,7 +116,7 @@ const MODES = [
 
 const CLI_SNIPPET = `# Jalankan langsung tanpa clone (Node 18+, zero runtime dependency)
 npx github:openindo/openindo.com check proyekku
-npx github:openindo/openindo.com whois yunend.indo.dev
+npx github:openindo/openindo.com whois yourapp.indo.dev
 npx github:openindo/openindo.com free postgres
 npx github:openindo/openindo.com preset vercel
 npx github:openindo/openindo.com mcp claude`;
