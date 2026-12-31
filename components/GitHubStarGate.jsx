@@ -356,7 +356,7 @@ export function GitHubStarModal({
         <p className="gh-modal-note">
           {connected
             ? t(`Terhubung sebagai @${githubStatus.login} · Deteksi Star otomatis aktif.`, `Connected as @${githubStatus.login} · Auto star detection active.`)
-            : t('Aman & read-only: OAuth GitHub tidak meminta akses tulis ke repo kamu.', 'Safe & read-only: GitHub OAuth never requests write access to your repos.')}
+            : t('OAuth GitHub dipakai untuk verifikasi akun & tombol 1-klik ⭐ Star repo OpenIndo.', 'GitHub OAuth is used to verify your account & power 1-click ⭐ Star on OpenIndo.')}
         </p>
       </div>
     </div>
