@@ -131,11 +131,19 @@ function PanelLangkah({ me, perkDomain, buka, tutupAt, jamTutup, onKlaim, onPili
   );
 }
 
-const VOLUME = [{ id: '3', nama: 'Vol. 3', bulan: 'Januari 2027' }, { id: '1', nama: 'Vol. 1', bulan: 'Oktober 2026' }];
+const VOLUME = [
+  { id: '3', nama: 'Vol. 3', bulan: '31 Des 2026' },
+  { id: '2', nama: 'Vol. 2', bulan: '12–13 Des 2026' },
+  { id: '1', nama: 'Vol. 1', bulan: '28 Okt 2026' },
+];
 function PilihVol({ vol, onPilih }) {
   const { isEn, t } = useBahasa();
   const list = isEn
-    ? [{ id: '3', nama: 'Vol. 3', bulan: 'January 2027' }, { id: '1', nama: 'Vol. 1', bulan: 'October 2026' }]
+    ? [
+        { id: '3', nama: 'Vol. 3', bulan: 'Dec 31, 2026' },
+        { id: '2', nama: 'Vol. 2', bulan: 'Dec 12–13, 2026' },
+        { id: '1', nama: 'Vol. 1', bulan: 'Oct 28, 2026' },
+      ]
     : VOLUME;
   const tombol = useRef([]);
   const geser = (e, i) => {
@@ -157,6 +165,45 @@ function PilihVol({ vol, onPilih }) {
   );
 }
 
+function ArsipVol2({ me, onKembali }) {
+  const { t } = useBahasa();
+  return (
+    <>
+      <div className="hero">
+        <div className="lockup">
+          <Logo className="logo-hero" />
+          <h2>Starter Pack</h2>
+          <span className="vol">{t('Vol. 2 · 12–13 Des 2026 · SELESAI', 'Vol. 2 · Dec 12–13, 2026 · ENDED')}</span>
+        </div>
+        <p className="lead">{t('10 domain gratis (.my.id, .web.id, .biz.id) dari indo.domains plus domain premium pilihan anggota dari pulaudomain. Vol. 2 sudah selesai pada 13 Des 2026 pukul 22.45 WIB; domain yang terdaftar tetap milik pemiliknya.', '10 free domains (.my.id, .web.id, .biz.id) from indo.domains plus curated premium domains from pulaudomain. Vol. 2 closed on Dec 13, 2026 at 22:45 WIB; registered domains remain yours.')}</p>
+        <div className="aksi">
+          <button className="btn btn-outline btn-lg" type="button" onClick={onKembali}>{t('Lihat Vol. 3 (31 Des 2026)', 'View Vol. 3 (Dec 31, 2026)')}</button>
+        </div>
+      </div>
+      <div className="grid">
+        <div className="card">
+          <div className="kepala">
+            <div className="logo"><img src="/aset/indo-domains-ikon.svg" alt="indo.domains" /></div>
+            <div className="judul"><h3>indo.domains</h3></div>
+            {me && <a className="btn btn-outline btn-sm" href={utm('https://app.indo.domains/domains/', { medium: 'starter_pack_archive', content: 'vol2-indo-domains' })} target="_blank" rel="noopener">{t('Lihat domain', 'View domains')}</a>}
+          </div>
+          <p className="desc">{t('Platform domain Indonesia dengan DNS, Custom Nameserver, dan API/MCP yang siap untuk AI agent.', 'Indonesian domain platform with DNS, Custom Nameservers, and API/MCP ready for AI agents.')}</p>
+          <div className="strip redup">{t('10 domain .my.id / .web.id / .biz.id gratis tahun pertama · Selesai 13 Des 2026', '10 free first-year .my.id / .web.id / .biz.id domains · Ended Dec 13, 2026')}</div>
+        </div>
+        <div className="card">
+          <div className="kepala">
+            <div className="logo"><img src="/aset/pulaudomain.svg" alt="pulaudomain" /></div>
+            <div className="judul"><h3>pulaudomain</h3></div>
+            <a className="btn btn-outline btn-sm" href={utm('https://pulaudomain.com/', { medium: 'starter_pack_archive', content: 'vol2-pulaudomain' })} target="_blank" rel="noopener">{t('Kunjungi', 'Visit')}</a>
+          </div>
+          <p className="desc">{t('Marketplace nama domain Indonesia pilihan dengan katalog khusus anggota Starter Pack.', 'Curated Indonesian domain marketplace with member-only Starter Pack picks.')}</p>
+          <div className="strip redup">{t('Domain premium khusus anggota OpenIndo · Selesai 13 Des 2026', 'Member-exclusive premium domains · Ended Dec 13, 2026')}</div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function ArsipVol1({ me, onKembali }) {
   const { t } = useBahasa();
   return (
@@ -165,22 +212,22 @@ function ArsipVol1({ me, onKembali }) {
         <div className="lockup">
           <Logo className="logo-hero" />
           <h2>Starter Pack</h2>
-          <span className="vol">{t('Vol. 1 · Oktober 2026', 'Vol. 1 · October 2026')}</span>
+          <span className="vol">{t('Vol. 1 · 28 Okt 2026 · SELESAI', 'Vol. 1 · Oct 28, 2026 · ENDED')}</span>
         </div>
-        <p className="lead">{t('Domain gratis dari indo.domains. Vol. 1 sudah selesai, domain yang terdaftar tetap milik pemiliknya.', 'Free domains from indo.domains. Vol. 1 has ended; registered domains remain yours.')}</p>
+        <p className="lead">{t('Domain gratis dari indo.domains pada edisi perdana 28 Oktober 2026. Vol. 1 sudah selesai, domain yang terdaftar tetap milik pemiliknya.', 'Free domains from indo.domains in the inaugural Oct 28, 2026 edition. Vol. 1 has ended; registered domains remain yours.')}</p>
         <div className="aksi">
-          <button className="btn btn-outline btn-lg" type="button" onClick={onKembali}>{t('Lihat Vol. 3', 'View Vol. 3')}</button>
+          <button className="btn btn-outline btn-lg" type="button" onClick={onKembali}>{t('Lihat Vol. 3 (31 Des 2026)', 'View Vol. 3 (Dec 31, 2026)')}</button>
         </div>
       </div>
       <div className="grid">
         <div className="card">
           <div className="kepala">
-            <div className="logo"><img src="/aset/indo-domains-ikon.svg" alt="" /></div>
+            <div className="logo"><img src="/aset/indo-domains-ikon.svg" alt="indo.domains" /></div>
             <div className="judul"><h3>indo.domains</h3></div>
-            {me && <a className="btn btn-outline btn-sm" href={utm('https://app.indo.domains/domains/')} target="_blank" rel="noopener">{t('Lihat domain', 'View domains')}</a>}
+            {me && <a className="btn btn-outline btn-sm" href={utm('https://app.indo.domains/domains/', { medium: 'starter_pack_archive', content: 'vol1-indo-domains' })} target="_blank" rel="noopener">{t('Lihat domain', 'View domains')}</a>}
           </div>
           <p className="desc">{t('Platform domain Indonesia yang bisa dipakai lewat dashboard maupun AI agent.', 'Indonesian domain platform built for both dashboard and AI agents.')}</p>
-          <div className="strip redup">{t('Domain .my.id, .web.id, .biz.id gratis tahun pertama · Selesai', 'Free first-year .my.id, .web.id, .biz.id domains · Ended')}</div>
+          <div className="strip redup">{t('Domain .my.id, .web.id, .biz.id gratis tahun pertama · Selesai 28 Okt 2026', 'Free first-year .my.id, .web.id, .biz.id domains · Ended Oct 28, 2026')}</div>
         </div>
       </div>
     </>
@@ -417,7 +464,7 @@ export default function StarterPack({ children }) {
 
           <PilihVol vol={vol} onPilih={setVol} />
 
-          {vol === '1' ? <ArsipVol1 me={me} onKembali={() => setVol('3')} /> : <>
+          {vol === '1' ? <ArsipVol1 me={me} onKembali={() => setVol('3')} /> : vol === '2' ? <ArsipVol2 me={me} onKembali={() => setVol('3')} /> : <>
             {me && data && perkDomain && (
               <PanelLangkah me={me} perkDomain={perkDomain} buka={buka} tutupAt={tutupAt} jamTutup={jamTutup}
                 onKlaim={() => perkDomain && klaim(perkDomain)} onPilih={() => setDialog('domain')} sibuk={!!perkDomain && sibuk === perkDomain.slug} />
@@ -440,7 +487,7 @@ export default function StarterPack({ children }) {
                 <div className="lockup">
                   <Logo className="logo-hero" />
                   <h2>Starter Pack</h2>
-                  <span className="vol">{t('Vol. 3 · Januari 2027 · DIBUKA', 'Vol. 3 · January 2027 · OPEN')}</span>
+                  <span className="vol">{t('Vol. 3 · 31 Des 2026 – 31 Jan 2027 · DIBUKA', 'Vol. 3 · Dec 31, 2026 – Jan 31, 2027 · OPEN')}</span>
                 </div>
                 <p className="lead">
                   {data?.pack?.status === 'tutup'
@@ -496,7 +543,10 @@ export default function StarterPack({ children }) {
 
             {me && data && (
               <>
-                <h2 className="blok-judul">{t('Perk dari produk lokal', 'Local product perks')}</h2>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
+                  <h2 className="blok-judul" style={{ margin: 0 }}>{t('Perk dari produk lokal', 'Local product perks')}</h2>
+                  <span className="vol">{t('Vol. 3 · 31 Des 2026 – 31 Jan 2027 · DIBUKA', 'Vol. 3 · Dec 31, 2026 – Jan 31, 2027 · OPEN')}</span>
+                </div>
                 <div className="grid">{data.perks.map(kartu)}{slotPartner(data.perks)}</div>
               </>
             )}

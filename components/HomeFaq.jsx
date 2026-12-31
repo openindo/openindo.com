@@ -34,7 +34,7 @@ const FAQ_ID = [
   ],
   [
     'Sampai kapan Starter Pack Vol. 3 dibuka?',
-    'Starter Pack Vol. 3 dibuka hingga 31 Januari 2027 dengan promo utama unlimited domain .indo.dev gratis (⭐ Star GitHub) plus kode kupon eksklusif untuk Pabrik Video, Claude Code Motion, wafa.st, dan a-i.sh.',
+    'Starter Pack Vol. 3 dibuka mulai 31 Desember 2026 hingga 31 Januari 2027 dengan promo utama unlimited domain .indo.dev gratis (⭐ Star GitHub) plus kode kupon eksklusif untuk Pabrik Video, Claude Code Motion, wafa.st, dan a-i.sh.',
   ],
 ];
 
@@ -69,7 +69,7 @@ const FAQ_EN = [
   ],
   [
     'How long is Starter Pack Vol. 3 open?',
-    'Starter Pack Vol. 3 is open through January 31, 2027 featuring unlimited free .indo.dev domains (⭐ GitHub Star) plus exclusive discount codes for Pabrik Video, Claude Code Motion, wafa.st, and a-i.sh.',
+    'Starter Pack Vol. 3 runs from December 31, 2026 through January 31, 2027 featuring unlimited free .indo.dev domains (⭐ GitHub Star) plus exclusive discount codes for Pabrik Video, Claude Code Motion, wafa.st, and a-i.sh.',
   ],
 ];
 
