@@ -62,7 +62,7 @@ export function SiteFooter() {
               <a href="/dev/">{t('Ekstensi .indo.dev', '.indo.dev Extension')}</a>
               <a href="/explore/">{t('Explore Domain & Top Builders', 'Explore Domains & Top Builders')}</a>
               <a href="/dashboard/">Dashboard</a>
-              <a href="/#starter-pack">Starter Pack Vol. 2</a>
+              <a href="/#starter-pack">Starter Pack Vol. 3</a>
               <a href="/free/">{t('Katalog Free Tier', 'Free Tier Catalog')}</a>
               <a href="/wall/">{t('Dinding Developer', 'Developer Wall')}</a>
               <a href="/open-source/">Open Source ID</a>

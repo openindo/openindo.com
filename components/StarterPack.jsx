@@ -22,7 +22,7 @@ import { translatePerk } from '@/lib/i18n';
 import { navigasiUtm, utm } from '@/lib/site';
 import './dashboard.css';
 
-const TUTUP_AWAL = Date.parse('2026-12-13T22:45:00+07:00');
+const TUTUP_AWAL = Date.parse('2027-01-31T23:59:59+07:00');
 const masuk = () => { location.href = urlMasukGoogle(); };
 
 function TombolMasuk() {
@@ -131,11 +131,11 @@ function PanelLangkah({ me, perkDomain, buka, tutupAt, jamTutup, onKlaim, onPili
   );
 }
 
-const VOLUME = [{ id: '2', nama: 'Vol. 2', bulan: 'Desember 2026' }, { id: '1', nama: 'Vol. 1', bulan: 'Oktober 2026' }];
+const VOLUME = [{ id: '3', nama: 'Vol. 3', bulan: 'Januari 2027' }, { id: '1', nama: 'Vol. 1', bulan: 'Oktober 2026' }];
 function PilihVol({ vol, onPilih }) {
   const { isEn, t } = useBahasa();
   const list = isEn
-    ? [{ id: '2', nama: 'Vol. 2', bulan: 'December 2026' }, { id: '1', nama: 'Vol. 1', bulan: 'October 2026' }]
+    ? [{ id: '3', nama: 'Vol. 3', bulan: 'January 2027' }, { id: '1', nama: 'Vol. 1', bulan: 'October 2026' }]
     : VOLUME;
   const tombol = useRef([]);
   const geser = (e, i) => {
@@ -169,7 +169,7 @@ function ArsipVol1({ me, onKembali }) {
         </div>
         <p className="lead">{t('Domain gratis dari indo.domains. Vol. 1 sudah selesai, domain yang terdaftar tetap milik pemiliknya.', 'Free domains from indo.domains. Vol. 1 has ended; registered domains remain yours.')}</p>
         <div className="aksi">
-          <button className="btn btn-outline btn-lg" type="button" onClick={onKembali}>{t('Lihat Vol. 2', 'View Vol. 2')}</button>
+          <button className="btn btn-outline btn-lg" type="button" onClick={onKembali}>{t('Lihat Vol. 3', 'View Vol. 3')}</button>
         </div>
       </div>
       <div className="grid">
@@ -196,7 +196,7 @@ export default function StarterPack({ children }) {
   const [menu, setMenu] = useState(false);
   const [sibuk, setSibuk] = useState(null);
   const [kilau, setKilau] = useState(null);
-  const [vol, setVol] = useState('2');
+  const [vol, setVol] = useState('3');
   const [myDomains, setMyDomains] = useState([]);
   const akunRef = useRef(null);
 
@@ -271,8 +271,9 @@ export default function StarterPack({ children }) {
     if (p.jenis === 'soon') return tombol(t('Klaim', 'Claim'), null, true);
     if (p.jenis === 'code') {
       if (p.diklaim) return tombol(t('Lihat kode', 'View code'), () => tampilKode(p));
-      if (p.habis) return tombol(t('Klaim', 'Claim'), null, true);
-      return tombol(t('Lihat kode', 'View code'), () => klaim(p), mati);
+      if (p.habis) return tombol(t('Habis', 'Sold out'), null, true);
+      if (!me) return tombol(t('Ambil kode', 'Get code'), () => masuk(), !buka);
+      return tombol(t('Ambil kode', 'Get code'), () => klaim(p), !buka);
     }
     if (p.jenis === 'link') {
       if (p.url) {
@@ -416,8 +417,8 @@ export default function StarterPack({ children }) {
 
           <PilihVol vol={vol} onPilih={setVol} />
 
-          {vol === '1' ? <ArsipVol1 me={me} onKembali={() => setVol('2')} /> : <>
-            {me && data && (
+          {vol === '1' ? <ArsipVol1 me={me} onKembali={() => setVol('3')} /> : <>
+            {me && data && perkDomain && (
               <PanelLangkah me={me} perkDomain={perkDomain} buka={buka} tutupAt={tutupAt} jamTutup={jamTutup}
                 onKlaim={() => perkDomain && klaim(perkDomain)} onPilih={() => setDialog('domain')} sibuk={!!perkDomain && sibuk === perkDomain.slug} />
             )}
@@ -439,12 +440,12 @@ export default function StarterPack({ children }) {
                 <div className="lockup">
                   <Logo className="logo-hero" />
                   <h2>Starter Pack</h2>
-                  <span className="vol">{t('Vol. 2 · Desember 2026', 'Vol. 2 · December 2026')}</span>
+                  <span className="vol">{t('Vol. 3 · Januari 2027 · DIBUKA', 'Vol. 3 · January 2027 · OPEN')}</span>
                 </div>
                 <p className="lead">
                   {data?.pack?.status === 'tutup'
-                    ? t('Vol. 2 sudah ditutup. Terima kasih sudah ikut. Vol. berikutnya diumumkan di sini.', 'Vol. 2 has closed. Thanks for joining! The next edition will be announced here.')
-                    : t('Perk dari produk lokal buat pembuat di Indonesia. Tiap akun dapat jatah 10 domain gratis sendiri. Masuk sekali, klaim semuanya.', 'Perks from local products for builders in Indonesia. Sign in once and claim them all.')}
+                    ? t('Vol. 3 sudah ditutup. Terima kasih sudah ikut. Vol. berikutnya diumumkan di sini.', 'Vol. 3 has closed. Thanks for joining! The next edition will be announced here.')
+                    : t('Unlimited domain .indo.dev gratis (⭐ Star GitHub) plus kode diskon eksklusif Pabrik Video, Claude Code Motion, wafa.st, dan a-i.sh. Masuk sekali, klaim semuanya.', 'Unlimited free .indo.dev domains (⭐ GitHub Star) plus exclusive discount codes for Pabrik Video, Claude Code Motion, wafa.st, and a-i.sh. Sign in once and claim them all.')}
                 </p>
               </div>
             )}
@@ -481,7 +482,7 @@ export default function StarterPack({ children }) {
               </section>
             )}
 
-            {me && buka && (
+            {me && buka && perkDomain && (
               <div id="tambah" className="tambah-blok">
                 <h2 className="blok-judul">Tambah jatah domain</h2>
                 <p className="blok-sub">Tiap cara di bawah menambah jatah sampai {jamTutup()} WIB. Angka di kanan menunjukkan berapa domain yang kamu dapat.</p>

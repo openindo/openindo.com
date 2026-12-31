@@ -33,8 +33,8 @@ const FAQ_ID = [
     'Nama pendek tertentu masuk kategori premium atau dibatasi. Untuk .indo.dev dan .my.id minimal 5 huruf. Nama merek yang dilindungi, phishing, atau judi online ditolak atau ditangguhkan.',
   ],
   [
-    'Sampai kapan Starter Pack Vol. 2?',
-    'Starter Pack Vol. 2 sudah ditutup pada 13 Desember 2026 pukul 22.45 WIB. Pengumuman edisi berikutnya akan tayang langsung di halaman ini.',
+    'Sampai kapan Starter Pack Vol. 3 dibuka?',
+    'Starter Pack Vol. 3 dibuka hingga 31 Januari 2027 dengan promo utama unlimited domain .indo.dev gratis (⭐ Star GitHub) plus kode kupon eksklusif untuk Pabrik Video, Claude Code Motion, wafa.st, dan a-i.sh.',
   ],
 ];
 
@@ -68,8 +68,8 @@ const FAQ_EN = [
     'Short names may be reserved or premium. Both .indo.dev and .my.id require at least 5 characters. Protected brand names, phishing, and gambling domains are blocked or revoked.',
   ],
   [
-    'Is Starter Pack Vol. 2 still open?',
-    'Starter Pack Vol. 2 closed on December 13, 2026 at 22:45 WIB. Watch this page for the next edition announcement.',
+    'How long is Starter Pack Vol. 3 open?',
+    'Starter Pack Vol. 3 is open through January 31, 2027 featuring unlimited free .indo.dev domains (⭐ GitHub Star) plus exclusive discount codes for Pabrik Video, Claude Code Motion, wafa.st, and a-i.sh.',
   ],
 ];
 
