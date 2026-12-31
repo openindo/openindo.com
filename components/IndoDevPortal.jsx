@@ -405,6 +405,16 @@ export default function IndoDevPortal() {
                   </a>
                   <a
                     className="btn btn-outline btn-sm"
+                    href={ghStatus?.login
+                      ? `https://tanpacoding.com/@${encodeURIComponent(ghStatus.login)}?utm_source=openindo&utm_medium=post_claim&utm_campaign=openindo_2027`
+                      : 'https://tanpacoding.com/?utm_source=openindo&utm_medium=post_claim&utm_campaign=openindo_2027'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    AI Coding Wrapped 2026 ↗
+                  </a>
+                  <a
+                    className="btn btn-outline btn-sm"
                     href={`https://x.com/intent/tweet?text=${encodeURIComponent(`Baru klaim ${claimMsg.domain} gratis di OpenIndo (open-source developer registry Indonesia). Cek: https://${claimMsg.domain}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
