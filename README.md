@@ -49,7 +49,7 @@ OpenIndo is backed by real, verifiable community adoption across Indonesia:
 
 | Milestone / Program | Real Footprint | Live Link |
 | :-- | :-- | :-- |
-| **Starter Pack Vol. 1 (Free `.id` Domains)** | Hundreds of free domains claimed & shared organically by Indonesian developers | [Threads `"indo.domains"` Search](https://www.threads.com/search?q=indo.domains&serp_type=default) · [Starter Pack](https://openindo.com/#starter-pack) |
+| **Starter Pack Vol. 1 (Free `.id` Domains)** | Hundreds of free domains claimed & shared organically by Indonesian developers (backed by `indo.domains`, **10,000+ users**, Indonesia's most affordable domains & free developer tiers) | [Threads `"indo.domains"` Search](https://www.threads.com/search?q=indo.domains&serp_type=default) · [Starter Pack](https://openindo.com/#starter-pack) |
 | **`.indo.dev` Developer Registry** | Free 5+ char domains (year 1), Anycast Edge DNS, Custom NS (2 to 6 NS), RDAP/WHOIS, Pixel Parked Pages | [openindo.com/dev](https://openindo.com/dev/) · [Live Directory](https://openindo.com/dev/#direktori) |
 | **Open Free-Tier Index** | **259+ verified services** across **20 categories** with official source links & timestamps | [openindo.com/free](https://openindo.com/free/) · [`catalog/`](catalog/) |
 | **Indonesian Open-Source Directory** | **64+ community-submitted** Indonesian open-source repositories | [openindo.com/open-source](https://openindo.com/open-source/) · [`open-source/`](open-source/) |
@@ -149,7 +149,7 @@ Runnable zero-dependency examples in [`examples/`](examples/):
 
 OpenIndo is maintained openly under the **[MIT License](LICENSE)** for the Indonesian developer community.
 
-- **Founding Registrar Partner**: **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (Registrar #1, `.indo.dev` registry backend, Anycast DNS, and MCP server).
+- **Founding Registrar Partner**: **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (Registrar #1, serving **10,000+ users** with Indonesia's most affordable domains including free developer domains, powering the `.indo.dev` registry backend, Anycast DNS, and MCP server).
 - **Open OSS Grant Slots**: We welcome open-source program support across four concrete engineering needs (see [ROADMAP.md](ROADMAP.md)):
   1. **AI Coding Agents OSS** (agentic PR triage, documentation sync, and MCP workflow maintenance).
   2. **Cloud Sandboxes OSS** (isolated ephemeral build runners and instant `*.indo.dev` preview deployments for community PRs).
