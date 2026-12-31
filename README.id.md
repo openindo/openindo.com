@@ -97,6 +97,11 @@ npm install -g github:openindo/openindo.com
 openindo --help
 ```
 
+## Semua Tautan & Endpoint Publik
+
+- **Portal Web**: [`/`](https://openindo.com/) · [`/en/`](https://openindo.com/en/) · [`/dev/`](https://openindo.com/dev/) · [`/dev/#direktori`](https://openindo.com/dev/#direktori) · [`/dev/whois/`](https://openindo.com/dev/whois/) · [`/dev/policies/`](https://openindo.com/dev/policies/) · [`/dev/report/`](https://openindo.com/dev/report/) · [`/dashboard/`](https://openindo.com/dashboard/) · [`/free/`](https://openindo.com/free/) · [`/open-source/`](https://openindo.com/open-source/) · [`/wall/`](https://openindo.com/wall/) · [`/@kwkuh`](https://openindo.com/@kwkuh) · [`/card/`](https://openindo.com/card/) · [`/premium/`](https://openindo.com/premium/)
+- **AI Agent & Registry API**: [`/llms.txt`](https://openindo.com/llms.txt) · [`/skills.md`](https://openindo.com/skills.md) · [`registry.openindo.com/api/check`](https://registry.openindo.com/api/check?name=proyekku.indo.dev) · [`registry.openindo.com/api/showcase`](https://registry.openindo.com/api/showcase) · [`registry.openindo.com/openapi.json`](https://registry.openindo.com/openapi.json) · [`whois.indo.dev`](https://whois.indo.dev/yunend.indo.dev) · [`rdap.indo.dev`](https://rdap.indo.dev/domain/yunend.indo.dev) · [`mcp.indo.domains/mcp`](https://mcp.indo.domains/mcp)
+
 ## Dokumentasi & Tata Kelola Repo
 
 - Arsitektur sistem: [ARCHITECTURE.md](ARCHITECTURE.md)

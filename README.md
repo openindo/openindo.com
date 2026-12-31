@@ -181,6 +181,42 @@ Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with 
 
 ---
 
+## Public Routes & Endpoints
+
+### Web Portal (`openindo.com`)
+
+| Route | Description |
+| :-- | :-- |
+| [`openindo.com/`](https://openindo.com/) · [`/en/`](https://openindo.com/en/) | Home & Starter Pack (Indonesian & English) |
+| [`openindo.com/dev/`](https://openindo.com/dev/) | `.indo.dev` claim portal (supports `?claim=<slug>&autostart=1&type=CNAME&value=...`) |
+| [`openindo.com/dev/#direktori`](https://openindo.com/dev/#direktori) | Live `.indo.dev` community showcase directory |
+| [`openindo.com/dev/whois/`](https://openindo.com/dev/whois/) | Web WHOIS & RDAP lookup |
+| [`openindo.com/dev/policies/`](https://openindo.com/dev/policies/) | `.indo.dev` policies & privacy rules |
+| [`openindo.com/dev/report/`](https://openindo.com/dev/report/) | Abuse & security report form |
+| [`openindo.com/dashboard/`](https://openindo.com/dashboard/) | Domain & DNS dashboard (1-click hosting presets + Custom NS) |
+| [`openindo.com/free/`](https://openindo.com/free/) | 259+ verified developer free tiers across 20 categories (`/free/ai/`, `/free/hosting/`, `/free/database/`, `/free/dev-tools/`, etc.) |
+| [`openindo.com/open-source/`](https://openindo.com/open-source/) | 64+ Indonesian open-source repositories |
+| [`openindo.com/wall/`](https://openindo.com/wall/) | Nusantara Developer Wall (88+ Indonesian cities) |
+| [`openindo.com/@kwkuh`](https://openindo.com/@kwkuh) | Public developer profile (`openindo.com/@<github-username>`) |
+| [`openindo.com/card/`](https://openindo.com/card/) | OpenIndo member share cards |
+| [`openindo.com/premium/`](https://openindo.com/premium/) | Short & premium domain reference |
+
+### Registry API, WHOIS, RDAP & AI-Agent Endpoints
+
+| Endpoint | Purpose |
+| :-- | :-- |
+| [`openindo.com/llms.txt`](https://openindo.com/llms.txt) | Concise LLM discovery & 1-click claim handoff guide |
+| [`openindo.com/skills.md`](https://openindo.com/skills.md) | Full curl, REST, and MCP command cookbook |
+| [`registry.openindo.com/api/check?name=<slug>.indo.dev`](https://registry.openindo.com/api/check?name=myproject.indo.dev) | Instant availability check (no auth) |
+| [`registry.openindo.com/api/whois?domain=<slug>.indo.dev&live=1`](https://registry.openindo.com/api/whois?domain=yunend.indo.dev&live=1) | Structured WHOIS JSON + live DoH check |
+| [`registry.openindo.com/api/showcase`](https://registry.openindo.com/api/showcase) | Active `.indo.dev` domains JSON (PII-free) |
+| [`registry.openindo.com/openapi.json`](https://registry.openindo.com/openapi.json) | OpenAPI 3.1 specification |
+| [`whois.indo.dev/<slug>.indo.dev`](https://whois.indo.dev/yunend.indo.dev) | Plain-text WHOIS for terminal & curl |
+| [`rdap.indo.dev/domain/<slug>.indo.dev`](https://rdap.indo.dev/domain/yunend.indo.dev) | RDAP RFC 9083 + RFC 9537 privacy redaction |
+| [`mcp.indo.domains/mcp`](https://mcp.indo.domains/mcp) | MCP server (`npx -y @indodomains/mcp`) |
+
+---
+
 ## Repository Structure
 
 | Path | Purpose |
