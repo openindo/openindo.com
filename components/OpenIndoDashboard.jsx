@@ -1,0 +1,1156 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Logo } from './Logo';
+import { IkonGoogle, IkonKeluar } from './Ikon';
+import TombolTema from './TombolTema';
+import { TombolBahasa, useBahasa } from './BahasaProvider';
+import OpenIndoAgentCard from './OpenIndoAgentCard';
+import SyncBridge from './SyncBridge';
+import OpenIndoTopologyCanvas from './OpenIndoTopologyCanvas';
+import { navigasiUtm } from '@/lib/site';
+import { PACK, api, urlMasukGoogle, urlMasukIndo } from '@/lib/api';
+import { translatePerk } from '@/lib/i18n';
+import { utm } from '@/lib/site';
+import './dashboard.css';
+import './indodev.css';
+
+const REGISTRY_API = 'https://registry.openindo.com';
+const CHIPS = ['proyek', 'studio', 'karya', 'warung', 'pelita'];
+const rp = (n) => (Number(n) === 0 ? 'Gratis' : 'Rp ' + Number(n).toLocaleString('id-ID'));
+
+const DNS_PRESETS = [
+  { label: 'Vercel (Apex CNAME)', type: 'CNAME', name: '@', value: 'cname.vercel-dns.com', hint: 'Langsung klik Tambah untuk mengarahkan domain utama ke Vercel.' },
+  { label: 'Vercel (Verifikasi TXT)', type: 'TXT', name: '_vercel', value: 'vc-domain-verify=', hint: 'Tempel nilai verifikasi TXT dari dashboard Vercel kamu.' },
+  { label: 'Cloudflare Pages', type: 'CNAME', name: '@', value: 'proyek.pages.dev', hint: 'Ganti "proyek.pages.dev" dengan subdomain Cloudflare Pages kamu.' },
+  { label: 'GitHub Pages (Apex A)', type: 'A', name: '@', value: '185.199.108.153', hint: 'IP apex resmi GitHub Pages. Bisa ditambah 185.199.109/110/111.153.' },
+  { label: 'GitHub Pages (www)', type: 'CNAME', name: 'www', value: 'username.github.io', hint: 'Ganti "username" dengan username GitHub kamu.' },
+  { label: 'Netlify (Apex)', type: 'CNAME', name: '@', value: 'apex-loadbalancer.netlify.com', hint: 'Langsung klik Tambah untuk mengarahkan apex domain ke Netlify.' },
+  { label: 'Railway', type: 'CNAME', name: '@', value: 'proyek.up.railway.app', hint: 'Ganti dengan target CNAME yang diberikan Railway.' },
+  { label: 'Render', type: 'CNAME', name: '@', value: 'proyek.onrender.com', hint: 'Ganti dengan alamat .onrender.com dari layanan Render kamu.' },
+  { label: 'VPS IPv4 (A @)', type: 'A', name: '@', value: '', hint: 'Masukkan alamat IPv4 publik server VPS kamu.' },
+];
+
+const NS_PRESETS = [
+  { label: 'DNS Bawaan OpenIndo', mode: 'hosted', ns: ['ns1.openindo.com', 'ns2.openindo.com'] },
+  { label: 'Vercel DNS', mode: 'custom', ns: ['ns1.vercel-dns.com', 'ns2.vercel-dns.com'] },
+  { label: 'DigitalOcean', mode: 'custom', ns: ['ns1.digitalocean.com', 'ns2.digitalocean.com', 'ns3.digitalocean.com'] },
+  { label: 'Hetzner DNS', mode: 'custom', ns: ['hydrogen.ns.hetzner.com', 'oxygen.ns.hetzner.com', 'helium.ns.hetzner.de'] },
+  { label: 'Bunny DNS', mode: 'custom', ns: ['kiki.bunny.net', 'coco.bunny.net'] },
+];
+
+function fmtDate(ms) {
+  if (!ms) return '–';
+  const n = Number(ms);
+  const d = new Date(n > 1e11 ? n : n * 1000);
+  if (Number.isNaN(d.getTime())) return '–';
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function daysLeft(ms) {
+  if (!ms) return null;
+  const n = Number(ms);
+  const t = n > 1e11 ? n : n * 1000;
+  return Math.ceil((t - Date.now()) / 86400000);
+}
+
+function lifePercent(regMs, expMs) {
+  const r = Number(regMs);
+  const e = Number(expMs);
+  if (!r || !e || e <= r) return null;
+  const pct = ((e - Date.now()) / (e - r)) * 100;
+  return Math.max(4, Math.min(100, pct));
+}
+
+function Ikon({ d, size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {d}
+    </svg>
+  );
+}
+
+const IC = {
+  grid: <><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></>,
+  globe: <><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></>,
+  search: <><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></>,
+  gift: <><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></>,
+  term: <><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></>,
+  shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" /><path d="m9 12 2 2 4-4" /></>,
+  card: <><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /></>,
+  menu: <><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="18" y2="18" /></>,
+  panel: <><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></>,
+};
+
+function DomainControlDrawer({ dom, onRefresh, onNotice }) {
+  const [sub, setSub] = useState('dns');
+  const [records, setRecords] = useState([]);
+  const [recLoading, setRecLoading] = useState(false);
+  const [delegasiKita, setDelegasiKita] = useState(true);
+
+  const [recType, setRecType] = useState('CNAME');
+  const [recName, setRecName] = useState('@');
+  const [recVal, setRecVal] = useState('');
+  const [recTtl, setRecTtl] = useState('300');
+  const [recPrio, setRecPrio] = useState('10');
+  const [recSaving, setRecSaving] = useState(false);
+  const [presetHint, setPresetHint] = useState('');
+
+  useEffect(() => {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const qDom = (qs.get('domain') || qs.get('open') || '').trim().toLowerCase();
+      const qType = (qs.get('type') || '').trim().toUpperCase();
+      const qName = (qs.get('name') || '@').trim();
+      const qVal = (qs.get('value') || '').trim();
+      if (qDom && qDom === dom.domain_name.toLowerCase() && qType && qVal) {
+        setRecType(qType);
+        setRecName(qName || '@');
+        setRecVal(qVal);
+        setPresetHint('Record DNS sudah diisi otomatis dari tautan handoff. Cek nilainya lalu klik + Tambah.');
+      }
+    } catch {}
+  }, [dom.domain_name]);
+
+  const [dohBusy, setDohBusy] = useState(false);
+  const [dohData, setDohData] = useState(null);
+
+  const isIndoDev = dom.domain_name.endsWith('.indo.dev');
+  const currentNs = Array.isArray(dom.nameservers) ? dom.nameservers : [];
+  const defaultIsHosted =
+    !currentNs.length ||
+    currentNs.every((x) => String(x).toLowerCase().endsWith('.openindo.com') || String(x).toLowerCase().endsWith('.indo.domains'));
+
+  const [nsMode, setNsMode] = useState(defaultIsHosted ? 'hosted' : 'custom');
+  const [nsList, setNsList] = useState(defaultIsHosted ? ['', ''] : currentNs);
+  const [nsSaving, setNsSaving] = useState(false);
+
+  const [lockVal, setLockVal] = useState(!!dom.transfer_lock);
+  const [lockBusy, setLockBusy] = useState(false);
+
+  const loadDns = useCallback(async () => {
+    setRecLoading(true);
+    try {
+      const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns`);
+      if (r.ok) {
+        setRecords(r.records || []);
+        setDelegasiKita(r.delegasi_ke_kita !== false);
+      }
+    } finally {
+      setRecLoading(false);
+    }
+  }, [dom.domain_name]);
+
+  useEffect(() => {
+    loadDns();
+    setDohData(null);
+    setLockVal(!!dom.transfer_lock);
+  }, [loadDns, dom.transfer_lock]);
+
+  async function addDns(e) {
+    e.preventDefault();
+    if (!recVal.trim()) return;
+    setRecSaving(true);
+    try {
+      const body = {
+        type: recType,
+        name: recName.trim() || '@',
+        value: recVal.trim(),
+        ttl: Number(recTtl) || 300,
+      };
+      if (recType === 'MX') body.priority = Number(recPrio) || 10;
+      const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) {
+        onNotice({ ok: false, text: r.message || r.error || 'Record DNS gagal ditambahkan.' });
+      } else {
+        setRecVal('');
+        onNotice({ ok: true, text: `Record ${recType} untuk ${dom.domain_name} tersimpan dan langsung disinkronkan.` });
+        await loadDns();
+        onRefresh();
+      }
+    } finally {
+      setRecSaving(false);
+    }
+  }
+
+  async function delDns(id) {
+    const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (!r.ok) {
+      onNotice({ ok: false, text: r.message || r.error || 'Gagal menghapus record DNS.' });
+    } else {
+      onNotice({ ok: true, text: 'Record DNS dihapus.' });
+      await loadDns();
+      onRefresh();
+    }
+  }
+
+  async function runDoh() {
+    setDohBusy(true);
+    try {
+      const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/verify-dns`);
+      setDohData(r);
+    } finally {
+      setDohBusy(false);
+    }
+  }
+
+  async function saveNs(e) {
+    e.preventDefault();
+    setNsSaving(true);
+    try {
+      const clean = nsMode === 'hosted' ? [] : nsList.map((s) => s.trim().toLowerCase()).filter(Boolean);
+      const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/nameservers`, {
+        method: 'PUT',
+        body: JSON.stringify({ nameservers: clean }),
+      });
+      if (!r.ok) {
+        onNotice({ ok: false, text: r.message || r.error || 'Gagal mengubah nameserver.' });
+      } else {
+        onNotice({
+          ok: true,
+          text: nsMode === 'hosted'
+            ? `${dom.domain_name} dikembalikan ke DNS bawaan OpenIndo.`
+            : `Nameserver kustom untuk ${dom.domain_name} disimpan.`,
+        });
+        await loadDns();
+        onRefresh();
+      }
+    } finally {
+      setNsSaving(false);
+    }
+  }
+
+  async function toggleLock() {
+    setLockBusy(true);
+    try {
+      const next = !lockVal;
+      const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/lock`, {
+        method: 'PUT',
+        body: JSON.stringify({ transfer: next }),
+      });
+      if (!r.ok) {
+        onNotice({ ok: false, text: r.message || r.error || 'Gagal mengubah kunci transfer.' });
+      } else {
+        setLockVal(next);
+        onNotice({ ok: true, text: next ? 'Kunci transfer diaktifkan.' : 'Kunci transfer dibuka.' });
+        onRefresh();
+      }
+    } finally {
+      setLockBusy(false);
+    }
+  }
+
+  return (
+    <div className="oid-drawer">
+      <div className="oid-drawer-head">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span className="oid-dom-name" style={{ fontSize: 20 }}>{dom.domain_name}</span>
+            <span className={`oid-status-pill ${dom.status === 'active' ? 'ok' : 'warn'}`}>
+              {dom.status === 'active' ? 'Aktif' : dom.status}
+            </span>
+          </div>
+          <div className="oid-dom-sub">
+            Terdaftar {fmtDate(dom.registered_at)} · Berlaku sampai {fmtDate(dom.expires_at)} ·{' '}
+            {delegasiKita ? 'DNS Bawaan' : 'Custom Nameserver'}
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {isIndoDev && (
+            <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(dom.domain_name)}`}>
+              WHOIS &amp; RDAP
+            </a>
+          )}
+          <a
+            className="btn btn-outline btn-sm"
+            href={`https://app.indo.domains/domains/manage/?name=${encodeURIComponent(dom.domain_name)}`}
+            target="_blank"
+            rel="noopener"
+          >
+            Buka di indo.domains
+          </a>
+        </div>
+      </div>
+
+      <div className="oid-tabs" role="tablist">
+        <button type="button" className={`oid-tab${sub === 'dns' ? ' active' : ''}`} onClick={() => setSub('dns')}>
+          DNS Records ({records.length})
+        </button>
+        <button type="button" className={`oid-tab${sub === 'ns' ? ' active' : ''}`} onClick={() => setSub('ns')}>
+          Nameservers
+        </button>
+        <button type="button" className={`oid-tab${sub === 'settings' ? ' active' : ''}`} onClick={() => setSub('settings')}>
+          Pengaturan
+        </button>
+      </div>
+
+      {sub === 'dns' && (
+        <div>
+          {!delegasiKita && (
+            <div className="dev-alert bad" style={{ marginBottom: 16, maxWidth: '100%' }}>
+              Domain ini sedang memakai Custom Nameserver. Kembalikan ke DNS bawaan di tab Nameservers agar record di bawah ini aktif.
+            </div>
+          )}
+
+          <div style={{ fontSize: 12.5, color: 'var(--muted-fg)', marginBottom: 8 }}>Preset cepat 1-klik:</div>
+          <div className="oid-presets">
+            {DNS_PRESETS.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                className="oid-preset-btn"
+                onClick={() => {
+                  setRecType(p.type);
+                  setRecName(p.name);
+                  setRecVal(p.value);
+                  setPresetHint(p.hint || '');
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          {presetHint && (
+            <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 10, padding: '8px 12px', borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--line-2)' }}>
+              {presetHint}
+            </div>
+          )}
+
+          <form className="oid-dns-form" onSubmit={addDns}>
+            <select className="oid-select" value={recType} onChange={(e) => setRecType(e.target.value)} aria-label="Tipe record">
+              <option value="A">A</option>
+              <option value="AAAA">AAAA</option>
+              <option value="CNAME">CNAME</option>
+              <option value="TXT">TXT</option>
+              <option value="MX">MX</option>
+              <option value="CAA">CAA</option>
+            </select>
+            <input
+              className="oid-input"
+              value={recName}
+              onChange={(e) => setRecName(e.target.value)}
+              placeholder="@ atau www"
+              aria-label="Nama host"
+            />
+            <input
+              className="oid-input oid-dns-val"
+              value={recVal}
+              onChange={(e) => setRecVal(e.target.value)}
+              placeholder={
+                recType === 'A' ? '203.0.113.10'
+                : recType === 'CNAME' ? 'cname.vercel-dns.com'
+                : recType === 'TXT' ? 'v=spf1 include:_spf.google.com ~all'
+                : recType === 'CAA' ? '0 issue "letsencrypt.org"'
+                : 'Nilai record'
+              }
+              aria-label="Nilai record"
+            />
+            {recType === 'MX' ? (
+              <input className="oid-input" value={recPrio} onChange={(e) => setRecPrio(e.target.value)} placeholder="Prio 10" aria-label="Prioritas MX" />
+            ) : (
+              <input className="oid-input" value={recTtl} onChange={(e) => setRecTtl(e.target.value)} placeholder="TTL 300" aria-label="TTL" />
+            )}
+            <button type="submit" className="btn btn-primary btn-sm" style={{ height: 40 }} disabled={recSaving || !recVal.trim()}>
+              {recSaving ? 'Menyimpan...' : '+ Tambah'}
+            </button>
+          </form>
+
+          <div className="oid-rec-list">
+            {recLoading ? (
+              <div className="oid-empty">Memuat record DNS...</div>
+            ) : !records.length ? (
+              <div className="oid-empty">Belum ada record DNS. Pilih preset cepat di atas atau tambah record A/CNAME/TXT pertamamu.</div>
+            ) : (
+              records.map((rec) => (
+                <div className="oid-rec-row" key={rec.id}>
+                  <span className="oid-rec-type">{rec.type}</span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{rec.name || '@'}</span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text-2)' }}>
+                    {rec.priority != null && rec.type === 'MX' ? `${rec.priority} ` : ''}{rec.value || rec.content}
+                  </span>
+                  <span className="oid-rec-ttl" style={{ color: 'var(--muted-fg)' }}>{rec.ttl || 300}s</span>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => delDns(rec.id)}>
+                    Hapus
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          {isIndoDev && (
+            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div>
+                <button type="button" className="rs-btn rs-btn-sm" disabled={dohBusy} onClick={runDoh}>
+                  {dohBusy ? 'Memeriksa status DNS...' : 'Cek Status DNS Live'}
+                </button>
+              </div>
+              {dohData && (
+                <pre className="dev-pre">{JSON.stringify(dohData, null, 2)}</pre>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {sub === 'ns' && (
+        <form onSubmit={saveNs}>
+          <div style={{ fontSize: 12.5, color: 'var(--muted-fg)', marginBottom: 8 }}>Preset nameserver:</div>
+          <div className="oid-presets">
+            {NS_PRESETS.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                className="oid-preset-btn"
+                onClick={() => {
+                  setNsMode(p.mode);
+                  if (p.mode === 'custom') setNsList(p.ns);
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+            <button type="button" className={`oid-tab${nsMode === 'hosted' ? ' active' : ''}`} style={{ border: '1px solid var(--line-2)' }} onClick={() => setNsMode('hosted')}>
+              DNS Bawaan ({isIndoDev ? 'OpenIndo' : 'Default'})
+            </button>
+            <button type="button" className={`oid-tab${nsMode === 'custom' ? ' active' : ''}`} style={{ border: '1px solid var(--line-2)' }} onClick={() => setNsMode('custom')}>
+              Custom Nameservers (2 sampai 6 NS)
+            </button>
+          </div>
+
+          {nsMode === 'hosted' ? (
+            <p style={{ fontSize: 13.5, color: 'var(--muted-fg)', margin: '0 0 16px' }}>
+              Menggunakan DNS bawaan. Semua record di tab DNS Records langsung aktif untuk domainmu.
+            </p>
+          ) : (
+            <div style={{ display: 'grid', gap: 8, maxWidth: 480, marginBottom: 16 }}>
+              {nsList.map((ns, idx) => (
+                <input
+                  key={idx}
+                  className="oid-input"
+                  value={ns}
+                  onChange={(e) => setNsList((prev) => prev.map((x, i) => (i === idx ? e.target.value : x)))}
+                  placeholder={`ns${idx + 1}.example.com`}
+                />
+              ))}
+              {nsList.length < 6 && (
+                <button type="button" className="btn btn-outline btn-sm" style={{ justifySelf: 'start' }} onClick={() => setNsList((p) => [...p, ''])}>
+                  + Tambah NS
+                </button>
+              )}
+            </div>
+          )}
+
+          <button type="submit" className="btn btn-primary btn-sm" disabled={nsSaving}>
+            {nsSaving ? 'Menyimpan...' : 'Simpan Nameservers'}
+          </button>
+        </form>
+      )}
+
+      {sub === 'settings' && (
+        <div style={{ display: 'grid', gap: 14, maxWidth: 560 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: 16, borderRadius: 14, background: 'var(--n-well)', border: '1px solid var(--line)' }}>
+            <div>
+              <div style={{ fontWeight: 600, fontSize: 14 }}>Kunci Transfer (Transfer Lock)</div>
+              <div style={{ fontSize: 12.5, color: 'var(--muted-fg)', marginTop: 2 }}>
+                Mencegah pemindahan domain tanpa izin ke pihak lain.
+              </div>
+            </div>
+            <button type="button" className={`btn btn-sm ${lockVal ? 'btn-primary' : 'btn-outline'}`} disabled={lockBusy} onClick={toggleLock}>
+              {lockBusy ? 'Menyimpan...' : lockVal ? 'Aktif' : 'Nonaktif'}
+            </button>
+          </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: 16, borderRadius: 14, background: 'var(--n-well)', border: '1px solid var(--line)' }}>
+            <div>
+              <div style={{ fontWeight: 600, fontSize: 14 }}>Privasi Data Pemilik</div>
+              <div style={{ fontSize: 12.5, color: 'var(--muted-fg)', marginTop: 2 }}>
+                Aktif otomatis agar data pribadimu tidak tampil di pencarian publik.
+              </div>
+            </div>
+            <span className="oid-status-pill ok">Dilindungi</span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: 16, borderRadius: 14, background: 'var(--n-well)', border: '1px solid var(--line)' }}>
+            <div>
+              <div style={{ fontWeight: 600, fontSize: 14 }}>Perpanjangan, Invoice &amp; Saldo</div>
+              <div style={{ fontSize: 12.5, color: 'var(--muted-fg)', marginTop: 2 }}>
+                Dikelola melalui akun indo.domains yang sama.
+              </div>
+            </div>
+            <a className="btn btn-outline btn-sm" href={`https://app.indo.domains/domains/manage/?name=${encodeURIComponent(dom.domain_name)}`} target="_blank" rel="noopener">
+              Buka Tagihan
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function OpenIndoDashboard() {
+  const { isEn, t } = useBahasa();
+  const [packData, setPackData] = useState(null);
+  const [domains, setDomains] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [syncingManual, setSyncingManual] = useState(false);
+  const [tab, setTab] = useState('overview'); // overview | domains | register | starterpack | agent
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobOpen, setMobOpen] = useState(false);
+  const [selectedName, setSelectedName] = useState('');
+  const [filterTld, setFilterTld] = useState('all'); // all | indodev | other
+  const [filterQ, setFilterQ] = useState('');
+  const [notice, setNotice] = useState(null);
+
+  // State tab Daftar Baru (.indo.dev)
+  const [regInput, setRegInput] = useState('');
+  const [regBusy, setRegBusy] = useState(false);
+  const [regResult, setRegResult] = useState(null);
+  const [regErr, setRegErr] = useState('');
+  const [claiming, setClaiming] = useState(false);
+
+  const me = packData?.me || null;
+
+  const loadAll = useCallback(async ({ manual = false } = {}) => {
+    const started = Date.now();
+    if (manual) setSyncingManual(true);
+    else setLoading(true);
+    try {
+      const p = await api(`/api/pack/${PACK}`);
+      setPackData(p);
+      let list = [];
+      if (p?.me) {
+        const d = await api('/api/domains');
+        list = Array.isArray(d?.domains) ? d.domains : [];
+        setDomains(list);
+      } else {
+        setDomains([]);
+      }
+      // Jaga durasi minimal animasi sync agar transisi terasa mulus dan tidak berkedip kasar
+      const minMs = manual ? 900 : 650;
+      const sisa = minMs - (Date.now() - started);
+      if (sisa > 0) await new Promise((res) => setTimeout(res, sisa));
+      return list;
+    } finally {
+      if (manual) setSyncingManual(false);
+      else setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem('oi_dash_collapsed') === '1');
+      const qs = new URLSearchParams(window.location.search);
+      const t = qs.get('tab');
+      const open = qs.get('open') || qs.get('domain');
+      if (t && ['overview', 'domains', 'register', 'starterpack', 'agent'].includes(t)) setTab(t);
+      if (open) {
+        setTab('domains');
+        setSelectedName(open.toLowerCase());
+      }
+    } catch {}
+    loadAll();
+  }, [loadAll]);
+
+  function toggleCollapse() {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem('oi_dash_collapsed', next ? '1' : '0'); } catch {}
+  }
+
+  async function logout() {
+    await api('/api/openindo/logout', { method: 'POST' });
+    window.location.href = '/';
+  }
+
+  async function cekIndoDev(rawVal) {
+    const clean = String(rawVal ?? regInput).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/\.indo\.dev$/, '');
+    if (!clean) return;
+    setRegBusy(true);
+    setRegErr('');
+    try {
+      const r = await fetch(`${REGISTRY_API}/api/check?name=${encodeURIComponent(clean + '.indo.dev')}`, { cache: 'no-store' });
+      const d = await r.json();
+      if (!r.ok || !d.ok) {
+        setRegResult(null);
+        setRegErr(d.error || 'Format nama tidak sah. Pakai huruf kecil, angka, dan tanda hubung (minimal 5 karakter).');
+      } else {
+        setRegResult(d);
+      }
+    } catch {
+      setRegResult(null);
+      setRegErr('Layanan pengecekan sedang tidak terjangkau. Coba lagi sebentar.');
+    } finally {
+      setRegBusy(false);
+    }
+  }
+
+  async function daftarIndoDev() {
+    if (!regResult?.domain) return;
+    if (Number(regResult.price_create_idr) > 0) {
+      navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(regResult.domain)}`, { medium: 'dashboard', content: 'indo-domains' });
+      return;
+    }
+    setClaiming(true);
+    try {
+      const r = await api('/api/domains/register', {
+        method: 'POST',
+        body: JSON.stringify({ domain_name: regResult.domain, duration_years: 1 }),
+      });
+      if (!r.ok) {
+        setNotice({ ok: false, text: r.message || r.error || 'Pendaftaran belum bisa diproses.' });
+      } else {
+        setNotice({ ok: true, text: `${regResult.domain} berhasil didaftarkan! Sekarang kamu bisa langsung atur DNS-nya di sini.` });
+        const target = regResult.domain;
+        setRegResult(null);
+        setRegInput('');
+        await loadAll();
+        setSelectedName(target);
+        setTab('domains');
+      }
+    } finally {
+      setClaiming(false);
+    }
+  }
+
+  const activeDoms = useMemo(() => domains.filter((d) => d.status === 'active'), [domains]);
+  const indoDevDoms = useMemo(() => activeDoms.filter((d) => d.domain_name.endsWith('.indo.dev')), [activeDoms]);
+  const expiringDoms = useMemo(() => activeDoms.filter((d) => {
+    const dl = daysLeft(d.expires_at);
+    return dl !== null && dl <= 30;
+  }), [activeDoms]);
+
+  const filteredDoms = useMemo(() => {
+    return domains.filter((d) => {
+      if (filterTld === 'indodev' && !d.domain_name.endsWith('.indo.dev')) return false;
+      if (filterTld === 'other' && d.domain_name.endsWith('.indo.dev')) return false;
+      if (filterQ.trim() && !d.domain_name.toLowerCase().includes(filterQ.trim().toLowerCase())) return false;
+      return true;
+    });
+  }, [domains, filterTld, filterQ]);
+
+  const selectedDom = useMemo(() => {
+    if (!domains.length) return null;
+    if (selectedName) {
+      const exact = domains.find((d) => d.domain_name.toLowerCase() === selectedName.toLowerCase());
+      if (exact) return exact;
+    }
+    return filteredDoms[0] || domains[0];
+  }, [domains, filteredDoms, selectedName]);
+
+  const hr = new Date().getHours();
+  const greet = isEn
+    ? (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening')
+    : (hr < 11 ? 'Selamat pagi' : hr < 15 ? 'Selamat siang' : hr < 18 ? 'Selamat sore' : 'Selamat malam');
+  const fname = (me?.nama || me?.email || '').split(' ')[0];
+  const dateText = new Date().toLocaleDateString(isEn ? 'en-US' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const sisaStarterPack = me?.domain?.sisa_slot ?? 0;
+
+  // Initial loading screen sebelum status login selesai dicek: full-stage OAuth Sync Bridge
+  if (loading && !packData) {
+    return (
+      <div style={{ minHeight: '100vh', background: 'var(--n-canvas)', display: 'grid', placeItems: 'center', padding: 20 }}>
+        <div className="sync-overlay-card">
+          <SyncBridge active />
+        </div>
+      </div>
+    );
+  }
+
+  // Mode Belum Login: ramah, rapi, dengan jembatan visual OpenIndo <-> indo.domains
+  if (!loading && !me) {
+    const loginGoogle = () => { location.href = urlMasukGoogle('/dashboard/'); };
+    return (
+      <div style={{ minHeight: '100vh', background: 'var(--n-canvas)', padding: '24px 16px 64px' }}>
+        <div style={{ maxWidth: 1040, margin: '0 auto 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <a className="merk" href="/" aria-label="OpenIndo"><Logo className="logo-svg" label="" /></a>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <a className="btn btn-outline btn-sm" href="/">{t('Kembali ke Beranda', 'Back to Home')}</a>
+            <TombolBahasa />
+            <TombolTema />
+          </div>
+        </div>
+        <div className="oid-guest-box">
+          <SyncBridge active compact />
+          <span className="rs-pill" style={{ marginBottom: 16 }}>
+            <span className="rs-pill-badge">SYNC</span>
+            {t('Terhubung dengan akun indo.domains', 'Connected with your indo.domains account')}
+          </span>
+          <h1 style={{ margin: 0, fontSize: 'clamp(28px, 4vw, 42px)', letterSpacing: '-0.04em', lineHeight: 1.1 }}>
+            {t('Kelola domain .indo.dev & Starter Pack di satu tempat.', 'Manage your .indo.dev domains & Starter Pack in one place.')}
+          </h1>
+          <p style={{ margin: '14px auto 26px', maxWidth: 520, color: 'var(--muted-fg)', fontSize: 15.5, lineHeight: 1.6 }}>
+            {t(
+              'Domain dari akun indo.domains kamu otomatis tersinkron ke sini. Hubungkan domain ke website atau aplikasimu, sambungkan ke AI agent, dan klaim perk Starter Pack dalam satu dashboard.',
+              'Domains in your indo.domains account sync here automatically. Point domains to websites or apps, connect AI agents, and access Starter Pack perks in one dashboard.'
+            )}
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={loginGoogle}>
+              <IkonGoogle size={16} />
+              {t('Masuk dengan Google', 'Sign in with Google')}
+            </button>
+            <a className="rs-btn" href={urlMasukIndo('/dashboard/')}>
+              {t('Masuk akun indo.domains', 'Sign in with indo.domains')}
+            </a>
+          </div>
+          <div style={{ marginTop: 26, display: 'flex', justifyContent: 'center', gap: 18, flexWrap: 'wrap', fontSize: 13, color: 'var(--muted-fg)' }}>
+            <a href="/#starter-pack">{t('Lihat Starter Pack', 'View Starter Pack')}</a>
+            <a href="/dev/">{t('Eksplorasi .indo.dev', 'Explore .indo.dev')}</a>
+            <a href="/dev/whois/">WHOIS &amp; RDAP</a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const navGroups = [
+    {
+      label: t('Domain', 'Domains'),
+      items: [
+        { id: 'overview', label: t('Ringkasan', 'Overview'), icon: IC.grid },
+        { id: 'domains', label: t('Domain Saya', 'My Domains'), icon: IC.globe, badge: String(activeDoms.length) },
+        { id: 'register', label: t('Daftar .indo.dev', 'Register .indo.dev'), icon: IC.search },
+        { href: '/dev/whois/', label: 'WHOIS & RDAP', icon: IC.shield },
+      ],
+    },
+    {
+      label: t('Starter Pack & Komunitas', 'Starter Pack & Community'),
+      items: [
+        { id: 'starterpack', label: 'Starter Pack', icon: IC.gift, badge: sisaStarterPack > 0 ? String(sisaStarterPack) : 'Vol.2' },
+        { href: '/card/', label: t('Kartu Anggota', 'Member Card'), icon: IC.card },
+        { href: '/wall/', label: t('Dinding Developer', 'Developer Wall'), icon: IC.globe },
+        { href: '/free/', label: t('Katalog Free Tier', 'Free Tier Catalog'), icon: IC.grid },
+      ],
+    },
+    {
+      label: 'Developer',
+      items: [
+        { id: 'agent', label: 'AI Agent & MCP', icon: IC.term },
+        { href: '/dev/policies/', label: t('Kebijakan .indo.dev', '.indo.dev Policies'), icon: IC.shield },
+      ],
+    },
+  ];
+
+  const renderNav = (closeMob) => (
+    <nav className="oid-nav" aria-label="Menu Dashboard OpenIndo">
+      {navGroups.map((g) => (
+        <div key={g.label}>
+          <div className="oid-nav-label">{g.label}</div>
+          {g.items.map((item) =>
+            item.href ? (
+              <a key={item.label} href={item.href} className="oid-nav-item" title={collapsed ? item.label : undefined}>
+                <span className="oid-nav-left"><Ikon d={item.icon} /><span className="oid-nav-txt">{item.label}</span></span>
+              </a>
+            ) : (
+              <button
+                key={item.id}
+                type="button"
+                title={collapsed ? item.label : undefined}
+                className={`oid-nav-item${tab === item.id ? ' active' : ''}`}
+                onClick={() => {
+                  setTab(item.id);
+                  if (closeMob) setMobOpen(false);
+                }}
+              >
+                <span className="oid-nav-left"><Ikon d={item.icon} /><span className="oid-nav-txt">{item.label}</span></span>
+                {item.badge ? <span className="oid-count">{item.badge}</span> : null}
+              </button>
+            )
+          )}
+        </div>
+      ))}
+    </nav>
+  );
+
+  const tabTitle =
+    tab === 'overview' ? t('Ringkasan', 'Overview')
+    : tab === 'domains' ? t('Domain Saya & DNS', 'My Domains & DNS')
+    : tab === 'register' ? t('Daftar .indo.dev', 'Register .indo.dev')
+    : tab === 'starterpack' ? 'Starter Pack Vol. 2'
+    : 'AI Agent & MCP';
+
+  const initial = ((me?.nama || me?.email || '?')[0] || '?').toUpperCase();
+
+  return (
+    <div className="oid-shell" data-collapsed={collapsed ? '1' : '0'}>
+      <aside className="oid-sidebar">
+        <div className="oid-side-head">
+          <a className="oid-brand-link" href="/" aria-label="OpenIndo">
+            <Logo className="logo-svg" label="" />
+          </a>
+          <button type="button" className="oid-icon-btn" onClick={toggleCollapse} title="Ciutkan sidebar" aria-label="Ciutkan sidebar">
+            <Ikon d={IC.panel} />
+          </button>
+        </div>
+
+        {renderNav(false)}
+
+        <div className="oid-side-foot">
+          <a className="oid-side-plan" href="https://app.indo.domains/billing/" target="_blank" rel="noopener">
+            <span className="oid-side-plan-txt">{t('Terhubung ke', 'Synced with')}</span>
+            <b>indo.domains</b>
+          </a>
+
+          {me && (
+            <div className="oid-user-card">
+              <span className="oid-avatar">
+                {me.foto ? <img src={me.foto} alt="" referrerPolicy="no-referrer" /> : initial}
+              </span>
+              <div className="oid-user-meta">
+                <div className="oid-user-name">{me.nama || 'Anggota OpenIndo'}</div>
+                <div className="oid-user-email">{me.email}</div>
+              </div>
+              <button type="button" className="oid-icon-btn" onClick={logout} title="Keluar" aria-label="Keluar">
+                <IkonKeluar />
+              </button>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <div className="oid-col">
+        <header className="oid-topbar">
+          <div className="oid-topbar-left">
+            <button type="button" className="oid-icon-btn oid-mob-menu-btn" onClick={() => setMobOpen(true)} aria-label="Buka menu">
+              <Ikon d={IC.menu} />
+            </button>
+            <div className="oid-crumb">
+              <a href="/" style={{ textDecoration: 'none' }}>OpenIndo</a>
+              <span>/</span>
+              <b>{tabTitle}</b>
+            </div>
+          </div>
+          <div className="oid-topbar-right">
+            <button type="button" className="btn btn-outline btn-sm" disabled={loading || syncingManual} onClick={() => loadAll({ manual: true })} title={t('Sinkronkan ulang domain dari indo.domains', 'Re-sync domains from indo.domains')}>
+              {syncingManual ? t('Menyinkronkan...', 'Syncing...') : t('Sinkronkan', 'Sync')}
+            </button>
+            <button type="button" className="rs-btn-chrome rs-btn-sm" onClick={() => setTab('register')}>
+              {t('+ Daftar .indo.dev', '+ Register .indo.dev')}
+            </button>
+            <a className="btn btn-outline btn-sm" href="/#starter-pack">Starter Pack</a>
+            <TombolBahasa />
+            <TombolTema />
+          </div>
+        </header>
+
+        <div className="oid-content">
+          {notice && (
+            <div className={`dev-alert ${notice.ok ? 'ok' : 'bad'}`} style={{ maxWidth: '100%', marginTop: 0, marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <span>{notice.text}</span>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setNotice(null)}>Tutup</button>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="oid-table-card">
+              <SyncBridge active />
+            </div>
+          ) : tab === 'overview' ? (
+            <>
+              <div className="oid-greet">
+                <div className="oid-greet-date">{dateText}</div>
+                <h1>{greet}{fname ? `, ${fname}` : ''}</h1>
+                <p>
+                  {!activeDoms.length
+                    ? t('Belum ada domain aktif di akunmu. Mulai klaim nama .indo.dev (minimal 5 huruf) atau cek Starter Pack di bawah.', 'No active domains in your account yet. Claim a .indo.dev name (min. 5 chars) or explore Starter Pack below.')
+                    : expiringDoms.length > 0
+                      ? isEn
+                        ? `${expiringDoms.length} domain(s) expiring within 30 days. Check renewals on indo.domains.`
+                        : `${expiringDoms.length} domain akan kedaluwarsa dalam 30 hari. Segera cek perpanjangannya di indo.domains.`
+                      : isEn
+                        ? `${activeDoms.length} active domains in your account (${indoDevDoms.length} on .indo.dev). All set for the next 30 days.`
+                        : `${activeDoms.length} domain aktif di akunmu (${indoDevDoms.length} di .indo.dev). Semua aman untuk 30 hari ke depan.`}
+                </p>
+              </div>
+
+              <OpenIndoTopologyCanvas
+                me={me}
+                domains={domains}
+                sisaStarterPack={sisaStarterPack}
+                expiringCount={expiringDoms.length}
+                onNavigate={setTab}
+                onSync={() => loadAll({ manual: true })}
+              />
+
+              <div className="oid-sec">
+                <div className="oid-sec-head">
+                  <h2>{t('Domain terbaru kamu', 'Your recent domains')}</h2>
+                  <button type="button" className="oid-sec-link" onClick={() => setTab('domains')}>{t('Lihat semua domain ->', 'View all domains ->')}</button>
+                </div>
+                <div className="oid-table-card">
+                  {!domains.length ? (
+                    <div className="oid-empty">
+                      {t('Belum ada domain di akun kamu.', 'No domains in your account yet.')}{' '}
+                      <button type="button" className="oid-sec-link" onClick={() => setTab('register')}>{t('Daftarkan .indo.dev pertamamu ->', 'Register your first .indo.dev ->')}</button>
+                    </div>
+                  ) : (
+                    domains.slice(0, 8).map((d) => {
+                      const pct = lifePercent(d.registered_at, d.expires_at);
+                      const dl = daysLeft(d.expires_at);
+                      const soon = dl !== null && dl <= 30;
+                      return (
+                        <div className="oid-dom-row" key={d.id}>
+                          <div>
+                            <div className="oid-dom-name">{d.domain_name}</div>
+                            <div className="oid-dom-sub">{d.jumlah_record || 0} {t('record DNS', 'DNS records')}</div>
+                          </div>
+                          <div className="oid-dom-exp">
+                            <div className="mono" style={{ fontSize: 12 }}>{fmtDate(d.expires_at)}</div>
+                            {pct !== null && (
+                              <div className={`oid-life-bar${soon ? ' is-soon' : ''}`}>
+                                <span style={{ width: `${pct.toFixed(0)}%` }} />
+                              </div>
+                            )}
+                          </div>
+                          <div>
+                            <span className={`oid-status-pill ${d.status === 'active' ? 'ok' : 'warn'}`}>
+                              {d.status === 'active' ? t('Aktif', 'Active') : d.status}
+                            </span>
+                          </div>
+                          <div>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              onClick={() => { setSelectedName(d.domain_name); setTab('domains'); }}
+                            >
+                              {t('Kelola DNS', 'Manage DNS')}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </>
+          ) : tab === 'domains' ? (
+            <>
+              <div className="oid-sec-head" style={{ marginBottom: 18 }}>
+                <div>
+                  <h1 style={{ margin: 0, fontSize: 28, letterSpacing: '-0.03em' }}>{t('Domain Saya', 'My Domains')}</h1>
+                  <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--muted-fg)' }}>
+                    {t('Pilih domain di bawah untuk menghubungkan website, mengatur DNS, nameserver kustom, dan kunci transfer.', 'Select a domain below to connect websites, update DNS records, set custom nameservers, or manage transfer lock.')}
+                  </p>
+                </div>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('register')}>
+                  {t('+ Daftar .indo.dev', '+ Register .indo.dev')}
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
+                <div className="oid-tabs" style={{ marginBottom: 0 }}>
+                  <button type="button" className={`oid-tab${filterTld === 'all' ? ' active' : ''}`} onClick={() => setFilterTld('all')}>{t('Semua', 'All')} ({domains.length})</button>
+                  <button type="button" className={`oid-tab${filterTld === 'indodev' ? ' active' : ''}`} onClick={() => setFilterTld('indodev')}>.indo.dev ({domains.filter((d) => d.domain_name.endsWith('.indo.dev')).length})</button>
+                  <button type="button" className={`oid-tab${filterTld === 'other' ? ' active' : ''}`} onClick={() => setFilterTld('other')}>{t('.id Lainnya', 'Other .id')}</button>
+                </div>
+                <input
+                  className="oid-input"
+                  style={{ maxWidth: 260, height: 42 }}
+                  value={filterQ}
+                  onChange={(e) => setFilterQ(e.target.value)}
+                  placeholder={t('Filter nama domain...', 'Filter domain names...')}
+                  aria-label={t('Filter nama domain', 'Filter domain names')}
+                />
+              </div>
+
+              <div className="oid-table-card">
+                {!filteredDoms.length ? (
+                  <div className="oid-empty">{t('Tidak ada domain yang cocok. Coba daftarkan nama .indo.dev baru.', 'No matching domains found. Try registering a new .indo.dev name.')}</div>
+                ) : (
+                  filteredDoms.map((d) => {
+                    const isSel = selectedDom?.domain_name === d.domain_name;
+                    return (
+                      <div
+                        className="oid-dom-row"
+                        key={d.id}
+                        style={isSel ? { background: 'rgba(239,51,64,0.08)' } : undefined}
+                      >
+                        <div>
+                          <div className="oid-dom-name">{d.domain_name}</div>
+                          <div className="oid-dom-sub">{d.jumlah_record || 0} {t('record', 'records')} · {t('Terdaftar', 'Registered')} {fmtDate(d.registered_at)}</div>
+                        </div>
+                        <div className="oid-dom-exp mono" style={{ fontSize: 12 }}>{fmtDate(d.expires_at)}</div>
+                        <div>
+                          <span className={`oid-status-pill ${d.status === 'active' ? 'ok' : 'warn'}`}>
+                            {d.status === 'active' ? t('Aktif', 'Active') : d.status}
+                          </span>
+                        </div>
+                        <div>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${isSel ? 'btn-primary' : 'btn-outline'}`}
+                            onClick={() => setSelectedName(d.domain_name)}
+                          >
+                            {isSel ? t('Sedang dikelola', 'Managing') : t('Kelola', 'Manage')}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {selectedDom && (
+                <DomainControlDrawer dom={selectedDom} onRefresh={loadAll} onNotice={setNotice} />
+              )}
+            </>
+          ) : tab === 'register' ? (
+            <>
+              <div style={{ marginBottom: 20 }}>
+                <h1 style={{ margin: 0, fontSize: 28, letterSpacing: '-0.03em' }}>{t('Daftar nama .indo.dev baru', 'Register a new .indo.dev name')}</h1>
+                <p style={{ margin: '6px 0 0', fontSize: 14.5, color: 'var(--muted-fg)' }}>
+                  {t('Gratis tahun pertama untuk minimal 5 huruf. Langsung masuk ke daftar Domain Saya dan siap diatur DNS-nya.', 'Free first year for 5+ character names. Appears immediately in My Domains ready for DNS setup.')}
+                </p>
+              </div>
+
+              <div className="hero-search-dock">
+                <form className="hero-search-surface" onSubmit={(e) => { e.preventDefault(); cekIndoDev(regInput); }}>
+                  <span className="hero-search-icon"><Ikon d={IC.search} size={22} /></span>
+                  <input
+                    className="hero-search-input"
+                    value={regInput}
+                    onChange={(e) => setRegInput(e.target.value)}
+                    placeholder={t('namaproyek', 'yourproject')}
+                    aria-label={t('Cari nama domain .indo.dev', 'Search .indo.dev domain name')}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                  <span className="hero-search-ext">
+                    <span className="hero-ext-prod">.indo.dev</span>
+                    <span className="hero-ext-pill">{t('Gratis 5+ huruf', 'Free 5+ chars')}</span>
+                  </span>
+                  <button type="submit" className="btn btn-primary hero-search-btn" disabled={regBusy || !regInput.trim()}>
+                    {regBusy ? t('Memeriksa...', 'Checking...') : t('Cek domain', 'Check domain')}
+                  </button>
+                </form>
+
+                <div className="hero-search-rail">
+                  <div className="hero-search-chips">
+                    <span className="hero-rail-label">{t('Coba', 'Try')}</span>
+                    {CHIPS.map((c) => (
+                      <button key={c} type="button" className="hero-chip" onClick={() => { setRegInput(c); cekIndoDev(c); }}>
+                        {c}<span className="hero-chip-ext">.indo.dev</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {regErr && <div className="dev-alert bad" style={{ marginTop: 10 }}>{regErr}</div>}
+
+                {regResult && (
+                  <div className={`hero-dock-result ${regResult.available ? 'ok' : 'bad'}`}>
+                    <div>
+                      <p className="dev-res-domain">
+                        {regResult.domain}
+                        <span className={`dev-res-badge ${regResult.available ? 'ok' : (regResult.status === 'active' ? 'bad' : 'warn')}`}>
+                          {regResult.available ? t('Tersedia', 'Available') : regResult.status === 'active' ? t('Terdaftar', 'Registered') : regResult.status === 'reserved' ? t('Dicadangkan', 'Reserved') : t('Dibatasi', 'Restricted')}
+                        </span>
+                      </p>
+                      <p className="dev-res-meta">
+                        {regResult.available
+                          ? isEn
+                            ? `${Number(regResult.price_create_idr) === 0 ? 'Free' : rp(regResult.price_create_idr)} / first year · Renewal ${Number(regResult.price_renew_idr) === 0 ? 'Free' : rp(regResult.price_renew_idr)}/yr`
+                            : `${rp(regResult.price_create_idr)} / tahun pertama · Perpanjangan ${rp(regResult.price_renew_idr)}/tahun`
+                          : regResult.notes}
+                      </p>
+                    </div>
+                    <div className="dev-res-actions">
+                      {regResult.available ? (
+                        <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={daftarIndoDev}>
+                          {claiming ? t('Mendaftarkan...', 'Registering...') : Number(regResult.price_create_idr) === 0 ? t('Klaim gratis sekarang', 'Claim free now') : t('Checkout di indo.domains', 'Checkout on indo.domains')}
+                        </button>
+                      ) : (
+                        <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(regResult.domain)}`}>
+                          {t('Lihat WHOIS & RDAP', 'View WHOIS & RDAP')}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : tab === 'starterpack' ? (
+            <>
+              <div className="oid-sec-head" style={{ marginBottom: 18 }}>
+                <div>
+                  <h1 style={{ margin: 0, fontSize: 28, letterSpacing: '-0.03em' }}>OpenIndo Starter Pack</h1>
+                  <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--muted-fg)' }}>
+                    {t('Perk produk lokal, kartu anggota, dan jatah domain gratis tetap terhubung ke akunmu.', 'Local product perks, member card, and free domain slots all stay linked to your account.')}
+                  </p>
+                </div>
+                <a className="btn btn-primary btn-sm" href="/#starter-pack">{t('Buka Halaman Penuh Starter Pack', 'Open Full Starter Pack Page')}</a>
+              </div>
+
+              <div className="oid-kpi-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+                <div className="oid-kpi-card oid-kpi-static">
+                  <div className="oid-kpi-top"><span>{t('Sisa Slot Gratis', 'Free Slots Left')}</span><Ikon d={IC.gift} /></div>
+                  <div className="oid-kpi-num mono">{sisaStarterPack}</div>
+                  <div className="oid-kpi-foot">{t('Domain siap dipilih di Starter Pack', 'Domains ready to pick in Starter Pack')}</div>
+                </div>
+                <div className="oid-kpi-card oid-kpi-static">
+                  <div className="oid-kpi-top"><span>{t('Domain Starter Pack Terpakai', 'Starter Pack Domains Used')}</span><Ikon d={IC.globe} /></div>
+                  <div className="oid-kpi-num mono">{me?.domain?.terpakai ?? 0}</div>
+                  <div className="oid-kpi-foot">{t('Tetap aktif di dashboard kamu', 'Active in your dashboard')}</div>
+                </div>
+                <a className="oid-kpi-card" href="/card/">
+                  <div className="oid-kpi-top"><span>{t('Kartu Anggota', 'Member Card')}</span><Ikon d={IC.card} /></div>
+                  <div className="oid-kpi-num" style={{ fontSize: 20 }}>{t('Dinding & Peta', 'Wall & Map')}</div>
+                  <div className="oid-kpi-foot">{t('Buka kartu & bagikan ->', 'Open card & share ->')}</div>
+                </a>
+              </div>
+
+              <div className="grid">
+                {(packData?.perks || []).map((rawP) => {
+                  const p = translatePerk(rawP, isEn);
+                  return (
+                    <div className="card" key={p.slug}>
+                      <div className="kepala">
+                        <div className="logo">{p.logo ? <img src={p.logo} alt="" /> : <span style={{ fontWeight: 600 }}>{(p.brand || '?')[0]}</span>}</div>
+                        <div className="judul"><h3>{p.nama}</h3></div>
+                        <a className="btn btn-outline btn-sm" href={p.url ? utm(p.url) : '/#starter-pack'} target={p.url ? '_blank' : undefined} rel={p.url ? 'noopener' : undefined}>
+                          {p.diklaim ? t('Sudah diklaim', 'Claimed') : t('Buka di Starter Pack', 'Open in Starter Pack')}
+                        </a>
+                      </div>
+                      <p className="desc">{p.deskripsi || ''}</p>
+                      <div className={`strip${p.jenis === 'soon' ? ' redup' : ''}`}>{p.strip || ''}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <OpenIndoAgentCard compact heading />
+          )}
+        </div>
+      </div>
+
+      {syncingManual && (
+        <div className="sync-overlay">
+          <div className="sync-overlay-card">
+            <SyncBridge active title="Menyinkronkan ulang dari indo.domains" />
+          </div>
+        </div>
+      )}
+
+      {mobOpen && (
+        <div className="oid-mob-drawer" onClick={(e) => { if (e.target === e.currentTarget) setMobOpen(false); }}>
+          <div className="oid-mob-drawer-panel">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <Logo className="logo-svg" label="" />
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setMobOpen(false)}>Tutup</button>
+            </div>
+            {renderNav(true)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

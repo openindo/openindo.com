@@ -1,5 +1,6 @@
 import { LogoSymbol } from '@/components/Logo';
 import SiteNav, { SiteFooter } from '@/components/SiteNav';
+import CardHeader from '@/components/CardHeader';
 import KartuAnggota from '@/components/KartuAnggota';
 
 export const metadata = {
@@ -14,10 +15,7 @@ export default function Halaman() {
       <LogoSymbol />
       <SiteNav aktif="card" />
       <main className="kat">
-        <header className="kat-hero">
-          <h1>Kartu anggota OpenIndo</h1>
-          <p className="kat-lead">Nomor join kamu, kotamu di peta, dan logo OpenIndo dalam satu kartu. Simpan jadi gambar lalu bagikan.</p>
-        </header>
+        <CardHeader />
         <KartuAnggota />
       </main>
       <SiteFooter />

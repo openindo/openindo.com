@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
 import { IkonGoogle, IkonKeluar, IkonPlus } from './Ikon';
 import TombolTema from './TombolTema';
-import { NavLinks } from './SiteNav';
+import { TombolBahasa, useBahasa } from './BahasaProvider';
+import { NavLinks, SiteFooter } from './SiteNav';
 import Overlay from './Overlay';
 import DialogDomain from './DialogDomain';
 import TrackerPerk from './TrackerPerk';
@@ -13,60 +14,67 @@ import KartuBagikan from './KartuBagikan';
 import KartuAnggota from './KartuAnggota';
 import AjakGulir from './AjakGulir';
 import Salin from './Salin';
-import { PACK, api, simpanRef, urlMasukGoogle, urlMasukIndo } from '@/lib/api';
-import { utm } from '@/lib/site';
+import IndoDevHeroSearch from './IndoDevHeroSearch';
+import OpenIndoAgentCard from './OpenIndoAgentCard';
+import { PACK, api, simpanRef, urlMasukGoogle } from '@/lib/api';
+import { translatePerk } from '@/lib/i18n';
+import { navigasiUtm, utm } from '@/lib/site';
+import './dashboard.css';
 
 const TUTUP_AWAL = Date.parse('2026-12-13T22:45:00+07:00');
 const masuk = () => { location.href = urlMasukGoogle(); };
 
-function TombolMasuk({ besar }) {
+function TombolMasuk() {
+  const { isEn } = useBahasa();
   return (
-    <button className={`btn btn-primary ${besar ? 'btn-lg' : 'btn-nav'} perluMasuk`} type="button" onClick={masuk}>
-      <IkonGoogle size={besar ? 16 : 14} />
-      Masuk dengan Google
+    <button className="btn btn-outline btn-nav perluMasuk" type="button" onClick={masuk}>
+      <IkonGoogle size={14} />
+      <span>{isEn ? 'Sign in' : 'Masuk'}<span className="nav-login-ext">{isEn ? ' with Google' : ' dengan Google'}</span></span>
     </button>
   );
 }
 
-function MasukAkunLama() {
-  return <a className="masuk-lama" href={urlMasukIndo()}>Punya akun indo.domains? Masuk di sini</a>;
-}
-
-// Slot untuk produk lain yang mau menaruh perk. Ketentuannya dibicarakan lewat email, tidak ditulis di halaman.
 const SUBJEK_PARTNER = encodeURIComponent('Slot partner Starter Pack OpenIndo');
-function KartuPartner() {
+function KartuPartner({ lebar = false }) {
+  const { t } = useBahasa();
   return (
-    <div className="card kartu-partner">
+    <div className={`card kartu-partner${lebar ? ' kartu-partner-wide' : ''}`}>
       <div className="kepala">
         <div className="logo"><IkonPlus /></div>
-        <div className="judul"><h3>Slot partner</h3></div>
-        <a className="btn btn-outline btn-sm" href={`mailto:halo@openindo.com?subject=${SUBJEK_PARTNER}`}>Ajukan</a>
+        <div className="judul"><h3>{t('Slot partner', 'Partner slot')}</h3></div>
+        <a className="btn btn-outline btn-sm" href={`mailto:halo@openindo.com?subject=${SUBJEK_PARTNER}`}>{t('Ajukan', 'Apply')}</a>
       </div>
-      <p className="desc">Punya produk buat developer dan pembuat di Indonesia? Taruh kredit, masa gratis, atau potongan harga di Starter Pack.</p>
-      <div className="strip redup">Slot tersedia</div>
+      <p className="desc">{t('Punya produk buat developer dan pembuat di Indonesia? Taruh kredit, masa gratis, atau potongan harga di Starter Pack.', 'Building a product for developers in Indonesia? Offer credits, free tiers, or discounts in Starter Pack.')}</p>
+      <div className="strip redup">{t('Slot tersedia', 'Slot available')}</div>
     </div>
   );
 }
-// Jumlah slot partner supaya baris kartu selalu penuh (minimal 2).
-const slotPartner = (n) => [...Array(n % 2 ? 1 : 2)].map((_, i) => <KartuPartner key={`partner-${i}`} />);
+const slotPartner = (perks) => {
+  const nonFeat = Array.isArray(perks) ? perks.filter((x) => !x?.featured).length : Number(perks || 0);
+  if (nonFeat % 2 === 1) return [<KartuPartner key="partner-0" />];
+  return [<KartuPartner key="partner-wide" lebar />];
+};
 
-// Cara kontribusi + bonusnya hari ini. Bonus diberikan saat PR diterima (kode ajakan di berkasnya).
-function KartuGithub() {
+function KartuGithub({ buka = false }) {
+  const { t } = useBahasa();
   return (
     <div className="kartu-github">
-      <p className="label">Bangun bareng di GitHub</p>
-      <p className="sub">Semua isi OpenIndo dirawat terbuka. Kontribusi yang diterima ikut menambah jatah domain kamu.</p>
+      <p className="label">{t('Bangun bareng di GitHub', 'Build together on GitHub')}</p>
+      <p className="sub">
+        {buka
+          ? t('Semua isi OpenIndo dirawat terbuka. Kontribusi yang diterima ikut menambah jatah domain kamu.', 'Everything on OpenIndo is maintained openly. Merged contributions increase your domain allowance.')
+          : t('Semua isi OpenIndo dirawat terbuka oleh komunitas. Ikut lengkapi direktori dan profil developer Indonesia langsung lewat GitHub.', 'Everything on OpenIndo is maintained openly by the community. Help expand Indonesian developer directories and profiles on GitHub.')}
+      </p>
       <ul>
-        <li><a href="/wall/">Masuk Dinding Developer</a><b>+5</b></li>
-        <li><a href="/free/">Tambah layanan ke katalog</a><b>+2</b></li>
-        <li><a href="/open-source/">Tambah repo open source Indonesia</a><b>+1</b></li>
+        <li><a href="/wall/">{t('Masuk Dinding Developer', 'Join the Developer Wall')}</a>{buka ? <b>+5</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
+        <li><a href="/free/">{t('Tambah layanan ke katalog', 'Add a service to the catalog')}</a>{buka ? <b>+2</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
+        <li><a href="/open-source/">{t('Tambah repo open source Indonesia', 'Submit an Indonesian open-source repo')}</a>{buka ? <b>+1</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
       </ul>
-      <a className="btn btn-primary btn-sm" href="https://github.com/openindo/openindo.com" target="_blank" rel="noopener">Buka repo di GitHub</a>
+      <a className="btn btn-primary btn-sm" href="https://github.com/openindo/openindo.com" target="_blank" rel="noopener">{t('Buka repo di GitHub', 'Open GitHub repo')}</a>
     </div>
   );
 }
 
-// Hitung mundur ke jam tutup, diperbarui tiap menit.
 function useSisaWaktu(sampai) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
@@ -74,7 +82,6 @@ function useSisaWaktu(sampai) {
   return ms <= 0 ? 'sudah tutup' : j ? `${j} jam ${m} menit lagi` : `${m} menit lagi`;
 }
 
-// Dashboard user yang sudah masuk: tiga langkah berurutan, langkah yang sedang berjalan ditonjolkan.
 function PanelLangkah({ me, perkDomain, buka, tutupAt, jamTutup, onKlaim, onPilih, sibuk }) {
   const sisaWaktu = useSisaWaktu(tutupAt);
   const diklaim = !!perkDomain?.diklaim;
@@ -122,21 +129,23 @@ function PanelLangkah({ me, perkDomain, buka, tutupAt, jamTutup, onKlaim, onPili
   );
 }
 
-/** Seluruh bagian halaman yang bergantung pada sesi dan data pack. `children` = konten statis di bawah kartu (FAQ). */
-// Pilihan volume Starter Pack. Vol. 1 = domain gratis indo.domains (Oktober 2026), Vol. 2 = Starter Pack OpenIndo.
 const VOLUME = [{ id: '2', nama: 'Vol. 2', bulan: 'Desember 2026' }, { id: '1', nama: 'Vol. 1', bulan: 'Oktober 2026' }];
 function PilihVol({ vol, onPilih }) {
+  const { isEn, t } = useBahasa();
+  const list = isEn
+    ? [{ id: '2', nama: 'Vol. 2', bulan: 'December 2026' }, { id: '1', nama: 'Vol. 1', bulan: 'October 2026' }]
+    : VOLUME;
   const tombol = useRef([]);
   const geser = (e, i) => {
     const arah = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!arah) return;
     e.preventDefault();
-    const j = (i + arah + VOLUME.length) % VOLUME.length;
-    onPilih(VOLUME[j].id); tombol.current[j]?.focus();
+    const j = (i + arah + list.length) % list.length;
+    onPilih(list[j].id); tombol.current[j]?.focus();
   };
   return (
-    <div className="vol-pilih" role="tablist" aria-label="Volume Starter Pack">
-      {VOLUME.map((v, i) => (
+    <div className="vol-pilih" role="tablist" aria-label={t('Volume Starter Pack', 'Starter Pack Editions')}>
+      {list.map((v, i) => (
         <button key={v.id} ref={(el) => { tombol.current[i] = el; }} type="button" role="tab" aria-selected={vol === v.id}
           tabIndex={vol === v.id ? 0 : -1} onClick={() => onPilih(v.id)} onKeyDown={(e) => geser(e, i)}>
           {v.nama}<span>{v.bulan}</span>
@@ -147,17 +156,18 @@ function PilihVol({ vol, onPilih }) {
 }
 
 function ArsipVol1({ me, onKembali }) {
+  const { t } = useBahasa();
   return (
     <>
       <div className="hero">
         <div className="lockup">
           <Logo className="logo-hero" />
-          <h1>Starter Pack</h1>
-          <span className="vol">Vol. 1 · Oktober 2026</span>
+          <h2>Starter Pack</h2>
+          <span className="vol">{t('Vol. 1 · Oktober 2026', 'Vol. 1 · October 2026')}</span>
         </div>
-        <p className="lead">Domain gratis dari indo.domains. Vol. 1 sudah selesai, domain yang terdaftar tetap milik pemiliknya.</p>
+        <p className="lead">{t('Domain gratis dari indo.domains. Vol. 1 sudah selesai, domain yang terdaftar tetap milik pemiliknya.', 'Free domains from indo.domains. Vol. 1 has ended; registered domains remain yours.')}</p>
         <div className="aksi">
-          <button className="btn btn-outline btn-lg" type="button" onClick={onKembali}>Lihat Vol. 2 yang sedang berjalan</button>
+          <button className="btn btn-outline btn-lg" type="button" onClick={onKembali}>{t('Lihat Vol. 2', 'View Vol. 2')}</button>
         </div>
       </div>
       <div className="grid">
@@ -165,10 +175,10 @@ function ArsipVol1({ me, onKembali }) {
           <div className="kepala">
             <div className="logo"><img src="/aset/indo-domains-ikon.svg" alt="" /></div>
             <div className="judul"><h3>indo.domains</h3></div>
-            {me && <a className="btn btn-outline btn-sm" href={utm('https://app.indo.domains/domains/')} target="_blank" rel="noopener">Lihat domain</a>}
+            {me && <a className="btn btn-outline btn-sm" href={utm('https://app.indo.domains/domains/')} target="_blank" rel="noopener">{t('Lihat domain', 'View domains')}</a>}
           </div>
-          <p className="desc">Registrar domain Indonesia yang bisa dipakai lewat AI agent.</p>
-          <div className="strip redup">Domain .my.id, .web.id, .biz.id gratis tahun pertama · Selesai</div>
+          <p className="desc">{t('Platform domain Indonesia yang bisa dipakai lewat dashboard maupun AI agent.', 'Indonesian domain platform built for both dashboard and AI agents.')}</p>
+          <div className="strip redup">{t('Domain .my.id, .web.id, .biz.id gratis tahun pertama · Selesai', 'Free first-year .my.id, .web.id, .biz.id domains · Ended')}</div>
         </div>
       </div>
     </>
@@ -176,19 +186,23 @@ function ArsipVol1({ me, onKembali }) {
 }
 
 export default function StarterPack({ children }) {
+  const { isEn, t } = useBahasa();
   const [data, setData] = useState(null);
   const [gagal, setGagal] = useState(false);
-  const [dialog, setDialog] = useState(null); // 'why' | 'domain' | 'kode'
+  const [dialog, setDialog] = useState(null);
   const [perkKode, setPerkKode] = useState(null);
   const [menu, setMenu] = useState(false);
   const [sibuk, setSibuk] = useState(null);
   const [kilau, setKilau] = useState(null);
-  const [vol, setVol] = useState('2'); // pilihan volume, tanpa mengubah alamat (13 Des 2026)
+  const [vol, setVol] = useState('2');
+  const [myDomains, setMyDomains] = useState([]);
   const akunRef = useRef(null);
 
   const me = data?.me || null;
-  const buka = data?.pack?.status === 'buka';
   const tutupAt = data?.pack?.tutup_at || TUTUP_AWAL;
+  const [kini, setKini] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setKini(Date.now()), 10000); return () => clearInterval(t); }, []);
+  const buka = data?.pack?.status === 'buka' && kini < tutupAt;
   const perkDomain = data?.perks?.find((p) => p.jenis === 'domain') || null;
 
   const muat = useCallback(async () => {
@@ -199,8 +213,13 @@ export default function StarterPack({ children }) {
   }, []);
 
   useEffect(() => { simpanRef(); muat(); }, [muat]);
-
   useEffect(() => { document.body.classList.toggle('masuk', !!me); }, [me]);
+  useEffect(() => {
+    if (!me) { setMyDomains([]); return; }
+    api('/api/domains').then((d) => {
+      if (d?.ok && Array.isArray(d.domains)) setMyDomains(d.domains.filter((x) => x.status === 'active'));
+    }).catch(() => {});
+  }, [me]);
 
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') { setDialog(null); setMenu(false); } };
@@ -238,49 +257,70 @@ export default function StarterPack({ children }) {
     }));
     if (baru.jenis === 'domain') setDialog('domain');
     else if (baru.jenis === 'code') tampilKode(baru);
-    else if (baru.jenis === 'link' && baru.url) window.open(baru.url, '_blank', 'noopener');
+    else if (baru.jenis === 'link' && baru.url) navigasiUtm(baru.url, { medium: 'partner_card', campaign: baru.utm_campaign || 'openindo_partner', content: baru.slug, newTab: true });
   }
 
   function tombolPerk(p) {
     const mati = !me || !buka;
-    const label = sibuk === p.slug ? 'Sebentar…' : null;
+    const label = sibuk === p.slug ? t('Sebentar…', 'Wait...') : null;
     const tombol = (teks, onClick, disabled) => (
       <button className="btn btn-outline btn-sm" type="button" onClick={onClick} disabled={disabled || sibuk === p.slug}>{label || teks}</button>
     );
-    if (p.jenis === 'soon') return tombol('Klaim', null, true);
+    if (p.jenis === 'soon') return tombol(t('Klaim', 'Claim'), null, true);
     if (p.jenis === 'code') {
-      if (p.diklaim) return tombol('Lihat kode', () => tampilKode(p));
-      if (p.habis) return tombol('Klaim', null, true);
-      return tombol('Lihat kode', () => klaim(p), mati);
+      if (p.diklaim) return tombol(t('Lihat kode', 'View code'), () => tampilKode(p));
+      if (p.habis) return tombol(t('Klaim', 'Claim'), null, true);
+      return tombol(t('Lihat kode', 'View code'), () => klaim(p), mati);
     }
-    // Perk tautan = penawaran publik partner: langsung dibuka, tanpa klaim (13 Des 2026).
     if (p.jenis === 'link') {
-      if (p.url) return <a className="btn btn-outline btn-sm" href={utm(p.url)} target="_blank" rel="noopener">Lihat domain</a>;
-      return tombol('Segera', null, true);
+      if (p.url) {
+        const campaign = p.utm_campaign || 'openindo_partner';
+        const ctaText = isEn ? (p.cta_en || p.cta || 'Open') : (p.cta || 'Buka');
+        const href = utm(p.url, { medium: 'partner_card', campaign, content: p.slug });
+        return (
+          <a
+            className={p.featured ? 'btn btn-primary btn-featured' : 'btn btn-outline btn-sm'}
+            href={href}
+            data-utm-medium="partner_card"
+            data-utm-campaign={campaign}
+            data-utm-content={p.slug}
+            target="_blank"
+            rel="noopener"
+          >
+            {ctaText}
+          </a>
+        );
+      }
+      return tombol(t('Segera', 'Soon'), null, true);
     }
     if (p.jenis === 'domain') {
       if (p.diklaim) {
         return me?.domain?.sisa_slot > 0 && buka
-          ? tombol('Pilih domain', () => setDialog('domain'))
-          : <a className="btn btn-outline btn-sm" href={utm('https://app.indo.domains/domains/')} target="_blank" rel="noopener">Lihat domain</a>;
+          ? tombol(t('Pilih domain', 'Pick domain'), () => setDialog('domain'))
+          : <a className="btn btn-outline btn-sm" href={utm('https://app.indo.domains/domains/', { medium: 'starter_pack', content: 'indo-domains' })} data-utm-medium="starter_pack" data-utm-content="indo-domains" target="_blank" rel="noopener">{t('Lihat domain', 'View domains')}</a>;
       }
-      if (me && me.google === false) return tombol('Sambungkan Google', masuk, !buka);
-      return tombol('Klaim', () => klaim(p), mati);
+      if (me && me.google === false) return tombol(t('Sambungkan Google', 'Connect Google'), masuk, !buka);
+      return tombol(t('Klaim', 'Claim'), () => klaim(p), mati);
     }
     return null;
   }
 
-  function kartu(p) {
+  function kartu(rawPerk) {
+    const p = translatePerk(rawPerk, isEn);
     const strip = p.jenis === 'domain' && p.diklaim && me?.domain
-      ? `Sisa ${me.domain.sisa_slot} domain gratis${me.domain.sisa_slot ? ', sampai 13 Des 22.45 WIB' : ''}`
+      ? isEn
+        ? `${me.domain.sisa_slot} free domains left${me.domain.sisa_slot && buka ? ', until Dec 13 22:45 WIB' : ''}`
+        : `Sisa ${me.domain.sisa_slot} domain gratis${me.domain.sisa_slot && buka ? ', sampai 13 Des 22.45 WIB' : ''}`
       : p.strip;
+    const badgeText = p.featured ? (isEn ? (p.badge_en || 'FEATURED PARTNER') : (p.badge || 'PARTNER UTAMA')) : null;
     return (
-      <div className={`card${kilau === p.slug ? ' kilau' : ''}`} key={p.slug}>
+      <div className={`card${p.featured ? ' card-featured' : ''}${kilau === p.slug ? ' kilau' : ''}`} key={p.slug}>
         <div className="kepala">
-          <div className="logo">{p.logo ? <img src={p.logo} alt="" /> : <span style={{ fontWeight: 600 }}>{(p.brand || '?')[0]}</span>}</div>
+          <div className="logo">{p.logo ? <img src={p.logo} alt={p.nama || ''} /> : <span style={{ fontWeight: 600 }}>{(p.brand || '?')[0]}</span>}</div>
           <div className="judul">
+            {badgeText && <span className="featured-badge">{badgeText}</span>}
             <h3>{p.nama}</h3>
-            {p.jenis === 'code' && p.habis && !p.diklaim && <p className="habis">Jatah sudah habis</p>}
+            {p.jenis === 'code' && p.habis && !p.diklaim && <p className="habis">{t('Jatah sudah habis', 'Out of slots')}</p>}
           </div>
           {tombolPerk(p)}
         </div>
@@ -295,120 +335,179 @@ export default function StarterPack({ children }) {
 
   return (
     <>
-      <nav className="top">
-        <div className="kiri-nav">
-          <a className="merk" href="/" aria-label="OpenIndo"><Logo className="logo-svg" label="" /></a>
-          <NavLinks aktif="pack" />
-        </div>
-        <div className="kanan">
-          <TombolTema />
-          {!me && <TombolMasuk />}
-          <div className="akun" ref={akunRef}>
-            <button className="avatar" type="button" aria-haspopup="menu" aria-expanded={menu} aria-label="Akun" onClick={() => setMenu((m) => !m)}>
-              {me?.foto
-                ? <img src={me.foto} alt="" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', borderRadius: 999, objectFit: 'cover' }} />
-                : huruf}
-            </button>
-            <div className={`menu${menu ? ' buka' : ''}`} role="menu">
-              <div className="nama"><span className="mini">{huruf}</span><span>{namaAkun}</span></div>
-              <hr />
-              <button role="menuitem" type="button" onClick={keluar}><IkonKeluar />Keluar</button>
+      <div className="nav-wrap">
+        <nav className="top" aria-label="Navigasi utama">
+          <div className="kiri-nav">
+            <a className="merk" href="/" aria-label="OpenIndo"><Logo className="logo-svg" label="" /></a>
+            <NavLinks aktif="pack" />
+          </div>
+          <div className="kanan">
+            <TombolBahasa />
+            <TombolTema />
+            {!me && <TombolMasuk />}
+            <div className="akun" ref={akunRef}>
+              <button className="avatar" type="button" aria-haspopup="menu" aria-expanded={menu} aria-label={t('Akun', 'Account')} onClick={() => setMenu((m) => !m)}>
+                {me?.foto
+                  ? <img src={me.foto} alt="" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', borderRadius: 999, objectFit: 'cover' }} />
+                  : huruf}
+              </button>
+              <div className={`menu${menu ? ' buka' : ''}`} role="menu">
+                <div className="nama"><span className="mini">{huruf}</span><span>{namaAkun}</span></div>
+                <hr />
+                <a role="menuitem" href="/dashboard/" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 4, fontSize: 14, textDecoration: 'none' }}>Dashboard</a>
+                <a role="menuitem" href="/card/" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 4, fontSize: 14, textDecoration: 'none' }}>{t('Kartu Anggota', 'Member Card')}</a>
+                <button role="menuitem" type="button" onClick={keluar}><IkonKeluar />{t('Keluar', 'Sign out')}</button>
+              </div>
             </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      </div>
 
       <main>
-        <PilihVol vol={vol} onPilih={setVol} />
-        {vol === '1' ? <ArsipVol1 me={me} onKembali={() => setVol('2')} /> : <>
-        {me && data && (
-          <PanelLangkah me={me} perkDomain={perkDomain} buka={buka} tutupAt={tutupAt} jamTutup={jamTutup}
-            onKlaim={() => perkDomain && klaim(perkDomain)} onPilih={() => setDialog('domain')} sibuk={!!perkDomain && sibuk === perkDomain.slug} />
-        )}
+        {/* 1. Hero .indo.dev + Pixel-LED Emblem + Search Dock + 3-Card Trio ala a-i.sh */}
+        <IndoDevHeroSearch me={me} />
+
+        {/* 1b. Ringkasan cepat domain tersinkron saat sudah masuk (Starter Pack tetap di bawah!) */}
         {me && (
-          <section className="sp-kartu" id="kartu" aria-label="Kartu anggota">
-            <h2 className="blok-judul">Kartu anggota kamu</h2>
-            <p className="blok-sub">Nomor join dan kotamu di peta. Simpan jadi gambar lalu bagikan ke sosmed, orang yang gabung lewat kamu tercatat di akunmu</p>
-            <KartuAnggota />
-            <a className="ka-ajak" href="/wall/?tampil=1">
-              <span><b>Kamu sudah ada di Dinding Developer Indonesia</b><small>Tampilkan nama dan kotamu, titik kotamu ikut menyala di peta</small></span>
-              <span className="tracker-pil">Buka Dinding</span>
-            </a>
-          </section>
-        )}
-        {!me && <div className="hero">
-          <div className="lockup">
-            <Logo className="logo-hero" />
-            <h1>Starter Pack</h1>
-            <span className="vol">Vol. 2 · Desember 2026</span>
-          </div>
-          <p className="lead">
-            {data?.pack?.status === 'tutup'
-              ? 'Vol. 2 sudah ditutup. Terima kasih sudah ikut. Vol. berikutnya diumumkan di sini.'
-              : 'Perk dari produk lokal buat pembuat di Indonesia. Tiap akun dapat jatah 10 domain gratis sendiri. Masuk sekali, klaim semuanya.'}
-          </p>
-          {!me && (
-            <>
-              <div className="aksi">
-                <TombolMasuk besar />
-                <button className="why perluMasuk" type="button" onClick={() => setDialog('why')}>Kenapa?</button>
+          <section className="sp-reg-strip" aria-label="Domain kamu di OpenIndo">
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span className="rs-pill-badge">SYNC</span>
+                <strong style={{ fontSize: 16 }}>{t('Domain kamu (tersinkron dari indo.domains)', 'Your domains (synced from indo.domains)')}</strong>
+                <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted-fg)' }}>
+                  · {myDomains.length} {t('domain aktif', 'active domains')} ({myDomains.filter((d) => d.domain_name.endsWith('.indo.dev')).length} .indo.dev)
+                </span>
               </div>
-              <MasukAkunLama />
-            </>
-          )}
-        </div>}
-
-        {!me && (
-          data ? (
-          <div className="grid">{data.perks.map(kartu)}{slotPartner(data.perks.length)}</div>
-        ) : gagal ? (
-          <div className="grid"><div className="kosong">Daftar perk gagal dimuat. Muat ulang halaman sebentar lagi.</div>{slotPartner(1)}</div>
-        ) : (
-          <div className="grid skeleton" aria-busy="true"><div className="card" /><div className="card" />{slotPartner(2)}</div>
-        )
-        )}
-
-        {!me && data && (
-          <section className="tambah-jatah" aria-label="Masuk dan kontribusi">
-            <div className="kartu-tamu">
-              <p className="label">Masuk, ikut kontribusi, kumpulkan perk</p>
-              <p className="sub">Tiap kontribusi ke OpenIndo dicatat di akunmu. Hari ini hadiahnya domain. Saat Starter Pack dibuka lagi, perknya beda lagi dari produk lokal lain.</p>
-              <TombolMasuk besar />
-              <MasukAkunLama />
+              <p style={{ margin: '6px 0 0', fontSize: 13.5, color: 'var(--muted-fg)' }}>
+                {t('Kelola domain, sambungkan ke website atau aplikasimu, dan atur DNS langsung dari Dashboard OpenIndo.', 'Manage your domains, connect websites or apps, and update DNS directly from OpenIndo Dashboard.')}
+              </p>
+              {myDomains.length > 0 && (
+                <div className="sp-reg-chips">
+                  {myDomains.slice(0, 4).map((d) => (
+                    <a key={d.id} className="sp-reg-chip" href={`/dashboard/?open=${encodeURIComponent(d.domain_name)}`}>
+                      <span className="dev-dot" />
+                      <span>{d.domain_name}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
-            <KartuGithub />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flexShrink: 0 }}>
+              <a className="rs-btn-chrome rs-btn-sm" href="/dashboard/">{t('Buka Dashboard', 'Open Dashboard')}</a>
+              <a className="btn btn-outline btn-sm" href="/dashboard/?tab=domains">{t('Kelola DNS', 'Manage DNS')}</a>
+            </div>
           </section>
         )}
 
-        {me && buka && (
-          <div id="tambah" className="tambah-blok">
-            <h2 className="blok-judul">Tambah jatah domain</h2>
-            <p className="blok-sub">Tiap cara di bawah menambah jatah sampai {jamTutup()} WIB. Angka di kanan menunjukkan berapa domain yang kamu dapat.</p>
-            <TrackerPerk versi={`${me.domain?.sisa_slot ?? ''}:${me.domain?.terpakai ?? ''}`} onKlaim={() => perkDomain && klaim(perkDomain)} />
-            <section className="tambah-jatah" id="bagikan" aria-label="Bagikan">
-              <KartuBagikan me={me} onBonus={muat} />
-              <KartuGithub />
-            </section>
+        {/* 2. Starter Pack OpenIndo terpadu langsung di bawah Hero */}
+        <section id="starter-pack" className="sp-section" aria-label="OpenIndo Starter Pack">
+          <div className="oi-sec-head" style={{ marginTop: 0 }}>
+            <span className="rs-pill" style={{ marginBottom: 14 }}>
+              <span className="rs-pill-badge">PACK</span>
+              OpenIndo Starter Pack
+            </span>
+            <h2 className="oi-sec-title">{t('Perk produk lokal buat pembuat di Indonesia', 'Local product perks for Indonesian builders')}</h2>
+            <p className="oi-sec-sub">
+              {t('Kumpulan domain, kredit, dan potongan harga dari produk lokal. Satu akun OpenIndo berlaku untuk Starter Pack dan .indo.dev.', 'Curated domains, credits, and discounts from Indonesian indie products. One OpenIndo account covers both Starter Pack and .indo.dev.')}
+            </p>
           </div>
-        )}
 
+          <PilihVol vol={vol} onPilih={setVol} />
 
-        {me && data && (
-          <>
-            <h2 className="blok-judul">Perk dari produk lokal</h2>
-            <div className="grid">{data.perks.map(kartu)}{slotPartner(data.perks.length)}</div>
-          </>
-        )}
+          {vol === '1' ? <ArsipVol1 me={me} onKembali={() => setVol('2')} /> : <>
+            {me && data && (
+              <PanelLangkah me={me} perkDomain={perkDomain} buka={buka} tutupAt={tutupAt} jamTutup={jamTutup}
+                onKlaim={() => perkDomain && klaim(perkDomain)} onPilih={() => setDialog('domain')} sibuk={!!perkDomain && sibuk === perkDomain.slug} />
+            )}
 
+            {me && (
+              <section className="sp-kartu" id="kartu" aria-label={t('Kartu anggota', 'Member card')}>
+                <h2 className="blok-judul">{t('Kartu anggota kamu', 'Your member card')}</h2>
+                <p className="blok-sub">{t('Nomor join dan kotamu di peta. Simpan jadi gambar lalu bagikan ke sosmed, orang yang gabung lewat kamu tercatat di akunmu', 'Your join number and city on the map. Save as an image and share it on social media.')}</p>
+                <KartuAnggota />
+                <a className="ka-ajak" href="/wall/?tampil=1">
+                  <span><b>{t('Kamu sudah ada di Dinding Developer Indonesia', 'You are on the Indonesian Developer Wall')}</b><small>{t('Tampilkan nama dan kotamu, titik kotamu ikut menyala di peta', 'Show your name and city so your city lights up on the map')}</small></span>
+                  <span className="tracker-pil">{t('Buka Dinding', 'Open Wall')}</span>
+                </a>
+              </section>
+            )}
+
+            {!me && (
+              <div className="hero">
+                <div className="lockup">
+                  <Logo className="logo-hero" />
+                  <h2>Starter Pack</h2>
+                  <span className="vol">{t('Vol. 2 · Desember 2026', 'Vol. 2 · December 2026')}</span>
+                </div>
+                <p className="lead">
+                  {data?.pack?.status === 'tutup'
+                    ? t('Vol. 2 sudah ditutup. Terima kasih sudah ikut. Vol. berikutnya diumumkan di sini.', 'Vol. 2 has closed. Thanks for joining! The next edition will be announced here.')
+                    : t('Perk dari produk lokal buat pembuat di Indonesia. Tiap akun dapat jatah 10 domain gratis sendiri. Masuk sekali, klaim semuanya.', 'Perks from local products for builders in Indonesia. Sign in once and claim them all.')}
+                </p>
+              </div>
+            )}
+
+            {!me && (
+              data ? (
+                <div className="grid">{data.perks.map(kartu)}{slotPartner(data.perks)}</div>
+              ) : gagal ? (
+                <div className="grid"><div className="kosong">{t('Daftar perk gagal dimuat. Muat ulang halaman sebentar lagi.', 'Failed to load perks. Please refresh in a moment.')}</div>{slotPartner(1)}</div>
+              ) : (
+                <div className="grid skeleton" aria-busy="true"><div className="card" /><div className="card" />{slotPartner(2)}</div>
+              )
+            )}
+
+            {!me && data && (
+              <section className="tambah-jatah" aria-label={t('Dashboard dan kontribusi', 'Dashboard and contributions')}>
+                <div className="kartu-tamu">
+                  <p className="label">
+                    {buka
+                      ? t('Klaim perk & kelola domain di satu tempat', 'Claim perks & manage domains in one place')
+                      : t('Kelola .indo.dev & tunggu Vol. berikutnya', 'Manage .indo.dev & watch for the next Vol.')}
+                  </p>
+                  <p className="sub">
+                    {buka
+                      ? t('Tiap kontribusi ke OpenIndo dicatat di akunmu. Saat Starter Pack dibuka lagi, perknya beda lagi dari produk lokal lain.', 'Every contribution to OpenIndo is tracked in your account, with fresh perks from local products each edition.')
+                      : t('Starter Pack Vol. 2 sudah ditutup. Kamu tetap bisa klaim nama .indo.dev gratis tahun pertama dan mengelola domain yang tersinkron dari indo.domains.', 'Starter Pack Vol. 2 has ended. You can still manage your .indo.dev names and domains synced from indo.domains in one dashboard.')}
+                  </p>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <a className="btn btn-primary btn-sm" href="/dashboard/">{t('Buka Dashboard', 'Open Dashboard')}</a>
+                    <a className="btn btn-outline btn-sm" href="/card/">{t('Kartu Anggota', 'Member Card')}</a>
+                  </div>
+                </div>
+                <KartuGithub buka={buka} />
+              </section>
+            )}
+
+            {me && buka && (
+              <div id="tambah" className="tambah-blok">
+                <h2 className="blok-judul">Tambah jatah domain</h2>
+                <p className="blok-sub">Tiap cara di bawah menambah jatah sampai {jamTutup()} WIB. Angka di kanan menunjukkan berapa domain yang kamu dapat.</p>
+                <TrackerPerk versi={`${me.domain?.sisa_slot ?? ''}:${me.domain?.terpakai ?? ''}`} onKlaim={() => perkDomain && klaim(perkDomain)} />
+                <section className="tambah-jatah" id="bagikan" aria-label="Bagikan">
+                  <KartuBagikan me={me} onBonus={muat} />
+                  <KartuGithub buka />
+                </section>
+              </div>
+            )}
+
+            {me && data && (
+              <>
+                <h2 className="blok-judul">{t('Perk dari produk lokal', 'Local product perks')}</h2>
+                <div className="grid">{data.perks.map(kartu)}{slotPartner(data.perks)}</div>
+              </>
+            )}
+          </>}
+        </section>
+
+        {/* 3. YC-style AI Agent Connect Card ala a-i.sh */}
+        <OpenIndoAgentCard />
+
+        {/* 4. FAQ */}
         {children}
-        </>}
       </main>
 
-      <footer>
-        <span>OpenIndo Starter Pack · Vol. 2 · Desember 2026. Vol. 1 · Oktober 2026: <a href={utm('https://indo.domains/')}>domain gratis indo.domains</a></span>
-        <nav><a href="/free/">Katalog</a><a href={utm('https://indo.domains/terms/')}>Ketentuan</a><a href={utm('https://indo.domains/privacy/')}>Privasi</a></nav>
-      </footer>
-      <div className="raksasa" aria-hidden="true"><Logo label="" /></div>
+      <SiteFooter />
 
       <Overlay buka={dialog === 'why'} onTutup={() => setDialog(null)} labelId="whyJudul">
         <h2 id="whyJudul">Kenapa harus masuk?</h2>

@@ -1,0 +1,93 @@
+'use client';
+
+import { IkonPanah } from './Ikon';
+import { useBahasa } from './BahasaProvider';
+
+const FAQ_ID = [
+  [
+    'Apa itu ekstensi .indo.dev?',
+    'nama.indo.dev adalah ekstensi developer di bawah domain indo.dev untuk proyek, dokumentasi, dan AI agent, terhubung dengan akun indo.domains. Gratis tahun pertama untuk minimal 5 huruf lengkap dengan DNS bawaan, Custom Nameserver, privasi WHOIS, serta REST API dan MCP.',
+  ],
+  [
+    'Apa itu Starter Pack?',
+    'Kumpulan perk dari produk lokal buat orang yang lagi mulai bikin sesuatu. Tiap edisi (Vol) isinya bisa beda.',
+  ],
+  [
+    'Akunnya pakai apa?',
+    'Akun OpenIndo. Masuk dengan Google atau akun indo.domains yang sudah ada; dua-duanya akun yang sama. Domain .indo.dev maupun domain Starter Pack yang kamu klaim langsung tersinkron di dashboard.',
+  ],
+  [
+    'Domain gratisnya dibagi semua orang?',
+    'Bukan. Tiap akun Starter Pack yang aktif mendapat jatah domain gratis sendiri sesuai ketentuan edisi yang sedang berjalan.',
+  ],
+  [
+    'Perk domain beneran gratis?',
+    'Ya, tahun pertama tanpa isi saldo dan tanpa kartu. Perpanjangan tahun berikutnya berbayar, dan kamu bebas tidak memperpanjang.',
+  ],
+  [
+    'Nama domain apa yang tidak bisa?',
+    'Nama pendek tertentu masuk kategori premium atau dibatasi. Untuk .indo.dev dan .my.id minimal 5 huruf. Nama merek yang dilindungi, phishing, atau judi online ditolak atau ditangguhkan.',
+  ],
+  [
+    'Sampai kapan Starter Pack Vol. 2?',
+    'Starter Pack Vol. 2 sudah ditutup pada 13 Desember 2026 pukul 22.45 WIB. Pengumuman edisi berikutnya akan tayang langsung di halaman ini.',
+  ],
+];
+
+const FAQ_EN = [
+  [
+    'What is the .indo.dev extension?',
+    'name.indo.dev is a developer domain extension under indo.dev built for side projects, docs, and AI agents, synced directly with your indo.domains account. Free first year for 5+ character names with built-in DNS, Custom Nameservers, WHOIS privacy, plus REST API and MCP.',
+  ],
+  [
+    'What is OpenIndo Starter Pack?',
+    'A curated bundle of perks, credits, and discounts from Indonesian indie products for builders getting started. Each edition (Vol) features fresh perks.',
+  ],
+  [
+    'Which account do I sign in with?',
+    'Your OpenIndo account. Sign in with Google or an existing indo.domains account; both are the same unified account. Your .indo.dev and Starter Pack domains stay automatically synced in your dashboard.',
+  ],
+  [
+    'Is the free domain pool shared across everyone?',
+    'No. During active Starter Pack editions, each member receives their own dedicated free domain allowance.',
+  ],
+  [
+    'Are the free domains genuinely free?',
+    'Yes, the first year requires zero top-up and no credit card. Subsequent renewals follow standard pricing, and you are never locked in.',
+  ],
+  [
+    'Which domain names are restricted?',
+    'Short names may be reserved or premium. Both .indo.dev and .my.id require at least 5 characters. Protected brand names, phishing, and gambling domains are blocked or revoked.',
+  ],
+  [
+    'Is Starter Pack Vol. 2 still open?',
+    'Starter Pack Vol. 2 closed on December 13, 2026 at 22:45 WIB. Watch this page for the next edition announcement.',
+  ],
+];
+
+export default function HomeFaq() {
+  const { isEn, t } = useBahasa();
+  const list = isEn ? FAQ_EN : FAQ_ID;
+
+  return (
+    <section className="faq">
+      <h2>{t('Tanya jawab', 'Frequently asked questions')}</h2>
+      {list.map(([q, a]) => (
+        <details key={q}>
+          <summary>{q}<IkonPanah /></summary>
+          <p>{a}</p>
+        </details>
+      ))}
+      <details>
+        <summary>{t('Mau produkmu ada di Starter Pack?', 'Want to feature your product in Starter Pack?')}<IkonPanah /></summary>
+        <p>
+          {isEn ? (
+            <>Partner slots are open for products useful to developers and builders in Indonesia. Email your product name and perk details to <a href="mailto:halo@openindo.com?subject=Slot%20partner%20Starter%20Pack%20OpenIndo">halo@openindo.com</a> and we will follow up with slot details.</>
+          ) : (
+            <>Slot partner terbuka untuk produk yang berguna bagi developer dan pembuat di Indonesia. Kirim nama produk dan perk yang mau kamu kasih ke <a href="mailto:halo@openindo.com?subject=Slot%20partner%20Starter%20Pack%20OpenIndo">halo@openindo.com</a>, kami balas dengan detail slotnya.</>
+          )}
+        </p>
+      </details>
+    </section>
+  );
+}

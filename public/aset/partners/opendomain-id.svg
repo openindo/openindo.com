@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="OpenDomain">
+  <rect width="32" height="32" rx="7" fill="#0b0a0f"/>
+  <path d="M6 6H13.5V10H10V13.5H6V6Z" fill="#ffffff"/>
+  <path d="M26 6V13.5H22V10H18.5V6H26Z" fill="#ffffff"/>
+  <path d="M26 26H18.5V22H22V18.5H26V26Z" fill="#ffffff"/>
+  <path d="M6 26V18.5H10V22H13.5V26H6Z" fill="#ffffff"/>
+  <rect x="13.5" y="13.5" width="5" height="5" fill="#ffffff"/>
+</svg>
