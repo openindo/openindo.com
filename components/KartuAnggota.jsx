@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, AUTH } from '@/lib/api';
+import { useBahasa } from './BahasaProvider';
 import { REPO } from '@/lib/site';
 import { KOTA } from '@/lib/kota.mjs';
 import PETA from '@/lib/peta-titik.json';
@@ -122,6 +123,7 @@ async function buatGambar({ nama, nomorStr, kota, sejak, foto, link, font }) {
 }
 
 export default function KartuAnggota() {
+  const { t } = useBahasa();
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('muat');
   const [nama, setNama] = useState('');
@@ -238,14 +240,14 @@ export default function KartuAnggota() {
             <span className="ka-kilap" aria-hidden="true" />
             <span className="ka-atas">
               <span className="ka-logo"><Wordmark tinggi={22} /></span>
-              <span className="ka-eyebrow">Anggota</span>
+              <span className="ka-eyebrow">{t('Anggota', 'Member')}</span>
             </span>
             <span className="ka-bawah">
               <span className="ka-orang">
                 {pakaiFoto && fotoUrl && <img src={fotoUrl} alt="" />}
                 <span>
-                  <b>{tamu ? 'Nama kamu' : nama || 'Anggota OpenIndo'}</b>
-                  <small>{[kota, tamu ? null : `Bergabung ${tanggal(d.sejak)}`].filter(Boolean).join(' · ') || 'Developer Indonesia'}</small>
+                  <b>{tamu ? t('Nama kamu', 'Your name') : nama || t('Anggota OpenIndo', 'OpenIndo Member')}</b>
+                  <small>{[kota, tamu ? null : `${t('Bergabung', 'Joined')} ${tanggal(d.sejak)}`].filter(Boolean).join(' · ') || t('Developer Indonesia', 'Indonesian Developer')}</small>
                 </span>
               </span>
               <span className="ka-nomor"><small>No.</small><b className="mono">{nomorStr}</b></span>
@@ -253,34 +255,34 @@ export default function KartuAnggota() {
           </span>
           <span className="ka-muka ka-belakang">
             <Koin ukuran={88} />
-            <b>Komunitas terbuka untuk developer Indonesia</b>
+            <b>{t('Komunitas terbuka untuk developer Indonesia', 'Open community for Indonesian developers')}</b>
             <small className="mono">{link}</small>
           </span>
         </button>
       </div>
-      <p className="ka-petunjuk">Pegang kartu untuk menghentikan putaran dan memiringkannya, ketuk untuk membalik</p>
+      <p className="ka-petunjuk">{t('Pegang kartu untuk menghentikan putaran dan memiringkannya, ketuk untuk membalik', 'Hold the card to pause and tilt, tap to flip')}</p>
 
       {tamu ? (
         <div className="ka-panel ka-tamu">
-          <b>Ambil nomor anggotamu</b>
-          <p>Nomor dibagikan urut sesuai waktu bergabung dan tidak pernah berubah. Masuk dengan Google, atau dengan akun indo.domains yang sudah kamu punya.</p>
-          <a className="btn btn-primary btn-lg" href={urlMasuk()}>Masuk dengan Google</a>
+          <b>{t('Ambil nomor anggotamu', 'Claim your member number')}</b>
+          <p>{t('Nomor dibagikan urut sesuai waktu bergabung dan tidak pernah berubah. Masuk dengan Google, atau dengan akun indo.domains yang sudah kamu punya.', 'Numbers are assigned sequentially when you join and never change. Sign in with Google or your existing indo.domains account.')}</p>
+          <a className="btn btn-primary btn-lg" href={urlMasuk()}>{t('Masuk dengan Google', 'Sign in with Google')}</a>
         </div>
       ) : (
         <div className="ka-panel">
           <div className="ka-isian">
-            <label>Nama di kartu<input value={nama} maxLength={40} onChange={(e) => setNama(e.target.value)} placeholder="Nama kamu" /></label>
-            <label>Kota<select value={kota} onChange={(e) => setKota(e.target.value)}><option value="">Pilih kota</option>{KOTA_URUT.map((k) => <option key={k}>{k}</option>)}</select></label>
-            <label className="ka-cek"><input type="checkbox" checked={pakaiFoto} onChange={(e) => setPakaiFoto(e.target.checked)} disabled={!fotoUrl} />Pakai foto profil</label>
+            <label>{t('Nama di kartu', 'Name on card')}<input value={nama} maxLength={40} onChange={(e) => setNama(e.target.value)} placeholder={t('Nama kamu', 'Your name')} /></label>
+            <label>{t('Kota', 'City')}<select value={kota} onChange={(e) => setKota(e.target.value)}><option value="">{t('Pilih kota', 'Select city')}</option>{KOTA_URUT.map((k) => <option key={k}>{k}</option>)}</select></label>
+            <label className="ka-cek"><input type="checkbox" checked={pakaiFoto} onChange={(e) => setPakaiFoto(e.target.checked)} disabled={!fotoUrl} />{t('Pakai foto profil', 'Use profile photo')}</label>
           </div>
           <div className="ka-tombol">
-            <button type="button" className="btn btn-primary btn-lg" onClick={bagikan} disabled={sibuk || status !== 'siap'}>{sibuk ? 'Menyiapkan…' : 'Bagikan kartu'}</button>
-            <button type="button" className="btn btn-outline btn-lg" onClick={unduh} disabled={sibuk || status !== 'siap'}>Unduh gambar</button>
+            <button type="button" className="btn btn-primary btn-lg" onClick={bagikan} disabled={sibuk || status !== 'siap'}>{sibuk ? t('Menyiapkan…', 'Preparing...') : t('Bagikan kartu', 'Share card')}</button>
+            <button type="button" className="btn btn-outline btn-lg" onClick={unduh} disabled={sibuk || status !== 'siap'}>{t('Unduh gambar', 'Download image')}</button>
           </div>
           <div className="ka-sosmed">
             {Object.entries(tautan).map(([k, u]) => <a key={k} className="tombol-sosmed" href={u} target="_blank" rel="noopener" onClick={() => { if (k !== 'Facebook') return; navigator.clipboard?.writeText(teks); }}><IkonSosmed nama={k === 'X' ? 'x' : k.toLowerCase()} ukuran={18} />{k}</a>)}
           </div>
-          <p className="ka-catatan">Unggah gambarnya bersama tulisan. Setelah diposting, tempel tautan postinganmu di <a href="/#bagikan">Starter Pack</a> untuk bonus +1 domain per platform sampai 22.45 WIB.</p>
+          <p className="ka-catatan">{t('Unggah gambar kartu anggotamu bersama cerita singkat biar teman developer dari kotamu ikut bergabung di OpenIndo.', 'Share your member card image with a quick note so fellow builders from your city can join OpenIndo.')}</p>
         </div>
       )}
       <Notif />

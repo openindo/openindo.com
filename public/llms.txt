@@ -1,0 +1,54 @@
+# OpenIndo (.indo.dev)
+
+> Ekstensi domain developer `.indo.dev` yang dioperasikan oleh OpenIndo (https://openindo.com), terhubung dengan indo.domains sebagai Registrar #1.
+> Catatan: `.indo.dev` adalah ekstensi developer di bawah domain `indo.dev` (bukan TLD ICANN). Minimal 5 karakter gratis tahun pertama, lengkap dengan Anycast Edge DNS penuh, Custom Nameserver (2 sampai 6 NS), privasi WHOIS & RDAP otomatis, dan dukungan AI agent.
+
+## Aturan Wajib untuk AI Agent
+1. Jangan pernah mengecek atau mendaftarkan placeholder literal seperti `myapp.indo.dev` atau `proyekku.indo.dev`. Ambil nama dari proyek/repo pengguna atau tanyakan nama yang diinginkan.
+2. Nama yang valid: huruf kecil `a-z`, angka `0-9`, dan tanda hubung `-` (minimal 5 karakter untuk pendaftaran gratis tahun pertama; 1 sampai 4 karakter dicadangkan).
+3. Selalu cek ketersediaan dulu lewat endpoint publik sebelum mengusulkan pendaftaran atau tautan handoff.
+
+## Alur Cepat untuk AI Agent
+
+### Langkah 1: Cek Ketersediaan (Tanpa Login)
+```bash
+curl -s "https://registry.openindo.com/api/check?name=<slug>.indo.dev"
+```
+Jika `available: false`, tawarkan 3 alternatif nama yang relevan dari proyek pengguna lalu cek lagi.
+
+### Langkah 2A: Daftar & Pasang DNS Otomatis (Punya MCP / API Key)
+Hubungkan MCP server `https://mcp.indo.domains/mcp` (atau `npx -y @indodomains/mcp`), atau panggil REST API `https://api.indo.domains` dengan Bearer token dari `https://app.indo.domains/api-keys`.
+Lihat contoh curl lengkap di: https://openindo.com/skills.md
+
+### Langkah 2B: Handoff 1-Klik ke Pengguna (Tanpa API Key)
+Jika agent tidak memegang API key, berikan tautan klaim langsung berikut ke pengguna:
+```text
+https://openindo.com/dev/?claim=<slug>
+```
+Jika target deploy sudah diketahui (misalnya Vercel, Cloudflare Pages, Netlify, atau IP VPS), tambahkan parameter DNS opsional agar form DNS otomatis terisi setelah klaim:
+```text
+https://openindo.com/dev/?claim=<slug>&type=CNAME&name=@&value=cname.vercel-dns.com
+```
+
+## Endpoint Publik (Tanpa Login)
+- Cek Ketersediaan: https://registry.openindo.com/api/check?name=<slug>.indo.dev
+- WHOIS CLI / Plain-text: https://whois.indo.dev/<slug>.indo.dev
+- WHOIS JSON + DoH Live: https://registry.openindo.com/api/whois?domain=<slug>.indo.dev&live=1
+- RDAP (RFC 9083 + RFC 9537): https://rdap.indo.dev/domain/<slug>.indo.dev
+- Showcase Domain Aktif: https://registry.openindo.com/api/showcase
+- OpenAPI 3.1 Spec: https://registry.openindo.com/openapi.json
+- Panduan Skill Lengkap: https://openindo.com/skills.md
+
+## Halaman Publik
+- Beranda & Starter Pack Developer Indonesia: https://openindo.com/
+- Portal & Harga `.indo.dev`: https://openindo.com/dev/
+- Dashboard Domain & DNS: https://openindo.com/dashboard/
+- Web WHOIS & RDAP: https://openindo.com/dev/whois/
+- Kebijakan & Privasi: https://openindo.com/dev/policies/
+- Lapor Penyalahgunaan: https://openindo.com/dev/report/
+
+## Kemampuan Teknis
+- Record DNS didukung: `A`, `AAAA`, `CNAME` (termasuk apex CNAME flattening), `TXT`, `MX`, `CAA`.
+- Custom Nameserver: delegasi penuh 2 sampai 6 nameserver eksternal (Vercel DNS, DigitalOcean, Hetzner, Bunny, atau NS sendiri).
+- Halaman parkir bawaan: domain yang baru diklaim tanpa record DNS otomatis menampilkan halaman terdaftar resmi OpenIndo.
+- Privasi: seluruh data pribadi pemilik diredaksi (`REDACTED FOR PRIVACY`) pada WHOIS dan RDAP publik sejak hari pertama.

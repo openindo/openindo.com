@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { REPO } from '@/lib/site';
 import { api, urlMasukGoogle } from '@/lib/api';
+import { useBahasa } from './BahasaProvider';
 import Overlay from './Overlay';
 import PetaTitik from './PetaTitik';
 import { KOTA, rapikanKota } from '@/lib/kota.mjs';
@@ -100,15 +101,32 @@ function Foto({ o, segera }) {
 // Jumlah kolom petak di layar lebar; kotak kosong mengisi baris terakhir sampai penuh.
 const KOLOM = 20;
 
+// Nama dari data IP sering setingkat kecamatan (Candi Prambanan, Utan): tempelkan ke kota terdekat
+// di daftar koordinat kalau jaraknya dekat, supaya titiknya menyatu dengan kota yang dikenal orang.
+function kotaTerdekat(k) {
+  const rapi = rapikanKota(k.nama);
+  if (KOTA[rapi] || !k.ll) return rapi;
+  let best = null, jarak = 0.45;
+  for (const [nama, [la, lo]] of Object.entries(KOTA)) {
+    const d = Math.hypot(la - k.ll[0], lo - k.ll[1]);
+    if (d < jarak) { jarak = d; best = nama; }
+  }
+  return best || rapi;
+}
+
 export default function Wall({ orang, kota }) {
+  const { isEn, t } = useBahasa();
   const [pilih, setPilih] = useState(null);
   const [buka, setBuka] = useState(false);
   // Anggota Starter Pack (masuk lewat Google): inisial + nomor anggota saja, tanpa nama lengkap.
   const [anggota, setAnggota] = useState([]);
   const [bukaTampil, setBukaTampil] = useState(false);
+  // Kota anggota yang tidak mengisi kota sendiri, dihitung server dari IP masuk terakhir (cuma nama kota + jumlah).
+  const [kotaIp, setKotaIp] = useState([]);
   const muatAnggota = () => fetch('/api/openindo/dinding', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j?.anggota)) setAnggota(j.anggota); }).catch(() => {});
   useEffect(() => {
     muatAnggota();
+    fetch('/peta-ip.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j?.kota)) setKotaIp(j.kota); }).catch(() => {});
     // Balik dari halaman masuk: buka formulir tampil langsung.
     if (new URLSearchParams(location.search).get('tampil') === '1') { setBukaTampil(true); history.replaceState(null, '', '/wall/'); }
     else if (location.hash === '#tambah') { setBuka(true); history.replaceState(null, '', '/wall/'); }
@@ -124,8 +142,14 @@ export default function Wall({ orang, kota }) {
   const kotaSemua = useMemo(() => {
     const hit = new Map(kota.map((k) => [k.nama, k.n]));
     for (const a of anggotaKota) if (a.kotaRapi) hit.set(a.kotaRapi, (hit.get(a.kotaRapi) || 0) + 1);
-    return [...hit].map(([nama, n]) => ({ nama, n, ll: KOTA[nama] || null })).sort((x, y) => y.n - x.n || x.nama.localeCompare(y.nama, 'id'));
-  }, [kota, anggotaKota]);
+    const llIp = new Map();
+    for (const k of kotaIp) {
+      const nama = kotaTerdekat(k);
+      hit.set(nama, (hit.get(nama) || 0) + k.n);
+      if (!KOTA[nama] && k.ll) llIp.set(nama, k.ll);
+    }
+    return [...hit].map(([nama, n]) => ({ nama, n, ll: KOTA[nama] || llIp.get(nama) || null })).sort((x, y) => y.n - x.n || x.nama.localeCompare(y.nama, 'id'));
+  }, [kota, anggotaKota, kotaIp]);
   // Dinding selalu terasa penuh: sisa petak kosong sampai kelipatan baris, minimal 3 baris.
   // Anggota yang GitHub-nya sudah punya petak dari pull request Dinding tidak dibuat petak kedua.
   const userPR = new Set(orang.map((o) => String(o.user).toLowerCase()));
@@ -136,15 +160,23 @@ export default function Wall({ orang, kota }) {
   return (
     <>
       <div className="dw-aksi">
-        <button className="btn btn-primary" type="button" onClick={() => setBukaTampil(true)}>Tampilkan namaku</button>
-        <a className="btn btn-outline" href="/api/openindo/github/start">Sambungkan GitHub</a>
-        <p className="dw-meta mono">{orang.length} developer · {anggotaUnik.length} anggota Starter Pack · {kotaSemua.length} kota · bonus domain sampai 13 Des 22.45 WIB</p>
+        <button className="btn btn-primary" type="button" onClick={() => setBukaTampil(true)}>{t('Tampilkan namaku', 'Display my name')}</button>
+        <a className="btn btn-outline" href="/api/openindo/github/start">{t('Sambungkan GitHub', 'Connect GitHub')}</a>
+        <p className="dw-meta mono">{orang.length} {t('developer', 'developers')} · {anggotaUnik.length} {t('anggota OpenIndo', 'OpenIndo members')} · {kotaSemua.length} {t('kota', 'cities')}</p>
       </div>
 
-      <section className="dw-sebaran" aria-label="Sebaran developer">
-        <PetaTitik kota={kotaSemua} sorot={pilih} onPilih={(n) => setPilih(pilih === n ? null : n)} />
+      <section className="dw-sebaran" aria-label={t('Sebaran developer', 'Developer distribution')}>
+        <div className="dw-petawrap">
+          <PetaTitik kota={kotaSemua} sorot={pilih} onPilih={(n) => setPilih(pilih === n ? null : n)} />
+          {kotaIp.length > 0 && (
+            <p className="dw-sumber mono">
+              {t('Kota anggota yang belum mengisi kota diperkirakan dari jaringan saat masuk. ', 'Cities for members without a set city are estimated from sign-in location. ')}
+              <a href="https://db-ip.com" rel="noopener">IP geolocation by DB-IP</a>
+            </p>
+          )}
+        </div>
         <div className="dw-peringkat">
-          <h2>Kota teratas</h2>
+          <h2>{t('Kota teratas', 'Top cities')}</h2>
           <ol>
             {kotaSemua.slice(0, 10).map((k) => (
               <li key={k.nama}>
@@ -156,14 +188,18 @@ export default function Wall({ orang, kota }) {
               </li>
             ))}
           </ol>
-          {kotaSemua.length < 10 && <p className="dw-ajak">Kotamu belum ada? Tambah namamu, titiknya langsung menyala</p>}
+          {kotaSemua.length < 10 && <p className="dw-ajak">{t('Kotamu belum ada? Tambah namamu, titiknya langsung menyala', 'City not listed yet? Add your name to light it up')}</p>}
         </div>
       </section>
 
-      <section className="dw-dinding" aria-label="Developer di dinding">
+      <section className="dw-dinding" aria-label={t('Developer di dinding', 'Developers on the wall')}>
         <div className="dw-judul">
-          <h2>{pilih ? `Developer dari ${pilih}` : <><span className="dw-jumlah">{orang.length + anggotaUnik.length}</span> developer sudah gabung</>}</h2>
-          {pilih && <button type="button" className="dw-reset" onClick={() => setPilih(null)}>Tampilkan semua</button>}
+          <h2>
+            {pilih
+              ? (isEn ? `Developers from ${pilih}` : `Developer dari ${pilih}`)
+              : <><span className="dw-jumlah">{orang.length + anggotaUnik.length}</span> {t('developer sudah gabung', 'developers joined')}</>}
+          </h2>
+          {pilih && <button type="button" className="dw-reset" onClick={() => setPilih(null)}>{t('Tampilkan semua', 'Show all')}</button>}
         </div>
         <ul className="dw-mosaik">
           {tampil.map((o, i) => (

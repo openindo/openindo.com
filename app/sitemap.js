@@ -9,6 +9,11 @@ export default function sitemap() {
   const kat = categories.filter((c) => items.some((i) => i.category === c.slug));
   return [
     { url: `${base}/`, changeFrequency: 'weekly', priority: 1 },
+    { url: `${base}/dev/`, changeFrequency: 'daily', priority: 0.95 },
+    { url: `${base}/dashboard/`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${base}/dev/whois/`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${base}/dev/policies/`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${base}/dev/report/`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/free/`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/wall/`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${base}/open-source/`, changeFrequency: 'daily', priority: 0.8 },

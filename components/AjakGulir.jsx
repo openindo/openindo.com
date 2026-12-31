@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useBahasa } from './BahasaProvider';
 
 // Penanda "masih ada di bawah" (13 Des 2026): si O kecil yang melirik ke bawah dan melompat pelan.
 // Ikut terus selama halaman masih menyimpan isi di bawah layar, dan baru hilang saat isinya benar-benar habis.
@@ -17,6 +18,7 @@ function bagianBerikut() {
 }
 
 export default function AjakGulir() {
+  const { t } = useBahasa();
   const [sisa, setSisa] = useState(0);
   const [layar, setLayar] = useState(0);
   useEffect(() => {
@@ -37,7 +39,7 @@ export default function AjakGulir() {
     window.scrollTo({ top: ke != null ? Math.min(ke, maks) : maks, behavior: 'smooth' });
   };
   return (
-    <button type="button" className={`ag${tampil ? ' ag-tampil' : ''}`} onClick={turun} aria-label="Gulir ke bawah, masih ada lagi" tabIndex={tampil ? 0 : -1}>
+    <button type="button" className={`ag${tampil ? ' ag-tampil' : ''}`} onClick={turun} aria-label={t('Gulir ke bawah, masih ada lagi', 'Scroll down for more')} tabIndex={tampil ? 0 : -1}>
       <span className="ag-pet" aria-hidden="true">
         <svg viewBox="0 0 48 48" width="40" height="40">
           <circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" strokeWidth="7" />
@@ -46,7 +48,7 @@ export default function AjakGulir() {
           <circle className="ag-mata" cx="29" cy="27" r="2.4" fill="currentColor" />
         </svg>
       </span>
-      <span className="ag-teks">{hampir ? 'Sedikit lagi' : 'Masih ada di bawah'}</span>
+      <span className="ag-teks">{hampir ? t('Sedikit lagi', 'Almost there') : t('Masih ada di bawah', 'More below')}</span>
       <svg className="ag-panah" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>

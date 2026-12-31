@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="AI.co.id">
+  <!-- Logo "mata yang mengeja AI" versi ikon (app/logo.tsx): mata A dan I, lampu antena mawar di dalam ubin. -->
+  <rect width="80" height="80" rx="20" fill="#8c1d34"/>
+  <circle cx="40" cy="13" r="5" fill="#f1798c"/>
+  <g transform="translate(-1 6)">
+    <path d="M14 56 L28 26 Q30 22 32 26 L46 56 Q47 59 44 59 L16 59 Q13 59 14 56 Z" fill="#fff"/>
+    <circle cx="30" cy="47" r="6.4" fill="#141210"/>
+    <rect x="53" y="24" width="14" height="35" rx="7" fill="#fff"/>
+    <circle cx="60" cy="47" r="5.4" fill="#141210"/>
+  </g>
+</svg>

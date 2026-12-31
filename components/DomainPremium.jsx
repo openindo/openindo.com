@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Overlay, { NamaDomain } from './Overlay';
 import { IkonGoogle } from './Ikon';
+import { useBahasa } from './BahasaProvider';
 import { AUTH, api } from '@/lib/api';
 import { utm } from '@/lib/site';
 
@@ -89,6 +90,7 @@ function DialogBeli({ domain, harga, saldo, onTutup, onSelesai }) {
 }
 
 export default function DomainPremium() {
+  const { isEn, t } = useBahasa();
   const [q, setQ] = useState('');
   const [tld, setTld] = useState('');
   const [data, setData] = useState(null); // { total, harga_idr, items, saldo_idr }
@@ -123,41 +125,49 @@ export default function DomainPremium() {
 
   const harga = data?.harga_idr || 15000;
 
+  const tldTabs = [['', t('Semua', 'All')], ['my.id', '.my.id'], ['web.id', '.web.id'], ['biz.id', '.biz.id']];
+
   return (
     <>
       <header className="kat-hero">
-        <h1>Domain premium khusus anggota</h1>
-        <p className="kat-lead">Nama pendek .my.id, .web.id, dan .biz.id dari koleksi pulaudomain. Anggota OpenIndo cukup bayar <b>{rp(harga)}</b> per nama, sudah termasuk sisa masa aktifnya.</p>
+        <h1>{t('Domain premium khusus anggota', 'Member-only premium domains')}</h1>
+        <p className="kat-lead">
+          {isEn ? (
+            <>Short .my.id, .web.id, and .biz.id names from the pulaudomain collection. OpenIndo members pay just <b>{rp(harga)}</b> per name, including its remaining registration period.</>
+          ) : (
+            <>Nama pendek .my.id, .web.id, dan .biz.id dari koleksi pulaudomain. Anggota OpenIndo cukup bayar <b>{rp(harga)}</b> per nama, sudah termasuk sisa masa aktifnya.</>
+          )}
+        </p>
         <div className="kat-meta">
-          <span>{data ? `${data.total.toLocaleString('id-ID')} nama tersedia` : 'Memuat nama…'}</span>
-          <span>Tanpa batas jumlah</span>
-          {masukSudah && <span>Saldo indo.domains {rp(data.saldo_idr)}</span>}
+          <span>{data ? (isEn ? `${data.total.toLocaleString('en-US')} names available` : `${data.total.toLocaleString('id-ID')} nama tersedia`) : t('Memuat nama…', 'Loading names...')}</span>
+          <span>{t('Tanpa batas jumlah', 'No quantity limit')}</span>
+          {masukSudah && <span>{t('Saldo indo.domains', 'indo.domains balance')} {rp(data.saldo_idr)}</span>}
         </div>
         {!masukSudah && data && (
-          <button className="btn btn-primary btn-lg prem-masuk" type="button" onClick={masuk}><IkonGoogle size={16} />Masuk untuk membeli</button>
+          <button className="btn btn-primary btn-lg prem-masuk" type="button" onClick={masuk}><IkonGoogle size={16} />{t('Masuk untuk membeli', 'Sign in to buy')}</button>
         )}
       </header>
 
       {milik.length > 0 && (
-        <section className="prem-milik" aria-label="Domain yang sudah kamu beli">
-          <h2>Sudah kamu beli</h2>
+        <section className="prem-milik" aria-label={t('Domain yang sudah kamu beli', 'Domains you bought')}>
+          <h2>{t('Sudah kamu beli', 'Already owned')}</h2>
           <ul>{milik.map((m) => (
-            <li key={m.domain}><NamaDomain d={m.domain} /><a href={`https://app.indo.domains/domains/manage?name=${encodeURIComponent(m.domain)}`} target="_blank" rel="noopener">Kelola</a></li>
+            <li key={m.domain}><NamaDomain d={m.domain} /><a href={`https://app.indo.domains/domains/manage?name=${encodeURIComponent(m.domain)}`} target="_blank" rel="noopener">{t('Kelola', 'Manage')}</a></li>
           ))}</ul>
         </section>
       )}
 
       <div className="kat-alat">
-        <input className="input kat-cari" type="search" placeholder="Cari nama" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari nama domain" />
-        <div className="kat-jenis" role="group" aria-label="Ekstensi">
-          {TLD.map(([v, l]) => <button key={v || 'semua'} type="button" aria-pressed={tld === v} onClick={() => setTld(v)}>{l}</button>)}
+        <input className="input kat-cari" type="search" placeholder={t('Cari nama', 'Search names')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Cari nama domain', 'Search domain names')} />
+        <div className="kat-jenis" role="group" aria-label={t('Ekstensi', 'Extension')}>
+          {tldTabs.map(([v, l]) => <button key={v || 'semua'} type="button" aria-pressed={tld === v} onClick={() => setTld(v)}>{l}</button>)}
         </div>
       </div>
 
       {galat ? (
-        <div className="prem-kosong"><p>Daftar nama sedang tidak bisa dimuat.</p><button className="btn btn-outline btn-sm" type="button" onClick={() => ambil(0)}>Coba lagi</button></div>
+        <div className="prem-kosong"><p>{t('Daftar nama sedang tidak bisa dimuat.', 'Could not load the domain list right now.')}</p><button className="btn btn-outline btn-sm" type="button" onClick={() => ambil(0)}>{t('Coba lagi', 'Try again')}</button></div>
       ) : !muat && items.length === 0 ? (
-        <div className="prem-kosong"><p>{q ? `Tidak ada nama yang mengandung "${q}".` : 'Belum ada nama yang tersedia.'}</p></div>
+        <div className="prem-kosong"><p>{q ? (isEn ? `No names matching "${q}".` : `Tidak ada nama yang mengandung "${q}".`) : t('Belum ada nama yang tersedia.', 'No names available yet.')}</p></div>
       ) : (
         <ul className={`prem-daftar${muat && !items.length ? ' skeleton' : ''}`}>
           {(items.length ? items : Array.from({ length: 12 }, (_, i) => ({ domain: `memuat-${i}.my.id`, kosong: true }))).map((d) => (
@@ -166,7 +176,7 @@ export default function DomainPremium() {
               {!d.kosong && (
                 <>
                   <span className="prem-harga mono">{d.harga_pulaudomain_idr > harga && <s>{rp(d.harga_pulaudomain_idr)}</s>}<b>{rp(harga)}</b></span>
-                  <button className="btn btn-outline btn-sm" type="button" onClick={() => (masukSudah ? setPilih(d.domain) : masuk())}>Beli</button>
+                  <button className="btn btn-outline btn-sm" type="button" onClick={() => (masukSudah ? setPilih(d.domain) : masuk())}>{t('Beli', 'Buy')}</button>
                 </>
               )}
             </li>
@@ -175,10 +185,10 @@ export default function DomainPremium() {
       )}
 
       {data && items.length < data.total && !galat && (
-        <div className="prem-lagi"><button className="btn btn-outline" type="button" onClick={() => ambil(items.length)} disabled={muat}>{muat ? 'Memuat…' : 'Tampilkan lebih banyak'}</button></div>
+        <div className="prem-lagi"><button className="btn btn-outline" type="button" onClick={() => ambil(items.length)} disabled={muat}>{muat ? t('Memuat…', 'Loading...') : t('Tampilkan lebih banyak', 'Load more')}</button></div>
       )}
 
-      <p className="prem-catatan">Harga coret adalah harga nama yang sama di pulaudomain.com. Domain sudah terdaftar dan pindah ke akun indo.domains kamu begitu pembayaran masuk.</p>
+      <p className="prem-catatan">{t('Harga coret adalah harga nama yang sama di pulaudomain.com. Domain sudah terdaftar dan pindah ke akun indo.domains kamu begitu pembayaran masuk.', 'Strikethrough price reflects the regular pulaudomain.com price. Purchased domains transfer immediately to your indo.domains account after payment.')}</p>
 
       {pilih && (
         <DialogBeli domain={pilih} harga={harga} saldo={data?.saldo_idr || 0} onTutup={() => { setPilih(null); ambil(0); }} onSelesai={() => { muatMilik(); }} />

@@ -1,6 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { REPO } from '@/lib/site';
+import { OS_TOPICS_EN } from '@/lib/i18n';
+import { useBahasa } from './BahasaProvider';
 import Overlay from './Overlay';
 
 const angka = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.', ',')}k` : String(n));
@@ -33,10 +35,12 @@ function Form({ buka, onTutup, topik }) {
 }
 
 export default function OpenSource({ proyek, topik }) {
+  const { isEn, t } = useBahasa();
   const [pilih, setPilih] = useState('');
   const [cari, setCari] = useState('');
   const [buka, setBuka] = useState(false);
   const ada = Object.keys(topik).filter((k) => proyek.some((p) => p.topic === k));
+  const labelTopik = (k) => (isEn ? (OS_TOPICS_EN[k] || topik[k]) : topik[k]);
   const tampil = useMemo(() => {
     const q = cari.trim().toLowerCase();
     return proyek.filter((p) => (!pilih || p.topic === pilih) && (!q || `${p.repo} ${p.summary} ${p.bahasa || ''}`.toLowerCase().includes(q)));
@@ -44,14 +48,14 @@ export default function OpenSource({ proyek, topik }) {
   return (
     <>
       <div className="dw-aksi">
-        <button className="btn btn-primary" type="button" onClick={() => setBuka(true)}>Tambah repo</button>
-        <p className="dw-meta mono">{proyek.length} repo · +1 domain untuk repo yang diterima</p>
+        <button className="btn btn-primary" type="button" onClick={() => setBuka(true)}>{t('Tambah repo', 'Submit repo')}</button>
+        <p className="dw-meta mono">{proyek.length} {t('repo open source dari developer Indonesia', 'open-source repos by Indonesian developers')}</p>
       </div>
       <div className="os-saring">
-        <input className="input" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari, misalnya wilayah" aria-label="Cari repo" />
+        <input className="input" value={cari} onChange={(e) => setCari(e.target.value)} placeholder={t('Cari, misalnya wilayah', 'Search, e.g. wilayah')} aria-label={t('Cari repo', 'Search repos')} />
         <div className="os-topik" role="tablist">
-          <button type="button" role="tab" aria-selected={!pilih} onClick={() => setPilih('')}>Semua</button>
-          {ada.map((k) => <button key={k} type="button" role="tab" aria-selected={pilih === k} onClick={() => setPilih(k)}>{topik[k]}</button>)}
+          <button type="button" role="tab" aria-selected={!pilih} onClick={() => setPilih('')}>{t('Semua', 'All')}</button>
+          {ada.map((k) => <button key={k} type="button" role="tab" aria-selected={pilih === k} onClick={() => setPilih(k)}>{labelTopik(k)}</button>)}
         </div>
       </div>
       <ul className="os-daftar">
@@ -65,12 +69,12 @@ export default function OpenSource({ proyek, topik }) {
               </span>
               <span className="os-meta mono">
                 {p.stars != null && <span>★ {angka(p.stars)}</span>}
-                <span>{p.bahasa || topik[p.topic]}</span>
+                <span>{p.bahasa || labelTopik(p.topic)}</span>
               </span>
             </a>
           </li>
         ))}
-        {!tampil.length && <li className="os-kosong">Belum ada repo yang cocok. <button type="button" onClick={() => setBuka(true)}>Tambahkan</button></li>}
+        {!tampil.length && <li className="os-kosong">{t('Belum ada repo yang cocok.', 'No matching repos yet.')} <button type="button" onClick={() => setBuka(true)}>{t('Tambahkan', 'Submit one')}</button></li>}
       </ul>
       <Form buka={buka} onTutup={() => setBuka(false)} topik={topik} />
     </>

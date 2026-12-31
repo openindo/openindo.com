@@ -14,7 +14,7 @@ const PLATFORM = [
 ];
 // Tautan postingan yang diterima untuk bonus (WhatsApp tidak punya tautan postingan publik).
 const POLA = {
-  threads: /^https?:\/\/(www\.)?threads\.(net|com)\/@[^/\s]+\/post\/[^\s]+$/i,
+  threads: /^https?:\/\/(www\.)?threads\.(net|com)\/(?:@[^/\s?#]+\/post\/[^/\s?#]+|(?:share|t|p)\/[^/\s?#]+)/i,
   x: /^https?:\/\/(www\.)?(x|twitter)\.com\/[^/\s]+\/status\/\d+/i,
   fb: /^https?:\/\/(www\.|m\.|web\.)?facebook\.com\/[^\s]+$/i,
 };
