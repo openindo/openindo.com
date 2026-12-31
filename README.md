@@ -15,10 +15,12 @@
 
 <p align="center">
   <a href="https://openindo.com/dev/"><strong>.indo.dev Portal</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://openindo.com/#starter-pack"><strong>Starter Pack</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/dev/whois/"><strong>WHOIS &amp; RDAP</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/llms.txt"><strong>llms.txt</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/wall/"><strong>Nusantara Wall</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/free/"><strong>Free-Tier Index</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://openindo.com/open-source/"><strong>Open Source ID</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="README.id.md"><strong>Bahasa Indonesia</strong></a>
 </p>
 
@@ -27,28 +29,47 @@
   <a href="https://openindo.com/dev/"><img alt=".indo.dev Free 5+ chars" src="https://img.shields.io/badge/.indo.dev-free%205%2B%20chars-ef3340?style=flat-square"></a>
   <a href="https://mcp.indo.domains/mcp"><img alt="MCP Ready" src="https://img.shields.io/badge/MCP-Claude%20%26%20Codex-09090b?style=flat-square"></a>
   <a href="https://rdap.indo.dev/help"><img alt="RDAP RFC 9083" src="https://img.shields.io/badge/RDAP-RFC%209083-09090b?style=flat-square"></a>
+  <a href="https://www.threads.com/search?q=indo.domains&serp_type=default"><img alt="Threads Community Posts" src="https://img.shields.io/badge/Threads-hundreds%20of%20dev%20posts-09090b?style=flat-square"></a>
   <a href="https://github.com/openindo/openindo.com/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/openindo/openindo.com?style=flat-square&color=ef3340"></a>
 </p>
 
 **OpenIndo** is an open-source, **AI-agent and sandbox-native developer infrastructure and community registry** for Indonesia, operated openly with **[indo.domains](https://indo.domains/?utm_source=openindo-github)** as Founding Registrar Partner.
 
-> **Claim your free `.indo.dev` domain:** Star this repository, sign in with GitHub at **[openindo.com/dev](https://openindo.com/dev/)**, and claim any available 5+ character `.indo.dev` domain free for year 1.
+> **Claim your free `.indo.dev` domain:** Star this repository, sign in with GitHub at **[openindo.com/dev](https://openindo.com/dev/)**, and claim any available 5+ character `.indo.dev` domain free for year 1 (verified live via GitHub API).
+
+---
+
+## Community Track Record & Starter Pack Vol. 1 Impact
+
+OpenIndo is backed by real, verifiable community adoption across Indonesia:
+
+- **Starter Pack Vol. 1 & Free `.id` Domains**: Together with **[indo.domains](https://indo.domains/?utm_source=openindo-github)**, we distributed **hundreds of free domains** to Indonesian developers, students, and indie builders.
+- **Hundreds of Organic Community Posts on Threads**: See real Indonesian developers unboxing and sharing their free domains from `indo.domains` & OpenIndo directly on Threads:
+  - 👉 **[Browse hundreds of `"indo.domains"` posts on Threads](https://www.threads.com/search?q=indo.domains&serp_type=default)**
+
+| Milestone / Program | Real Footprint | Live Link |
+| :-- | :-- | :-- |
+| **Starter Pack Vol. 1 (Free `.id` Domains)** | Hundreds of free domains claimed & shared organically by Indonesian developers | [Threads `"indo.domains"` Search](https://www.threads.com/search?q=indo.domains&serp_type=default) · [Starter Pack](https://openindo.com/#starter-pack) |
+| **`.indo.dev` Developer Registry** | Free 5+ char domains (year 1), Anycast Edge DNS, Custom NS (2 to 6 NS), RDAP/WHOIS, Pixel Parked Pages | [openindo.com/dev](https://openindo.com/dev/) · [Live Directory](https://openindo.com/dev/#direktori) |
+| **Open Free-Tier Index** | **259+ verified services** across **20 categories** with official source links & timestamps | [openindo.com/free](https://openindo.com/free/) · [`catalog/`](catalog/) |
+| **Indonesian Open-Source Directory** | **64+ community-submitted** Indonesian open-source repositories | [openindo.com/open-source](https://openindo.com/open-source/) · [`open-source/`](open-source/) |
+| **Nusantara Developer Wall** | Interactive Git-based map covering **88+ Indonesian cities** with `@username` profiles | [openindo.com/wall](https://openindo.com/wall/) · [`wall/`](wall/) |
 
 ---
 
 ## Works with AI Coding Agents (MCP, `llms.txt` & `skills.md`)
 
-Connect `.indo.dev` directly to your favorite AI coding agent so it can check availability, register domains, configure DNS records, and verify live propagation via DoH.
+Connect `.indo.dev` directly to your AI coding agent so it can check availability, claim domains, wire DNS records, and verify live propagation via DoH.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="14%"><a href="examples/claude-code-mcp/README.md"><img src="public/brands/claude.png" width="38" height="38" alt="Claude Code"><br><sub><strong>Claude Code</strong></sub></a></td>
-    <td align="center" valign="top" width="14%"><a href="examples/codex-sandbox-preview/preview-dns.mjs"><img src="public/brands/codex.svg" width="38" height="38" alt="OpenAI Codex"><br><sub><strong>OpenAI Codex</strong></sub></a></td>
-    <td align="center" valign="top" width="14%"><a href="https://openindo.com/dev/"><img src="public/brands/cursor.png" width="38" height="38" alt="Cursor"><br><sub><strong>Cursor</strong></sub></a></td>
-    <td align="center" valign="top" width="14%"><a href="https://openindo.com/dev/"><img src="public/brands/antigravity.png" width="38" height="38" alt="Antigravity"><br><sub><strong>Antigravity</strong></sub></a></td>
-    <td align="center" valign="top" width="14%"><a href="https://openindo.com/dev/"><img src="public/brands/gemini.png" width="38" height="38" alt="Gemini CLI"><br><sub><strong>Gemini CLI</strong></sub></a></td>
-    <td align="center" valign="top" width="14%"><a href="https://openindo.com/dev/"><img src="public/brands/opencode.png" width="38" height="38" alt="OpenCode"><br><sub><strong>OpenCode</strong></sub></a></td>
-    <td align="center" valign="top" width="14%"><a href="https://openindo.com/dev/"><img src="public/brands/openclaw.svg" width="38" height="38" alt="OpenClaw"><br><sub><strong>OpenClaw</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://claude.ai/code"><img src="public/brands/claude.png" width="38" height="38" alt="Claude Code"><br><sub><strong>Claude Code</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://openai.com/codex/"><img src="public/brands/codex.svg" width="38" height="38" alt="OpenAI Codex"><br><sub><strong>OpenAI Codex</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://cursor.com"><img src="public/brands/cursor.png" width="38" height="38" alt="Cursor"><br><sub><strong>Cursor</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://antigravity.google"><img src="public/brands/antigravity.png" width="38" height="38" alt="Antigravity"><br><sub><strong>Antigravity</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://github.com/google-gemini/gemini-cli"><img src="public/brands/gemini.png" width="38" height="38" alt="Gemini CLI"><br><sub><strong>Gemini CLI</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://opencode.ai"><img src="public/brands/opencode.png" width="38" height="38" alt="OpenCode"><br><sub><strong>OpenCode</strong></sub></a></td>
+    <td align="center" valign="top" width="14%"><a href="https://openclaw.ai"><img src="public/brands/openclaw.svg" width="38" height="38" alt="OpenClaw"><br><sub><strong>OpenClaw</strong></sub></a></td>
   </tr>
 </table>
 
@@ -56,45 +77,34 @@ Connect `.indo.dev` directly to your favorite AI coding agent so it can check av
 
 ## 1-Click DNS Presets, Cloud Sandboxes & Stack
 
-Built-in Anycast Edge DNS (`A`, `AAAA`, apex `CNAME`, `TXT`, `MX`, `CAA`) plus **Custom Nameservers** (2 to 6 NS) with 1-click presets for modern deployment and sandbox stacks:
+Built-in Anycast Edge DNS (`A`, `AAAA`, apex `CNAME`, `TXT`, `MX`, `CAA`) plus **Custom Nameservers** (2 to 6 NS) with 1-click presets in [`openindo.com/dashboard`](https://openindo.com/dashboard/) for modern deployment and sandbox stacks:
 
 <table>
   <tr>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/vercel.png" width="32" height="32" alt="Vercel"><br><sub>Vercel</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/cloudflare-pages.png" width="32" height="32" alt="Cloudflare Pages"><br><sub>CF Pages</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/cloudflare-workers.png" width="32" height="32" alt="Cloudflare Workers"><br><sub>CF Workers</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/github-pages.png" width="32" height="32" alt="GitHub Pages"><br><sub>GitHub Pages</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/netlify.png" width="32" height="32" alt="Netlify"><br><sub>Netlify</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/railway.png" width="32" height="32" alt="Railway"><br><sub>Railway</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/render.svg" width="32" height="32" alt="Render"><br><sub>Render</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/fly-io.png" width="32" height="32" alt="Fly.io"><br><sub>Fly.io</sub></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://vercel.com"><img src="public/logos/vercel.png" width="32" height="32" alt="Vercel"><br><sub>Vercel</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://pages.cloudflare.com"><img src="public/logos/cloudflare-pages.png" width="32" height="32" alt="Cloudflare Pages"><br><sub>CF Pages</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://workers.cloudflare.com"><img src="public/logos/cloudflare-workers.png" width="32" height="32" alt="Cloudflare Workers"><br><sub>CF Workers</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://pages.github.com"><img src="public/logos/github-pages.png" width="32" height="32" alt="GitHub Pages"><br><sub>GitHub Pages</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://www.netlify.com"><img src="public/logos/netlify.png" width="32" height="32" alt="Netlify"><br><sub>Netlify</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://railway.com"><img src="public/logos/railway.png" width="32" height="32" alt="Railway"><br><sub>Railway</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://render.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-render-dark.svg"><img src="public/logos/render.svg" width="32" height="32" alt="Render"></picture><br><sub>Render</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://fly.io"><img src="public/logos/fly-io.png" width="32" height="32" alt="Fly.io"><br><sub>Fly.io</sub></a></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/modal.png" width="32" height="32" alt="Modal"><br><sub>Modal</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/github-codespaces.png" width="32" height="32" alt="GitHub Codespaces"><br><sub>Codespaces</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/deno-deploy.png" width="32" height="32" alt="Deno Deploy"><br><sub>Deno Deploy</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/coolify.png" width="32" height="32" alt="Coolify"><br><sub>Coolify</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/cloudflare-dns.png" width="32" height="32" alt="Cloudflare DNS"><br><sub>Anycast DNS</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/bunny-net.png" width="32" height="32" alt="Bunny DNS"><br><sub>Bunny DNS</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/supabase.png" width="32" height="32" alt="Supabase"><br><sub>Supabase</sub></td>
-    <td align="center" valign="top" width="12.5%"><img src="public/logos/neon.png" width="32" height="32" alt="Neon"><br><sub>Neon</sub></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://modal.com"><img src="public/logos/modal.png" width="32" height="32" alt="Modal"><br><sub>Modal</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://github.com/features/codespaces"><img src="public/logos/github-codespaces.png" width="32" height="32" alt="GitHub Codespaces"><br><sub>Codespaces</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://deno.com/deploy"><img src="public/logos/deno-deploy.png" width="32" height="32" alt="Deno Deploy"><br><sub>Deno Deploy</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://coolify.io"><img src="public/logos/coolify.png" width="32" height="32" alt="Coolify"><br><sub>Coolify</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://www.cloudflare.com/dns/"><img src="public/logos/cloudflare-dns.png" width="32" height="32" alt="Cloudflare DNS"><br><sub>Anycast DNS</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://bunny.net/dns/"><img src="public/logos/bunny-net.png" width="32" height="32" alt="Bunny DNS"><br><sub>Bunny DNS</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://supabase.com"><img src="public/logos/supabase.png" width="32" height="32" alt="Supabase"><br><sub>Supabase</sub></a></td>
+    <td align="center" valign="top" width="12.5%"><a href="https://neon.com"><img src="public/logos/neon.png" width="32" height="32" alt="Neon"><br><sub>Neon</sub></a></td>
   </tr>
 </table>
 
 ---
 
-## What OpenIndo & `indo.domains` Provide
-
-| Pillar | What You Get |
-| :-- | :-- |
-| **[`.indo.dev` Developer Domains](https://openindo.com/dev/)** | Free year 1 for 5+ chars. Full Anycast Edge DNS (`A`, `AAAA`, apex `CNAME`, `TXT`, `MX`, `CAA`), **Custom Nameserver** delegation (2 to 6 NS), automatic WHOIS/RDAP privacy, and instant HTTPS pixel parked pages. |
-| **[AI-Agent & Sandbox Native](https://openindo.com/llms.txt)** | Built for **Claude Code**, **OpenAI Codex**, **Cursor**, **Antigravity**, and **OpenCode** via `llms.txt`, `skills.md`, OpenAPI 3.1, 1-click claim handoff (`?claim=<slug>&type=CNAME&value=...`), and the `mcp.indo.domains` MCP server. |
-| **[Nusantara Developer Wall](https://openindo.com/wall/)** | Open Git-based map of Indonesian developers across 88+ cities with public profiles (`openindo.com/@username`) and an open-source project showcase (`/open-source`). |
-| **[Open Free-Tier Index](https://openindo.com/free/)** | Community-verified directory of 255+ free tiers and developer credits across 20 categories, kept clean on the web portal with open freshness-auditing scripts in `examples/catalog-verifier/`. |
-
----
-
-## 30-Second Quickstart
+## 30-Second Quickstart (CLI, AI Agents & Sandboxes)
 
 ```bash
 # 1. Connect MCP in Claude Code or OpenAI Codex
@@ -110,10 +120,28 @@ curl -s https://rdap.indo.dev/domain/myproject.indo.dev
 curl -s https://openindo.com/llms.txt
 ```
 
-Runnable examples in [`examples/`](examples/):
-- [`examples/claude-code-mcp/`](examples/claude-code-mcp/README.md) (Claude Code MCP config & prompt workflow)
-- [`examples/codex-sandbox-preview/preview-dns.mjs`](examples/codex-sandbox-preview/preview-dns.mjs) (zero-dependency Node 18+ script for sandbox preview DNS)
-- [`examples/catalog-verifier/verify-freshness.mjs`](examples/catalog-verifier/verify-freshness.mjs) (catalog freshness auditor ready for automated AI web-search verification)
+Runnable zero-dependency examples in [`examples/`](examples/):
+- **[`examples/claude-code-mcp/`](examples/claude-code-mcp/README.md)**: Claude Code MCP config & prompt workflow
+- **[`examples/codex-sandbox-preview/`](examples/codex-sandbox-preview/README.md)** ([`preview-dns.mjs`](examples/codex-sandbox-preview/preview-dns.mjs)): Sandbox / CI preview DNS script
+- **[`examples/catalog-verifier/`](examples/catalog-verifier/README.md)** ([`verify-freshness.mjs`](examples/catalog-verifier/verify-freshness.mjs)): Open freshness auditor for 259+ free-tier entries
+
+---
+
+## Repository Structure
+
+| Path | Purpose |
+| :-- | :-- |
+| [`app/`](app/) & [`components/`](components/) | Next.js App Router portal (`/dev`, `/dashboard`, `/wall`, `/free`, `/open-source`, `/card`) |
+| [`public/llms.txt`](public/llms.txt) & [`public/skills.md`](public/skills.md) | Machine-readable discovery & skill guides for LLMs and coding agents |
+| [`examples/`](examples/) | Runnable zero-dependency MCP, sandbox DNS, and catalog freshness scripts |
+| [`catalog/`](catalog/) | 259+ verified developer free tiers in YAML across 20 categories |
+| [`open-source/`](open-source/) | 64+ Indonesian open-source project submissions |
+| [`wall/`](wall/) | Nusantara Developer Wall community profiles |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | System diagram, registry/DNS flow, GitHub Star OAuth verification |
+| [`ROADMAP.md`](ROADMAP.md) | Active Q1-Q2 2027 milestones & OSS grant engineering needs |
+| [`CHANGELOG.md`](CHANGELOG.md) | Public release history from Starter Pack Vol. 1 to `.indo.dev` |
+| [`GOVERNANCE.md`](GOVERNANCE.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Open governance, PR workflow, and contributor guide |
+| [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SUPPORT.md`](SUPPORT.md) | Vulnerability/abuse disclosure, community standards, and support links |
 
 ---
 
@@ -122,22 +150,19 @@ Runnable examples in [`examples/`](examples/):
 OpenIndo is maintained openly under the **[MIT License](LICENSE)** for the Indonesian developer community.
 
 - **Founding Registrar Partner**: **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (Registrar #1, `.indo.dev` registry backend, Anycast DNS, and MCP server).
-- **Open OSS Grant Slots**: We welcome open-source program support across four concrete engineering needs:
+- **Open OSS Grant Slots**: We welcome open-source program support across four concrete engineering needs (see [ROADMAP.md](ROADMAP.md)):
   1. **AI Coding Agents OSS** (agentic PR triage, documentation sync, and MCP workflow maintenance).
   2. **Cloud Sandboxes OSS** (isolated ephemeral build runners and instant `*.indo.dev` preview deployments for community PRs).
-  3. **AI Search & Automated Verification OSS** (scheduled web-search verification of 255+ free-tier limits and Indonesian OSS repositories against live official docs).
+  3. **AI Search & Automated Verification OSS** (scheduled web-search verification of 259+ free-tier limits and 64+ Indonesian OSS repos against live official docs).
   4. **Edge, Hosting & Observability OSS** (bandwidth, static hosting, and error/uptime monitoring).
 
 ---
 
-## Local Development & Contributing
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) to add yourself to the Nusantara Wall (`wall/<github-username>.yml`), submit an Indonesian open-source repo (`open-source/`), or update free-tier catalog entries (`catalog/`).
-- Security and `.indo.dev` abuse reports: see [SECURITY.md](SECURITY.md) or https://openindo.com/dev/report/.
-- Community guidelines: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-- Licensed under the [MIT License](LICENSE).
+Licensed under the **[MIT License](LICENSE)**.

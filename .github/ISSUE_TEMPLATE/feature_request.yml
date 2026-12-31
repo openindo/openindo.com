@@ -1,0 +1,19 @@
+name: Feature request
+description: Propose a new feature, DNS preset, AI agent integration, or OSS partnership
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem or Opportunity
+      description: What problem does this solve for Indonesian developers or AI agent workflows?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision this working.
+    validations:
+      required: true
