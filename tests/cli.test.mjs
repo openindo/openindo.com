@@ -44,6 +44,12 @@ test('CLI mcp prints commands for claude and codex', () => {
   assert.match(codex, /codex mcp add indo-domains --url https:\/\/mcp\.indo\.domains\/mcp/);
 });
 
+test('CLI mcp prints Cursor mcp.json', () => {
+  const cursor = runCli(['mcp', 'cursor']);
+  const parsed = JSON.parse(cursor);
+  assert.equal(parsed.mcpServers['indo-domains'].url, 'https://mcp.indo.domains/mcp');
+});
+
 test('catalog freshness auditor outputs valid JSON for all 259+ services', () => {
   const out = execFileSync(
     process.execPath,

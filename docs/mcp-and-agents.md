@@ -24,6 +24,18 @@ gemini mcp add --transport http indo-domains https://mcp.indo.domains/mcp
 npx -y @indodomains/mcp
 ```
 
+Cursor: copy this into `.cursor/mcp.json`, or open the [install link](https://cursor.com/install-mcp?name=indo-domains&config=eyJ1cmwiOiJodHRwczovL21jcC5pbmRvLmRvbWFpbnMvbWNwIn0%3D).
+
+```json
+{
+  "mcpServers": {
+    "indo-domains": {
+      "url": "https://mcp.indo.domains/mcp"
+    }
+  }
+}
+```
+
 ## 1-Click Browser Handoff (No API Key Required)
 
 If an agent does not hold an API key, it can check availability via `registry.openindo.com/api/check` and pass a pre-filled handoff URL to the user:

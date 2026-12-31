@@ -2,6 +2,11 @@
 
 All notable milestones and public releases of OpenIndo are documented here.
 
+## [2027-01-01] Cursor MCP
+
+### Added
+- **Cursor MCP**: `.cursor/mcp.json`, install link, `examples/cursor-mcp/`, and `openindo mcp cursor`.
+
 ## [2026-12-31] `.indo.dev` Registry, MCP Support & Open Governance
 
 ### Added

@@ -28,7 +28,7 @@
   <a href="https://github.com/openindo/openindo.com/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/openindo/openindo.com/actions/workflows/ci.yml/badge.svg?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-09090b?style=flat-square"></a>
   <a href="https://openindo.com/dev/"><img alt=".indo.dev Free 5+ chars" src="https://img.shields.io/badge/.indo.dev-free%205%2B%20chars-ef3340?style=flat-square"></a>
-  <a href="https://mcp.indo.domains/mcp"><img alt="MCP Ready" src="https://img.shields.io/badge/MCP-Claude%20%26%20Codex-09090b?style=flat-square"></a>
+  <a href="https://mcp.indo.domains/mcp"><img alt="MCP Ready" src="https://img.shields.io/badge/MCP-Claude%2C%20Codex%2C%20Cursor-09090b?style=flat-square"></a>
   <a href="https://rdap.indo.dev/help"><img alt="RDAP RFC 9083" src="https://img.shields.io/badge/RDAP-RFC%209083-09090b?style=flat-square"></a>
   <a href="https://www.threads.com/search?q=indo.domains&serp_type=default"><img alt="Threads Community Posts" src="https://img.shields.io/badge/Threads-hundreds%20of%20dev%20posts-09090b?style=flat-square"></a>
   <a href="https://github.com/openindo/openindo.com/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/openindo/openindo.com?style=flat-square&color=ef3340"></a>
@@ -135,7 +135,7 @@ npx github:openindo/openindo.com check myproject
 npx github:openindo/openindo.com whois yourapp.indo.dev
 npx github:openindo/openindo.com free postgres
 npx github:openindo/openindo.com preset vercel
-npx github:openindo/openindo.com mcp claude
+npx github:openindo/openindo.com mcp cursor
 
 # Or install globally
 npm install -g github:openindo/openindo.com
@@ -145,9 +145,11 @@ openindo --help
 ### Connect via MCP or Direct HTTP
 
 ```bash
-# 1. Connect MCP in Claude Code or OpenAI Codex
+# 1. Connect MCP in Claude Code, OpenAI Codex, or Cursor
 claude mcp add --transport http indo-domains https://mcp.indo.domains/mcp
 codex mcp add indo-domains --url https://mcp.indo.domains/mcp
+# Cursor: copy .cursor/mcp.json, or open
+# https://cursor.com/install-mcp?name=indo-domains&config=eyJ1cmwiOiJodHRwczovL21jcC5pbmRvLmRvbWFpbnMvbWNwIn0%3D
 
 # 2. Check .indo.dev availability & RDAP from any sandbox or terminal (no auth)
 curl -s "https://registry.openindo.com/api/check?name=myproject.indo.dev"
@@ -160,6 +162,7 @@ curl -s https://openindo.com/llms.txt
 
 Runnable zero-dependency examples in [`examples/`](examples/):
 - **[`examples/claude-code-mcp/`](examples/claude-code-mcp/README.md)**: Claude Code MCP config & prompt workflow
+- **[`examples/cursor-mcp/`](examples/cursor-mcp/README.md)**: Cursor MCP config, install link, and prompt workflow
 - **[`examples/codex-sandbox-preview/`](examples/codex-sandbox-preview/README.md)** ([`preview-dns.mjs`](examples/codex-sandbox-preview/preview-dns.mjs)): Sandbox / CI preview DNS script
 - **[`examples/catalog-verifier/`](examples/catalog-verifier/README.md)** ([`verify-freshness.mjs`](examples/catalog-verifier/verify-freshness.mjs)): Open freshness auditor for 259+ free-tier entries
 

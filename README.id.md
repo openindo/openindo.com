@@ -90,7 +90,7 @@
 npx github:openindo/openindo.com check proyekku
 npx github:openindo/openindo.com free postgres
 npx github:openindo/openindo.com preset vercel
-npx github:openindo/openindo.com mcp claude
+npx github:openindo/openindo.com mcp cursor
 
 # Atau pasang global
 npm install -g github:openindo/openindo.com
