@@ -29,7 +29,7 @@
 
 ## Rekam Jejak Komunitas & Starter Pack Vol. 1
 
-- **Starter Pack Vol. 1 & Domain `.id` Gratis**: Bersama **[indo.domains](https://indo.domains/?utm_source=openindo-github)**, ratusan developer Indonesia telah mengklaim domain gratis dan memamerkannya secara organik.
+- **Starter Pack Vol. 1 & Domain `.id` Gratis**: Bersama **[indo.domains](https://indo.domains/?utm_source=openindo-github)** (dipercaya **10.000+ pengguna** dengan domain termurah di Indonesia hingga gratis untuk developer), ratusan developer Indonesia telah mengklaim domain gratis dan memamerkannya secara organik.
 - **Ratusan Postingan Nyata di Threads**: Lihat langsung developer Indonesia berbagi domain dari `indo.domains` & OpenIndo:
   - 👉 **[Lihat ratusan postingan `"indo.domains"` di Threads](https://www.threads.com/search?q=indo.domains&serp_type=default)**
 - **Ekosistem Terbuka**: `259+` layanan free tier di `20` kategori ([openindo.com/free](https://openindo.com/free/)), `64+` proyek open-source Indonesia ([openindo.com/open-source](https://openindo.com/open-source/)), dan `88+` kota di Dinding Nusantara ([openindo.com/wall](https://openindo.com/wall/)).
