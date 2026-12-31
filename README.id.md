@@ -83,6 +83,20 @@
   </tr>
 </table>
 
+## Instal & Jalankan CLI OpenIndo (Tanpa Dependency)
+
+```bash
+# Jalankan langsung tanpa clone (Node 18+, ~1 MB)
+npx github:openindo/openindo.com check proyekku
+npx github:openindo/openindo.com free postgres
+npx github:openindo/openindo.com preset vercel
+npx github:openindo/openindo.com mcp claude
+
+# Atau pasang global
+npm install -g github:openindo/openindo.com
+openindo --help
+```
+
 ## Dokumentasi & Tata Kelola Repo
 
 - Arsitektur sistem: [ARCHITECTURE.md](ARCHITECTURE.md)
