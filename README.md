@@ -28,6 +28,7 @@
   <a href="https://github.com/openindo/openindo.com/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/openindo/openindo.com/actions/workflows/ci.yml/badge.svg?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-09090b?style=flat-square"></a>
   <a href="https://openindo.com/dev/"><img alt=".indo.dev Free 5+ chars" src="https://img.shields.io/badge/.indo.dev-free%205%2B%20chars-ef3340?style=flat-square"></a>
+  <a href="DOMAINS.md"><img alt=".indo.dev Registered Domains" src="https://openindo.com/api/openindo/badge/domains.svg"></a>
   <a href="https://mcp.indo.domains/mcp"><img alt="MCP Ready" src="https://img.shields.io/badge/MCP-Claude%2C%20Codex%2C%20Cursor-09090b?style=flat-square"></a>
   <a href="https://rdap.indo.dev/help"><img alt="RDAP RFC 9083" src="https://img.shields.io/badge/RDAP-RFC%209083-09090b?style=flat-square"></a>
   <a href="https://www.threads.com/search?q=indo.domains&serp_type=default"><img alt="Threads Community Posts" src="https://img.shields.io/badge/Threads-hundreds%20of%20dev%20posts-09090b?style=flat-square"></a>
@@ -65,6 +66,27 @@ OpenIndo is backed by real, verifiable community adoption across Indonesia:
 | **Open Free-Tier Index** | **259+ verified services** across **20 categories** with official source links & timestamps | [openindo.com/free](https://openindo.com/free/) · [`catalog/`](catalog/) |
 | **Indonesian Open-Source Directory** | **64+ community-submitted** Indonesian open-source repositories | [openindo.com/open-source](https://openindo.com/open-source/) · [`open-source/`](open-source/) |
 | **Nusantara Developer Wall** | Interactive Git-based map covering **88+ Indonesian cities** with `@username` profiles | [openindo.com/wall](https://openindo.com/wall/) · [`wall/`](wall/) |
+
+### Live `.indo.dev` Registry Directory
+
+<!-- DOMAINS_SYNC:START -->
+**852** registered `.indo.dev` domains · **34** live sites · **596** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
+
+| Latest Domain | Status | Builder | Registered |
+| :--- | :---: | :--- | :---: |
+| [`bilung.indo.dev`](https://bilung.indo.dev) | ⚪ Parked | [@bilungs](https://github.com/bilungs) | 2027-01-01 |
+| [`getmultihub.indo.dev`](https://getmultihub.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
+| [`zeromarginal.indo.dev`](https://zeromarginal.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
+| [`multihubgeo.indo.dev`](https://multihubgeo.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
+| [`erkaltet.indo.dev`](https://erkaltet.indo.dev) | ⚪ Parked | [@erkaltet](https://github.com/erkaltet) | 2027-01-01 |
+| [`software.indo.dev`](https://software.indo.dev) | ⚪ Parked | [@aggsaex](https://github.com/aggsaex) | 2027-01-01 |
+| [`novalabs.indo.dev`](https://novalabs.indo.dev) | ⚪ Parked | [@zziayindu](https://github.com/zziayindu) | 2027-01-01 |
+| [`vimyang.indo.dev`](https://vimyang.indo.dev) | ⚪ Parked | [@zziayindu](https://github.com/zziayindu) | 2027-01-01 |
+| [`simpuldev.indo.dev`](https://simpuldev.indo.dev) | ⚪ Parked | [@wirawira941](https://github.com/wirawira941) | 2027-01-01 |
+| [`rakitapp.indo.dev`](https://rakitapp.indo.dev) | ⚪ Parked | [@wirawira941](https://github.com/wirawira941) | 2027-01-01 |
+
+👉 **[Browse all 852 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
+<!-- DOMAINS_SYNC:END -->
 
 ---
 

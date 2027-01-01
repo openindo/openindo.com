@@ -1,0 +1,41 @@
+name: Sync .indo.dev Domains
+
+on:
+  schedule:
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-domains
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sync public .indo.dev directory
+        run: node scripts/sync-domains.mjs
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet domains/index.json DOMAINS.md README.md README.id.md; then
+            echo "No domain changes to commit."
+            exit 0
+          fi
+          TOTAL=$(node -e "console.log(JSON.parse(require('fs').readFileSync('domains/index.json','utf8')).stats.total_domains)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add domains/index.json DOMAINS.md README.md README.id.md
+          git commit -m "chore(domains): sync .indo.dev directory (${TOTAL} domains)"
+          git push

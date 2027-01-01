@@ -44,6 +44,27 @@
   - 👉 **[Lihat ratusan postingan `"indo.domains"` di Threads](https://www.threads.com/search?q=indo.domains&serp_type=default)**
 - **Ekosistem Terbuka**: `259+` layanan free tier di `20` kategori ([openindo.com/free](https://openindo.com/free/)), `64+` proyek open-source Indonesia ([openindo.com/open-source](https://openindo.com/open-source/)), dan `88+` kota di Dinding Nusantara ([openindo.com/wall](https://openindo.com/wall/)).
 
+### Direktori `.indo.dev` Terbaru (Auto-Sync)
+
+<!-- DOMAINS_SYNC:START -->
+**852** domain `.indo.dev` terdaftar · **34** situs aktif · **596** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
+
+| Domain Terbaru | Status | Builder | Terdaftar |
+| :--- | :---: | :--- | :---: |
+| [`bilung.indo.dev`](https://bilung.indo.dev) | ⚪ Parked | [@bilungs](https://github.com/bilungs) | 2027-01-01 |
+| [`getmultihub.indo.dev`](https://getmultihub.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
+| [`zeromarginal.indo.dev`](https://zeromarginal.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
+| [`multihubgeo.indo.dev`](https://multihubgeo.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
+| [`erkaltet.indo.dev`](https://erkaltet.indo.dev) | ⚪ Parked | [@erkaltet](https://github.com/erkaltet) | 2027-01-01 |
+| [`software.indo.dev`](https://software.indo.dev) | ⚪ Parked | [@aggsaex](https://github.com/aggsaex) | 2027-01-01 |
+| [`novalabs.indo.dev`](https://novalabs.indo.dev) | ⚪ Parked | [@zziayindu](https://github.com/zziayindu) | 2027-01-01 |
+| [`vimyang.indo.dev`](https://vimyang.indo.dev) | ⚪ Parked | [@zziayindu](https://github.com/zziayindu) | 2027-01-01 |
+| [`simpuldev.indo.dev`](https://simpuldev.indo.dev) | ⚪ Parked | [@wirawira941](https://github.com/wirawira941) | 2027-01-01 |
+| [`rakitapp.indo.dev`](https://rakitapp.indo.dev) | ⚪ Parked | [@wirawira941](https://github.com/wirawira941) | 2027-01-01 |
+
+👉 **[Lihat semua 852 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
+<!-- DOMAINS_SYNC:END -->
+
 ## Terhubung ke AI Coding Agents (MCP, `llms.txt` & `skills.md`)
 
 <table>
