@@ -70,22 +70,22 @@ OpenIndo is backed by real, verifiable community adoption across Indonesia:
 ### Live `.indo.dev` Registry Directory
 
 <!-- DOMAINS_SYNC:START -->
-**1,606** registered `.indo.dev` domains · **96** live sites · **704** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
+**2,845** registered `.indo.dev` domains · **263** live sites · **987** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
 
 | Latest Domain | Status | Builder | Registered |
 | :--- | :---: | :--- | :---: |
-| [`doowan.indo.dev`](https://doowan.indo.dev) | ⚪ Parked | [@doowannn](https://github.com/doowannn) | 2027-01-01 |
-| [`ioibersama.indo.dev`](https://ioibersama.indo.dev) | ⚪ Parked | [@dwigoat](https://github.com/dwigoat) | 2027-01-01 |
-| [`kalanuha.indo.dev`](https://kalanuha.indo.dev) | ⚪ Parked | [@arch20680-sys](https://github.com/arch20680-sys) | 2027-01-01 |
-| [`bandix.indo.dev`](https://bandix.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`farmingomduck.indo.dev`](https://farmingomduck.indo.dev) | ⚪ Parked | [@hulukilhasan8-afk](https://github.com/hulukilhasan8-afk) | 2027-01-01 |
-| [`farmingduck.indo.dev`](https://farmingduck.indo.dev) | ⚪ Parked | [@hulukilhasan8-afk](https://github.com/hulukilhasan8-afk) | 2027-01-01 |
-| [`onionking.indo.dev`](https://onionking.indo.dev) | ⚪ Parked | [@somratchandraroy](https://github.com/somratchandraroy) | 2027-01-01 |
-| [`rcehunt.indo.dev`](https://rcehunt.indo.dev) | ⚪ Parked | [@somratchandraroy](https://github.com/somratchandraroy) | 2027-01-01 |
-| [`cvehunt.indo.dev`](https://cvehunt.indo.dev) | ⚪ Parked | [@somratchandraroy](https://github.com/somratchandraroy) | 2027-01-01 |
-| [`bughunt.indo.dev`](https://bughunt.indo.dev) | ⚪ Parked | [@somratchandraroy](https://github.com/somratchandraroy) | 2027-01-01 |
+| [`mizone.indo.dev`](https://mizone.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`gogmagog.indo.dev`](https://gogmagog.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`magog.indo.dev`](https://magog.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`majuj.indo.dev`](https://majuj.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`yajuj.indo.dev`](https://yajuj.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`firaun.indo.dev`](https://firaun.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`boyfriend.indo.dev`](https://boyfriend.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`girlfriend.indo.dev`](https://girlfriend.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`girls.indo.dev`](https://girls.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`father.indo.dev`](https://father.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 
-👉 **[Browse all 1,606 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
+👉 **[Browse all 2,845 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ---
