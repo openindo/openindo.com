@@ -769,11 +769,24 @@ export default function OpenIndoDashboard() {
     if (manual) setSyncingManual(true);
     else if (!silent) setLoading(true);
     try {
-      const p = await api(`/api/pack/${PACK}`);
-      setPackData(p);
+      const bust = `?_=${Date.now()}`;
+      const [p, meRes] = await Promise.all([
+        api(`/api/pack/${PACK}${bust}`),
+        api(`/api/openindo/me${bust}`),
+      ]);
+      const resolvedMe = p?.me || (meRes?.ok && meRes?.user ? {
+        nama: meRes.user.nama || meRes.user.name || null,
+        email: meRes.user.email || '',
+        foto: meRes.user.foto || meRes.user.avatar_url || null,
+        google: true,
+        ref: meRes.user.ref || null,
+        domain: { sisa_slot: 0, sampai: null },
+      } : null);
+      const mergedPack = { ...(p || {}), me: resolvedMe };
+      setPackData(mergedPack);
       let list = [];
-      if (p?.me) {
-        const d = await api('/api/domains');
+      if (resolvedMe) {
+        const d = await api(`/api/domains${bust}`);
         list = Array.isArray(d?.domains) ? d.domains : [];
         setDomains(list);
         fetchGitHubStarStatus(false).then((st) => { if (st) setGhStatus(st); });
@@ -781,7 +794,7 @@ export default function OpenIndoDashboard() {
         setDomains([]);
       }
       if (!silent) {
-        const minMs = manual ? 900 : 650;
+        const minMs = manual ? 900 : 450;
         const sisa = minMs - (Date.now() - started);
         if (sisa > 0) await new Promise((res) => setTimeout(res, sisa));
       }
@@ -805,6 +818,9 @@ export default function OpenIndoDashboard() {
       }
     } catch {}
     loadAll();
+    const onPageShow = (e) => { if (e.persisted) loadAll({ silent: true }); };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
   }, [loadAll]);
 
   function toggleCollapse() {

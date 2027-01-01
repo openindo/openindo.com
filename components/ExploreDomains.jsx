@@ -106,7 +106,7 @@ export default function ExploreDomains() {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('directory'); // directory | builders
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [clockMs, setClockMs] = useState(() => Date.now());
+  const [clockMs, setClockMs] = useState(null);
   const [newSet, setNewSet] = useState(() => new Set());
   const seenRef = useRef(null);
 
@@ -150,6 +150,7 @@ export default function ExploreDomains() {
 
   useEffect(() => {
     load(true);
+    setClockMs(Date.now());
     const pollId = setInterval(() => load(false), 5000);
     const clkId = setInterval(() => setClockMs(Date.now()), 1000);
     return () => {
@@ -203,8 +204,12 @@ export default function ExploreDomains() {
           <div className="exp-live-meta mono">
             <span className="exp-live-dot" aria-hidden="true" />
             <span>{t('Live stream', 'Live stream')}</span>
-            <span className="exp-sep" aria-hidden="true">·</span>
-            <span className="exp-clock">{fmtClock(clockMs)}</span>
+            {clockMs && (
+              <>
+                <span className="exp-sep" aria-hidden="true">·</span>
+                <span className="exp-clock">{fmtClock(clockMs)}</span>
+              </>
+            )}
           </div>
           <h1 className="exp-title">{t('Direktori .indo.dev', '.indo.dev Directory')}</h1>
           <p className="exp-sub">

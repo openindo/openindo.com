@@ -218,35 +218,41 @@ export default function Wall({ orang, kota }) {
         </div>
         {explore?.builders?.some((b) => b.is_top) ? (
           <div className="exp-builder-grid">
-            {explore.builders.filter((b) => b.is_top).slice(0, 6).map((b) => (
-              <div key={b.handle} className={`exp-builder-card${b.rank === 1 ? ' is-first' : ''}`}>
-                <div className="exp-builder-top">
-                  <span className="exp-rank mono">#{b.rank}</span>
-                  <div className="exp-builder-info">
-                    <a href={b.profile_url || '/wall/'} className="exp-builder-name">{b.name}</a>
-                    <span className="exp-builder-sub mono">
-                      {b.github_login ? `@${b.github_login}` : t('Anggota OpenIndo', 'OpenIndo Member')}
-                      {b.kota ? ` · ${b.kota}` : ''}
-                    </span>
+            {explore.builders.filter((b) => b.is_top).slice(0, 6).map((b) => {
+              const liveRatio = b.total_domains > 0 ? Math.min(100, Math.round((b.active_sites / b.total_domains) * 100)) : 0;
+              return (
+                <article key={b.handle} className={`exp-builder-card${b.rank <= 3 ? ` is-rank-${b.rank}` : ''}`}>
+                  <div className="exp-builder-head">
+                    <span className="exp-rank mono">#{b.rank}</span>
+                    <div className="exp-builder-id">
+                      <a href={b.profile_url || '/wall/'} className="exp-builder-name">{b.name}</a>
+                      <span className="exp-builder-handle mono">
+                        {b.github_login ? `@${b.github_login}` : t('Anggota', 'Member')}
+                        {b.kota ? ` · ${b.kota}` : ''}
+                      </span>
+                    </div>
+                    <div className="exp-builder-stat mono">
+                      <span className="exp-stat-live">{b.active_sites} {t('aktif', 'live')}</span>
+                      <span className="exp-stat-tot">/ {b.total_domains}</span>
+                    </div>
                   </div>
-                  <div className="exp-builder-score">
-                    <span className="exp-score-live mono">{b.active_sites} {t('aktif', 'live')}</span>
-                    <span className="exp-score-total mono">{b.total_domains} {t('domain', 'domains')}</span>
+                  <div className="exp-ratio-track" aria-hidden="true">
+                    <span className="exp-ratio-fill" style={{ width: `${liveRatio}%` }} />
                   </div>
-                </div>
-                <div className="exp-builder-domains">
-                  {b.domains.slice(0, 3).map((d) => (
-                    <a key={d.domain} href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className={`exp-dom-chip mono${d.is_live ? ' is-live' : ''}`}>
-                      <span className="exp-chip-dot" aria-hidden="true" />
-                      {d.domain}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ))}
+                  <div className="exp-builder-domains">
+                    {b.domains.slice(0, 3).map((d) => (
+                      <a key={d.domain} href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className={`exp-dom-pill mono${d.is_live ? ' is-live' : ''}`}>
+                        <span className={`exp-dot-sm${d.is_live ? ' is-live' : ''}`} aria-hidden="true" />
+                        <span>{d.domain}</span>
+                      </a>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
-          <div className="exp-empty-top">
+          <div className="exp-empty">
             <div>
               <strong>{t('Posisi Top #1 Builder masih kosong', 'The #1 Top Builder spot is open')}</strong>
               <p>

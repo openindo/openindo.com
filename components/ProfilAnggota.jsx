@@ -98,44 +98,54 @@ export default function ProfilAnggota({ github = {} }) {
         </section>
       )}
 
-      <section className="pf-klaim">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0 }}>Domain .indo.dev</h2>
+      <section className="pf-klaim pf-dom-sec">
+        <div className="pf-dom-head">
+          <h2>Domain .indo.dev</h2>
           {Array.isArray(d.domains) && d.domains.length > 0 && (
-            <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted-fg)' }}>
-              {d.domain_stats?.active_sites || 0} situs aktif · {d.domains.length} total domain
+            <span className="pf-dom-summary mono">
+              <span className="exp-dot-sm is-live" aria-hidden="true" />
+              <strong>{d.domain_stats?.active_sites || 0}</strong> aktif
+              <span className="exp-sep" aria-hidden="true">·</span>
+              <span>{d.domains.length} domain</span>
             </span>
           )}
         </div>
         {Array.isArray(d.domains) && d.domains.length > 0 ? (
-          <ul className="pf-dom-list">
+          <div className="pf-dom-frame">
             {d.domains.map((dom) => {
               const modeLabel = dom.mode === 'ns'
                 ? 'Custom NS'
                 : dom.is_live
-                  ? (dom.record_types?.length ? dom.record_types.join(' · ') : 'DNS Aktif')
-                  : 'Halaman parkir';
+                  ? (dom.record_types?.length ? dom.record_types.slice(0, 2).join(' · ') : 'DNS')
+                  : null;
               return (
-                <li key={dom.domain} className="pf-dom-item">
-                  <div className="pf-dom-left">
-                    <a href={`https://${dom.domain}`} target="_blank" rel="noopener noreferrer" className="exp-row-domain mono">
+                <div key={dom.domain} className="pf-dom-row">
+                  <div className="pf-dom-main">
+                    <span
+                      className={`exp-dot-sm${dom.is_live ? ' is-live' : ''}`}
+                      title={dom.is_live ? 'Situs aktif' : 'Halaman parkir'}
+                    />
+                    <a href={`https://${dom.domain}`} target="_blank" rel="noopener noreferrer" className="exp-dom-name mono">
                       <span>{dom.label}</span>
-                      <span className="dev-sc-ext">.indo.dev</span>
+                      <span className="exp-dom-tld">.indo.dev</span>
                     </a>
-                    <span className={`dev-sc-badge${dom.is_live ? ' is-live' : ''}`}>
-                      {dom.is_live ? 'Situs Aktif' : 'Parkir'}
-                    </span>
-                    <span className="exp-row-dns mono">{modeLabel}</span>
+                    {modeLabel ? (
+                      <span className="exp-dns-tag mono">{modeLabel}</span>
+                    ) : (
+                      <span className="pf-dom-parked mono">Parkir</span>
+                    )}
                   </div>
-                  <div className="pf-dom-right mono">
-                    <span>Daftar {dom.registered_at ? tgl(dom.registered_at) : '–'}</span>
-                    <a href={`/dev/whois/?d=${encodeURIComponent(dom.domain)}`} className="exp-row-link">WHOIS</a>
-                    <a href={`https://${dom.domain}`} target="_blank" rel="noopener noreferrer" className="exp-row-link">Buka ↗</a>
+                  <div className="pf-dom-meta mono">
+                    <span className="pf-dom-date">{dom.registered_at ? tgl(dom.registered_at) : '–'}</span>
+                    <div className="pf-dom-acts">
+                      <a href={`/dev/whois/?d=${encodeURIComponent(dom.domain)}`} className="exp-act-link">WHOIS</a>
+                      <a href={`https://${dom.domain}`} target="_blank" rel="noopener noreferrer" className="exp-act-link" aria-label={`Buka ${dom.domain}`}>↗</a>
+                    </div>
                   </div>
-                </li>
+                </div>
               );
             })}
-          </ul>
+          </div>
         ) : (
           <p className="pf-kosong">
             Belum ada domain .indo.dev terdaftar.{' '}
@@ -143,8 +153,8 @@ export default function ProfilAnggota({ github = {} }) {
           </p>
         )}
         {d.milikmu && (d.domain_stats?.parked_count || 0) > 0 && (
-          <p className="pf-kosong" style={{ marginTop: 10 }}>
-            Punya domain yang masih parkir? <a href="/dashboard/">Pasang DNS di Dashboard →</a> agar situs aktif dan naik ke papan Top Builders.
+          <p className="pf-kosong" style={{ marginTop: 12 }}>
+            Punya domain yang masih parkir? <a href="/dashboard/">Pasang DNS di Dashboard →</a> agar situs aktif dan naik ke Top Builders.
           </p>
         )}
       </section>
