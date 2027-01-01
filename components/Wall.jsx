@@ -121,18 +121,31 @@ export default function Wall({ orang, kota }) {
   const [buka, setBuka] = useState(false);
   // Anggota Starter Pack (masuk lewat Google): inisial + nomor anggota saja, tanpa nama lengkap.
   const [anggota, setAnggota] = useState([]);
+  const [totalAnggota, setTotalAnggota] = useState(0);
+  const [totalGithub, setTotalGithub] = useState(0);
   const [bukaTampil, setBukaTampil] = useState(false);
   const [explore, setExplore] = useState(null);
   // Kota anggota yang tidak mengisi kota sendiri, dihitung server dari IP masuk terakhir (cuma nama kota + jumlah).
   const [kotaIp, setKotaIp] = useState([]);
-  const muatAnggota = () => fetch('/api/openindo/dinding', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j?.anggota)) setAnggota(j.anggota); }).catch(() => {});
+  const muatAnggota = () => fetch('/api/openindo/dinding', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (Array.isArray(j?.anggota)) setAnggota(j.anggota);
+      if (typeof j?.total_anggota === 'number') setTotalAnggota(j.total_anggota);
+      if (typeof j?.total_github === 'number') setTotalGithub(j.total_github);
+    }).catch(() => {});
   useEffect(() => {
     muatAnggota();
     fetch('/api/openindo/explore', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.ok) setExplore(j); }).catch(() => {});
     fetch('/peta-ip.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j?.kota)) setKotaIp(j.kota); }).catch(() => {});
+    const poll = setInterval(() => {
+      muatAnggota();
+      fetch('/api/openindo/explore', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.ok) setExplore(j); }).catch(() => {});
+    }, 15000);
     // Balik dari halaman masuk: buka formulir tampil langsung.
     if (new URLSearchParams(location.search).get('tampil') === '1') { setBukaTampil(true); history.replaceState(null, '', '/wall/'); }
     else if (location.hash === '#tambah') { setBuka(true); history.replaceState(null, '', '/wall/'); }
+    return () => clearInterval(poll);
   }, []);
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') { setBuka(false); setBukaTampil(false); } };
@@ -166,8 +179,8 @@ export default function Wall({ orang, kota }) {
         <button className="btn btn-primary" type="button" onClick={() => setBukaTampil(true)}>{t('Tampilkan namaku', 'Display my name')}</button>
         <a className="btn btn-outline" href="/api/openindo/github/start">{t('Sambungkan GitHub', 'Connect GitHub')}</a>
         <p className="dw-meta mono">
-          {orang.length} {t('developer', 'developers')} · {anggotaUnik.length} {t('anggota OpenIndo', 'OpenIndo members')}
-          {explore?.stats ? <> · <a href="/explore/" style={{ color: 'inherit', textDecoration: 'underline' }}>{explore.stats.total_domains} {t('domain .indo.dev terdaftar', '.indo.dev domains registered')}</a></> : null}
+          {(totalGithub || orang.length).toLocaleString('id-ID')} {t('developer GitHub', 'GitHub developers')} · {(totalAnggota || anggotaUnik.length).toLocaleString('id-ID')} {t('anggota OpenIndo', 'OpenIndo members')}
+          {explore?.stats ? <> · <a href="/explore/" style={{ color: 'inherit', textDecoration: 'underline' }}>{explore.stats.total_domains.toLocaleString('id-ID')} {t('domain .indo.dev terdaftar', '.indo.dev domains registered')}</a></> : null}
           {' '}· {kotaSemua.length} {t('kota', 'cities')}
         </p>
       </div>
