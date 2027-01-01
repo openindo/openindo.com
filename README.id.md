@@ -47,22 +47,22 @@
 ### Direktori `.indo.dev` Terbaru (Auto-Sync)
 
 <!-- DOMAINS_SYNC:START -->
-**856** domain `.indo.dev` terdaftar · **34** situs aktif · **598** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
+**1.606** domain `.indo.dev` terdaftar · **96** situs aktif · **704** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
 
 | Domain Terbaru | Status | Builder | Terdaftar |
 | :--- | :---: | :--- | :---: |
-| [`shieldstudio.indo.dev`](https://shieldstudio.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
-| [`wgz001.indo.dev`](https://wgz001.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
-| [`pyg001.indo.dev`](https://pyg001.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
-| [`prosto.indo.dev`](https://prosto.indo.dev) | ⚪ Parked | [@prostoandriuha](https://github.com/prostoandriuha) | 2027-01-01 |
-| [`bilung.indo.dev`](https://bilung.indo.dev) | ⚪ Parked | [@bilungs](https://github.com/bilungs) | 2027-01-01 |
-| [`getmultihub.indo.dev`](https://getmultihub.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
-| [`zeromarginal.indo.dev`](https://zeromarginal.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
-| [`multihubgeo.indo.dev`](https://multihubgeo.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
-| [`erkaltet.indo.dev`](https://erkaltet.indo.dev) | ⚪ Parked | [@erkaltet](https://github.com/erkaltet) | 2027-01-01 |
-| [`software.indo.dev`](https://software.indo.dev) | ⚪ Parked | [@aggsaex](https://github.com/aggsaex) | 2027-01-01 |
+| [`doowan.indo.dev`](https://doowan.indo.dev) | ⚪ Parked | [@doowannn](https://github.com/doowannn) | 2027-01-01 |
+| [`ioibersama.indo.dev`](https://ioibersama.indo.dev) | ⚪ Parked | [@dwigoat](https://github.com/dwigoat) | 2027-01-01 |
+| [`kalanuha.indo.dev`](https://kalanuha.indo.dev) | ⚪ Parked | [@arch20680-sys](https://github.com/arch20680-sys) | 2027-01-01 |
+| [`bandix.indo.dev`](https://bandix.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`farmingomduck.indo.dev`](https://farmingomduck.indo.dev) | ⚪ Parked | [@hulukilhasan8-afk](https://github.com/hulukilhasan8-afk) | 2027-01-01 |
+| [`farmingduck.indo.dev`](https://farmingduck.indo.dev) | ⚪ Parked | [@hulukilhasan8-afk](https://github.com/hulukilhasan8-afk) | 2027-01-01 |
+| [`onionking.indo.dev`](https://onionking.indo.dev) | ⚪ Parked | [@somratchandraroy](https://github.com/somratchandraroy) | 2027-01-01 |
+| [`rcehunt.indo.dev`](https://rcehunt.indo.dev) | ⚪ Parked | [@somratchandraroy](https://github.com/somratchandraroy) | 2027-01-01 |
+| [`cvehunt.indo.dev`](https://cvehunt.indo.dev) | ⚪ Parked | [@somratchandraroy](https://github.com/somratchandraroy) | 2027-01-01 |
+| [`bughunt.indo.dev`](https://bughunt.indo.dev) | ⚪ Parked | [@somratchandraroy](https://github.com/somratchandraroy) | 2027-01-01 |
 
-👉 **[Lihat semua 856 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
+👉 **[Lihat semua 1.606 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ## Terhubung ke AI Coding Agents (MCP, `llms.txt` & `skills.md`)
