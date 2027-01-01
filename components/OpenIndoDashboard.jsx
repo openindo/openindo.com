@@ -918,12 +918,20 @@ export default function OpenIndoDashboard() {
     return filteredDoms[0] || domains[0];
   }, [domains, filteredDoms, selectedName]);
 
-  const hr = new Date().getHours();
+  const [clockInfo, setClockInfo] = useState({ hr: 9, dateText: '' });
+  useEffect(() => {
+    const now = new Date();
+    setClockInfo({
+      hr: now.getHours(),
+      dateText: now.toLocaleDateString(isEn ? 'en-US' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    });
+  }, [isEn]);
+  const hr = clockInfo.hr;
   const greet = isEn
     ? (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening')
     : (hr < 11 ? 'Selamat pagi' : hr < 15 ? 'Selamat siang' : hr < 18 ? 'Selamat sore' : 'Selamat malam');
   const fname = (me?.nama || me?.email || '').split(' ')[0];
-  const dateText = new Date().toLocaleDateString(isEn ? 'en-US' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dateText = clockInfo.dateText;
   const sisaStarterPack = me?.domain?.sisa_slot ?? 0;
 
   // Initial loading screen sebelum status login selesai dicek: full-stage OAuth Sync Bridge

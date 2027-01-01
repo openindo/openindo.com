@@ -113,7 +113,13 @@ export default function DomainPremium() {
     setItems((lama) => (offset ? [...lama, ...r.items] : r.items));
   }, [q, tld]);
 
+  const mounted = useRef(false);
   useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      ambil(0);
+      return;
+    }
     clearTimeout(tunda.current);
     tunda.current = setTimeout(() => ambil(0), q ? 250 : 0);
     return () => clearTimeout(tunda.current);

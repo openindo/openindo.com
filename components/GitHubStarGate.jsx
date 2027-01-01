@@ -18,15 +18,14 @@ export function useOpenIndoStars() {
       }
     } catch {}
 
-    fetch('https://api.github.com/repos/openindo/openindo.com', {
-      headers: { Accept: 'application/vnd.github+json' },
-    })
+    fetch('/api/openindo/github/stars', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d && typeof d.stargazers_count === 'number') {
-          setStars(d.stargazers_count);
+        const count = typeof d?.stars === 'number' ? d.stars : null;
+        if (count !== null && count > 0) {
+          setStars(count);
           try {
-            sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ n: d.stargazers_count, t: Date.now() }));
+            sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ n: count, t: Date.now() }));
           } catch {}
         }
       })

@@ -78,8 +78,13 @@ function KartuGithub({ buka = false }) {
 }
 
 function useSisaWaktu(sampai) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
+  const [now, setNow] = useState(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  if (now === null) return '...';
   const ms = Math.max(0, sampai - now); const j = Math.floor(ms / 3600000); const m = Math.floor((ms % 3600000) / 60000);
   return ms <= 0 ? 'sudah tutup' : j ? `${j} jam ${m} menit lagi` : `${m} menit lagi`;
 }
@@ -249,9 +254,13 @@ export default function StarterPack({ children }) {
 
   const me = data?.me || null;
   const tutupAt = data?.pack?.tutup_at || TUTUP_AWAL;
-  const [kini, setKini] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setKini(Date.now()), 10000); return () => clearInterval(t); }, []);
-  const buka = data?.pack?.status === 'buka' && kini < tutupAt;
+  const [kini, setKini] = useState(null);
+  useEffect(() => {
+    setKini(Date.now());
+    const t = setInterval(() => setKini(Date.now()), 10000);
+    return () => clearInterval(t);
+  }, []);
+  const buka = data?.pack?.status === 'buka' && (kini === null || kini < tutupAt);
   const perkDomain = data?.perks?.find((p) => p.jenis === 'domain') || null;
 
   const muat = useCallback(async () => {

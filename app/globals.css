@@ -621,7 +621,8 @@ main.kat{max-width:1120px}
 
 /* kartu anggota /card (13 Des 2026) */
 .ka{display:flex;flex-direction:column;align-items:center;padding-bottom:64px}
-.ka-panggung{position:relative;width:min(560px,100%);aspect-ratio:1.586;perspective:1400px;touch-action:none}
+.ka-panggung{position:relative;width:min(560px,100%);margin:0 auto;aspect-ratio:1.586;perspective:1400px;touch-action:none}
+@media (max-width:640px){.ka-panggung{width:min(320px,100%)}}
 .ka-kartu{--mx:50%;--my:50%;position:absolute;inset:0;padding:0;border:0;background:none;cursor:grab;transform-style:preserve-3d;will-change:transform}
 .ka-tepi{position:absolute;inset:0;border-radius:22px;background:#1c1c20;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .ka-kartu:focus-visible{outline:2px solid #00afff;outline-offset:6px;border-radius:22px}
@@ -783,8 +784,10 @@ footer span a{text-decoration:underline;text-underline-offset:3px}
 @media (max-width:720px){.dw-cara{grid-template-columns:1fr}}
 
 /* Penanda gulir (AjakGulir) */
-.ag{position:fixed;left:50%;white-space:nowrap;bottom:24px;z-index:40;display:flex;align-items:center;gap:8px;padding:6px 16px 6px 6px;border:0;border-radius:999px;background:var(--fg);color:var(--bg);font:500 13px var(--font);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .3s cubic-bezier(.2,.8,.2,1),transform .3s cubic-bezier(.2,.8,.2,1)}
-.ag.ag-tampil{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.ag{position:fixed;right:20px;bottom:20px;left:auto;white-space:nowrap;z-index:40;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border:1px solid var(--line-2);border-radius:999px;background:var(--fg);color:var(--bg);font:500 12.5px var(--font);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s cubic-bezier(.2,.8,.2,1),transform .3s cubic-bezier(.2,.8,.2,1)}
+.ag.ag-tampil{opacity:.94;pointer-events:auto;transform:translateY(0)}
+.ag:hover{opacity:1}
+@media (max-width:640px){.ag{display:none}}
 .ag:focus-visible{outline:2px solid #ef3340;outline-offset:3px}
 .ag-pet{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--bg);color:var(--fg)}
 .ag-pet svg{animation:ag-lompat 1.6s cubic-bezier(.3,0,.3,1) infinite}
@@ -1005,12 +1008,13 @@ footer span a{text-decoration:underline;text-underline-offset:3px}
 .rs-hero h1{margin:0;font-size:clamp(38px,5vw,64px);font-weight:600;letter-spacing:-.05em;line-height:1.06}
 .lp-pre{display:block;font-size:.44em;line-height:1.28;letter-spacing:-.02em;color:var(--muted-fg);margin-bottom:.34em;font-weight:500}
 .lp-main{
-  display:block;max-width:11em;padding-bottom:.12em;margin-bottom:-.12em;
+  display:block;max-width:11em;padding-bottom:.12em;padding-right:.06em;margin-bottom:-.12em;
   background:linear-gradient(180deg,#ffffff 34%,rgba(255,255,255,.62));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 :root[data-tema=terang] .lp-main{background:none;color:#0b0b0c;-webkit-text-fill-color:#0b0b0c}
 .lp-accent{
+  display:inline-block;padding-right:.08em;
   background:linear-gradient(135deg,#ff6b76 0%,#ef3340 55%,#dc2626 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
