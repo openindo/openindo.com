@@ -98,7 +98,7 @@ button{font-family:inherit}
 
 /* Sticky Floating Pill Navbar (geometry ala a-i.sh) */
 .nav-wrap{position:sticky;top:14px;z-index:50;padding:0 20px;margin-top:14px}
-nav.top{max-width:1120px;min-height:56px;margin:0 auto;padding:0 12px 0 18px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid transparent;background:var(--n-surface) padding-box,var(--m-rim) border-box;box-shadow:var(--n-raise);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+nav.top{position:relative;max-width:1120px;min-height:56px;margin:0 auto;padding:0 12px 0 18px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid transparent;background:var(--n-surface) padding-box,var(--m-rim) border-box;box-shadow:var(--n-raise);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 nav.top .kanan{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .merk{font-weight:600;font-size:16px;text-decoration:none;letter-spacing:-.01em;display:inline-flex;align-items:center;color:var(--fg);flex-shrink:0}
 .logo-svg{display:block;height:21px;width:100px}
@@ -318,8 +318,9 @@ footer a:hover{color:var(--fg)}
   nav.top .kiri-nav{flex:1;min-width:0}
   nav.top .kanan a.btn{display:none}
   .nav-desk{display:none}
+  .nav-link{position:static;flex:1;min-width:0;justify-content:flex-end}
   .nav-menu-btn{display:inline-flex;align-items:center;margin-left:auto}
-  .nav-mobile{display:flex;right:0;left:auto;min-width:220px}
+  .nav-mobile{display:flex;left:0;right:0;width:auto;min-width:0;top:calc(100% + 8px);max-height:min(72vh,560px);overflow-y:auto}
 }
 @media (max-width:640px){
   nav.top .kanan .lang-switch,
