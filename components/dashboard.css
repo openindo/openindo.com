@@ -1598,3 +1598,155 @@
     padding: 16px 14px;
   }
 }
+
+/* Master-Detail Domain Workspace & Quick-Connect UX (1 Jan 2027) */
+.oid-dom-workspace {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.oid-dom-list-pane {
+  border-radius: 20px;
+  border: 1px solid transparent;
+  background: var(--n-surface) padding-box, var(--m-rim) border-box;
+  box-shadow: var(--n-raise);
+  overflow: hidden;
+  max-height: 74vh;
+  overflow-y: auto;
+  position: sticky;
+  top: 76px;
+}
+
+.oid-dom-workspace .oid-drawer {
+  margin-top: 0;
+}
+
+.oid-dom-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.oid-dom-item:last-child {
+  border-bottom: 0;
+}
+
+.oid-dom-item:hover {
+  background: var(--n-well);
+}
+
+.oid-dom-item.is-selected {
+  background: rgba(239, 51, 64, 0.1);
+  box-shadow: inset 3px 0 0 #ef3340;
+}
+
+.oid-status-pill.parked {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--muted-fg);
+  border: 1px solid var(--line);
+}
+
+.oid-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.oid-quick-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--n-well);
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.oid-quick-card:hover {
+  border-color: #ef3340;
+  transform: translateY(-1px);
+}
+
+.oid-quick-card.is-instant {
+  border-color: rgba(239, 51, 64, 0.35);
+}
+
+.oid-quick-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.oid-quick-sub {
+  font-size: 11px;
+  color: var(--muted-fg);
+  font-family: var(--mono);
+}
+
+.oid-rec-edit-row {
+  display: grid;
+  grid-template-columns: 62px 110px minmax(0, 1fr) 82px auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--n-well);
+}
+
+.oid-doh-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--n-well);
+  font-size: 13px;
+}
+
+.oid-doh-card.ok {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.oid-doh-card.warn {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.oid-doh-chip {
+  font-size: 11.5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--n-surface);
+  border: 1px solid var(--line);
+}
+
+@media (max-width: 1039px) {
+  .oid-dom-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oid-dom-list-pane {
+    position: static;
+    max-height: 290px;
+  }
+  .oid-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .oid-rec-edit-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
