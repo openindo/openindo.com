@@ -47,10 +47,13 @@
 ### Direktori `.indo.dev` Terbaru (Auto-Sync)
 
 <!-- DOMAINS_SYNC:START -->
-**2.845** domain `.indo.dev` terdaftar · **263** situs aktif · **987** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
+**2.848** domain `.indo.dev` terdaftar · **263** situs aktif · **987** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
 
 | Domain Terbaru | Status | Builder | Terdaftar |
 | :--- | :---: | :--- | :---: |
+| [`jiwoo.indo.dev`](https://jiwoo.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
+| [`gogon.indo.dev`](https://gogon.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
+| [`stagg.indo.dev`](https://stagg.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
 | [`mizone.indo.dev`](https://mizone.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 | [`gogmagog.indo.dev`](https://gogmagog.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 | [`magog.indo.dev`](https://magog.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
@@ -58,11 +61,8 @@
 | [`yajuj.indo.dev`](https://yajuj.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 | [`firaun.indo.dev`](https://firaun.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 | [`boyfriend.indo.dev`](https://boyfriend.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`girlfriend.indo.dev`](https://girlfriend.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`girls.indo.dev`](https://girls.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`father.indo.dev`](https://father.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 
-👉 **[Lihat semua 2.845 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
+👉 **[Lihat semua 2.848 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ## Terhubung ke AI Coding Agents (MCP, `llms.txt` & `skills.md`)

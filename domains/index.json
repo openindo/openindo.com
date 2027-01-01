@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total_domains": 2845,
+    "total_domains": 2848,
     "active_sites": 263,
     "total_builders": 987,
     "active_builders": 51
@@ -113,6 +113,30 @@
     }
   ],
   "domains": [
+    {
+      "domain": "jiwoo.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-01",
+      "owner": "@alroyrasyidresan",
+      "github": "alroyrasyidresan"
+    },
+    {
+      "domain": "gogon.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-01",
+      "owner": "@alroyrasyidresan",
+      "github": "alroyrasyidresan"
+    },
+    {
+      "domain": "stagg.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-01",
+      "owner": "@alroyrasyidresan",
+      "github": "alroyrasyidresan"
+    },
     {
       "domain": "mizone.indo.dev",
       "status": "parked",

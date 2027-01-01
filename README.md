@@ -70,10 +70,13 @@ OpenIndo is backed by real, verifiable community adoption across Indonesia:
 ### Live `.indo.dev` Registry Directory
 
 <!-- DOMAINS_SYNC:START -->
-**2,845** registered `.indo.dev` domains · **263** live sites · **987** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
+**2,848** registered `.indo.dev` domains · **263** live sites · **987** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
 
 | Latest Domain | Status | Builder | Registered |
 | :--- | :---: | :--- | :---: |
+| [`jiwoo.indo.dev`](https://jiwoo.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
+| [`gogon.indo.dev`](https://gogon.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
+| [`stagg.indo.dev`](https://stagg.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
 | [`mizone.indo.dev`](https://mizone.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 | [`gogmagog.indo.dev`](https://gogmagog.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 | [`magog.indo.dev`](https://magog.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
@@ -81,11 +84,8 @@ OpenIndo is backed by real, verifiable community adoption across Indonesia:
 | [`yajuj.indo.dev`](https://yajuj.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 | [`firaun.indo.dev`](https://firaun.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 | [`boyfriend.indo.dev`](https://boyfriend.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`girlfriend.indo.dev`](https://girlfriend.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`girls.indo.dev`](https://girls.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`father.indo.dev`](https://father.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
 
-👉 **[Browse all 2,845 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
+👉 **[Browse all 2,848 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ---
