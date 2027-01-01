@@ -47,22 +47,22 @@
 ### Direktori `.indo.dev` Terbaru (Auto-Sync)
 
 <!-- DOMAINS_SYNC:START -->
-**852** domain `.indo.dev` terdaftar · **34** situs aktif · **596** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
+**856** domain `.indo.dev` terdaftar · **34** situs aktif · **598** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
 
 | Domain Terbaru | Status | Builder | Terdaftar |
 | :--- | :---: | :--- | :---: |
+| [`shieldstudio.indo.dev`](https://shieldstudio.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
+| [`wgz001.indo.dev`](https://wgz001.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
+| [`pyg001.indo.dev`](https://pyg001.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
+| [`prosto.indo.dev`](https://prosto.indo.dev) | ⚪ Parked | [@prostoandriuha](https://github.com/prostoandriuha) | 2027-01-01 |
 | [`bilung.indo.dev`](https://bilung.indo.dev) | ⚪ Parked | [@bilungs](https://github.com/bilungs) | 2027-01-01 |
 | [`getmultihub.indo.dev`](https://getmultihub.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
 | [`zeromarginal.indo.dev`](https://zeromarginal.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
 | [`multihubgeo.indo.dev`](https://multihubgeo.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
 | [`erkaltet.indo.dev`](https://erkaltet.indo.dev) | ⚪ Parked | [@erkaltet](https://github.com/erkaltet) | 2027-01-01 |
 | [`software.indo.dev`](https://software.indo.dev) | ⚪ Parked | [@aggsaex](https://github.com/aggsaex) | 2027-01-01 |
-| [`novalabs.indo.dev`](https://novalabs.indo.dev) | ⚪ Parked | [@zziayindu](https://github.com/zziayindu) | 2027-01-01 |
-| [`vimyang.indo.dev`](https://vimyang.indo.dev) | ⚪ Parked | [@zziayindu](https://github.com/zziayindu) | 2027-01-01 |
-| [`simpuldev.indo.dev`](https://simpuldev.indo.dev) | ⚪ Parked | [@wirawira941](https://github.com/wirawira941) | 2027-01-01 |
-| [`rakitapp.indo.dev`](https://rakitapp.indo.dev) | ⚪ Parked | [@wirawira941](https://github.com/wirawira941) | 2027-01-01 |
 
-👉 **[Lihat semua 852 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
+👉 **[Lihat semua 856 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ## Terhubung ke AI Coding Agents (MCP, `llms.txt` & `skills.md`)

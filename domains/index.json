@@ -1,8 +1,8 @@
 {
   "stats": {
-    "total_domains": 852,
+    "total_domains": 856,
     "active_sites": 34,
-    "total_builders": 596,
+    "total_builders": 598,
     "active_builders": 28
   },
   "top_builders": [
@@ -113,6 +113,38 @@
     }
   ],
   "domains": [
+    {
+      "domain": "shieldstudio.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-01",
+      "owner": "@wgz0001",
+      "github": "wgz0001"
+    },
+    {
+      "domain": "wgz001.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-01",
+      "owner": "@wgz0001",
+      "github": "wgz0001"
+    },
+    {
+      "domain": "pyg001.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-01",
+      "owner": "@wgz0001",
+      "github": "wgz0001"
+    },
+    {
+      "domain": "prosto.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-01",
+      "owner": "@prostoandriuha",
+      "github": "prostoandriuha"
+    },
     {
       "domain": "bilung.indo.dev",
       "status": "parked",
@@ -2248,14 +2280,6 @@
       "registered_at": "2026-12-31",
       "owner": "@aoaeshalinky4201-ctrl",
       "github": "aoaeshalinky4201-ctrl"
-    },
-    {
-      "domain": "kwkuh.indo.dev",
-      "status": "parked",
-      "mode": "hosted",
-      "registered_at": "2026-12-31",
-      "owner": "@rtm375",
-      "github": "rtm375"
     },
     {
       "domain": "power.indo.dev",
@@ -6923,6 +6947,14 @@
     },
     {
       "domain": "yourapp.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2026-08-06",
+      "owner": "@kwkuh",
+      "github": "kwkuh"
+    },
+    {
+      "domain": "kwkuh.indo.dev",
       "status": "parked",
       "mode": "hosted",
       "registered_at": "2026-08-06",

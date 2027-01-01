@@ -70,22 +70,22 @@ OpenIndo is backed by real, verifiable community adoption across Indonesia:
 ### Live `.indo.dev` Registry Directory
 
 <!-- DOMAINS_SYNC:START -->
-**852** registered `.indo.dev` domains · **34** live sites · **596** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
+**856** registered `.indo.dev` domains · **34** live sites · **598** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
 
 | Latest Domain | Status | Builder | Registered |
 | :--- | :---: | :--- | :---: |
+| [`shieldstudio.indo.dev`](https://shieldstudio.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
+| [`wgz001.indo.dev`](https://wgz001.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
+| [`pyg001.indo.dev`](https://pyg001.indo.dev) | ⚪ Parked | [@wgz0001](https://github.com/wgz0001) | 2027-01-01 |
+| [`prosto.indo.dev`](https://prosto.indo.dev) | ⚪ Parked | [@prostoandriuha](https://github.com/prostoandriuha) | 2027-01-01 |
 | [`bilung.indo.dev`](https://bilung.indo.dev) | ⚪ Parked | [@bilungs](https://github.com/bilungs) | 2027-01-01 |
 | [`getmultihub.indo.dev`](https://getmultihub.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
 | [`zeromarginal.indo.dev`](https://zeromarginal.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
 | [`multihubgeo.indo.dev`](https://multihubgeo.indo.dev) | ⚪ Parked | [@1235789a](https://github.com/1235789a) | 2027-01-01 |
 | [`erkaltet.indo.dev`](https://erkaltet.indo.dev) | ⚪ Parked | [@erkaltet](https://github.com/erkaltet) | 2027-01-01 |
 | [`software.indo.dev`](https://software.indo.dev) | ⚪ Parked | [@aggsaex](https://github.com/aggsaex) | 2027-01-01 |
-| [`novalabs.indo.dev`](https://novalabs.indo.dev) | ⚪ Parked | [@zziayindu](https://github.com/zziayindu) | 2027-01-01 |
-| [`vimyang.indo.dev`](https://vimyang.indo.dev) | ⚪ Parked | [@zziayindu](https://github.com/zziayindu) | 2027-01-01 |
-| [`simpuldev.indo.dev`](https://simpuldev.indo.dev) | ⚪ Parked | [@wirawira941](https://github.com/wirawira941) | 2027-01-01 |
-| [`rakitapp.indo.dev`](https://rakitapp.indo.dev) | ⚪ Parked | [@wirawira941](https://github.com/wirawira941) | 2027-01-01 |
 
-👉 **[Browse all 852 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
+👉 **[Browse all 856 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ---
