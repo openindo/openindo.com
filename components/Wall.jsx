@@ -4,7 +4,7 @@ import { REPO } from '@/lib/site';
 import { api, urlMasukGoogle } from '@/lib/api';
 import { useBahasa } from './BahasaProvider';
 import Overlay from './Overlay';
-import PetaTitik from './PetaTitik';
+import PetaHidup from './PetaHidup';
 import { KOTA, rapikanKota } from '@/lib/kota.mjs';
 import './indodev.css';
 
@@ -185,32 +185,22 @@ export default function Wall({ orang, kota }) {
         </p>
       </div>
 
-      <section className="dw-sebaran" aria-label={t('Sebaran developer', 'Developer distribution')}>
-        <div className="dw-petawrap">
-          <PetaTitik kota={kotaSemua} sorot={pilih} onPilih={(n) => setPilih(pilih === n ? null : n)} />
-          {kotaIp.length > 0 && (
-            <p className="dw-sumber mono">
-              {t('Kota anggota yang belum mengisi kota diperkirakan dari jaringan saat masuk. ', 'Cities for members without a set city are estimated from sign-in location. ')}
-              <a href="https://db-ip.com" rel="noopener">IP geolocation by DB-IP</a>
-            </p>
-          )}
-        </div>
-        <div className="dw-peringkat">
-          <h2>{t('Kota teratas', 'Top cities')}</h2>
-          <ol>
-            {kotaSemua.slice(0, 10).map((k) => (
-              <li key={k.nama}>
-                <button type="button" onClick={() => setPilih(pilih === k.nama ? null : k.nama)} aria-pressed={pilih === k.nama}>
-                  <span className={k.ll ? 'dw-tanda' : 'dw-tanda luar'} />
-                  <span className="dw-nm">{k.nama}</span>
-                  <span className="dw-n">{k.n}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          {kotaSemua.length < 10 && <p className="dw-ajak">{t('Kotamu belum ada? Tambah namamu, titiknya langsung menyala', 'City not listed yet? Add your name to light it up')}</p>}
-        </div>
-      </section>
+      <PetaHidup
+        orang={orang}
+        anggota={anggotaUnik}
+        kotaSemua={kotaSemua}
+        explore={explore}
+        totalAnggota={totalAnggota || anggotaUnik.length}
+        totalGithub={totalGithub || orang.length}
+        pilihKota={pilih}
+        onPilihKota={(n) => setPilih(n)}
+      />
+      {kotaIp.length > 0 && (
+        <p className="dw-sumber mono" style={{ marginTop: -20, marginBottom: 24 }}>
+          {t('Sebaran kota yang belum diisi pengguna diperkirakan secara agregat dari jaringan saat masuk. ', 'Cities for members without a set city are estimated in aggregate from sign-in location. ')}
+          <a href="https://db-ip.com" rel="noopener">IP geolocation by DB-IP</a>
+        </p>
+      )}
 
       <section className="dw-top-strip" aria-label={t('Top Builders .indo.dev', '.indo.dev Top Builders')}>
         <div className="dw-top-head">
