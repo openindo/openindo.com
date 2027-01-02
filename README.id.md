@@ -39,6 +39,7 @@
 | **[Kebijakan Penggunaan / AUP (ID)](policies/KEBIJAKAN_PENGGUNAAN.id.md)** | Aturan nol toleransi penipuan/phishing, judol, SARA, malware, konten ilegal, filter otomatis, dan tingkat penindakan |
 | **[Syarat, Ketentuan & Disclaimer Hukum (ID)](policies/SYARAT_KETENTUAN_DAN_DISCLAIMER.id.md)** | Kedudukan operator netral, tanggung jawab penuh pendaftar, *safe harbor* (UU ITE & Permenkominfo 5/2020), *indemnification*, dan jejak audit UU PDP |
 | **[Prosedur Lapor Abuse & SLA Takedown](policies/ABUSE_AND_TAKEDOWN.md)** | Jalur lapor publik (**[openindo.com/dev/report/](https://openindo.com/dev/report/)** / `abuse@openindo.com`), SLA darurat `< 6 jam`, dan transparansi |
+| **[Daftar Blokir & Log Transparansi (Auto-Sync)](policies/BLOCKLIST_AND_TRANSPARENCY.md)** | **Otomatis diperbarui bot**: 142.000+ aturan blokir/cadangan aktif (phishing, judol, bank, instansi) & log publik domain `serverHold` ([JSON](policies/blocklist.json)) |
 | **[English Policies (`policies/`)](policies/ACCEPTABLE_USE_POLICY.md)** | [Acceptable Use Policy](policies/ACCEPTABLE_USE_POLICY.md) · [Terms & Legal Disclaimer](policies/TERMS_AND_LEGAL_DISCLAIMER.md) |
 
 ## Rekam Jejak Komunitas & Starter Pack Vol. 1
@@ -61,22 +62,22 @@
 ### Direktori `.indo.dev` Terbaru (Auto-Sync)
 
 <!-- DOMAINS_SYNC:START -->
-**3.091** domain `.indo.dev` terdaftar · **332** situs aktif · **1.094** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
+**4.258** domain `.indo.dev` terdaftar · **442** situs aktif · **1.373** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
 
 | Domain Terbaru | Status | Builder | Terdaftar |
 | :--- | :---: | :--- | :---: |
-| [`rajxz.indo.dev`](https://rajxz.indo.dev) | ⚪ Parked | [@cornh531-cyber](https://github.com/cornh531-cyber) | 2027-01-02 |
-| [`imerp.indo.dev`](https://imerp.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`arivena.indo.dev`](https://arivena.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`nexotis.indo.dev`](https://nexotis.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`reinhardlabs.indo.dev`](https://reinhardlabs.indo.dev) | ⚪ Parked | [@reinharddev](https://github.com/reinharddev) | 2027-01-02 |
-| [`nihongo.indo.dev`](https://nihongo.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`cibaok.indo.dev`](https://cibaok.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`sejarah.indo.dev`](https://sejarah.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`gatznime.indo.dev`](https://gatznime.indo.dev) | 🟢 Live | [@agatdwi](https://github.com/agatdwi) | 2027-01-02 |
-| [`workdispace.indo.dev`](https://workdispace.indo.dev) | ⚪ Parked | [@adhift](https://github.com/adhift) | 2027-01-02 |
+| [`singkap.indo.dev`](https://singkap.indo.dev) | ⚪ Parked | [@nadhifhirba](https://github.com/nadhifhirba) | 2027-01-02 |
+| [`aliases.indo.dev`](https://aliases.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`vindra.indo.dev`](https://vindra.indo.dev) | ⚪ Parked | [@vindra999](https://github.com/vindra999) | 2027-01-02 |
+| [`tulus.indo.dev`](https://tulus.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`karyamu.indo.dev`](https://karyamu.indo.dev) | ⚪ Parked | [@ojanzul](https://github.com/ojanzul) | 2027-01-02 |
+| [`jejer.indo.dev`](https://jejer.indo.dev) | ⚪ Parked | [@nadhifhirba](https://github.com/nadhifhirba) | 2027-01-02 |
+| [`kepodeh.indo.dev`](https://kepodeh.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`anjay.indo.dev`](https://anjay.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`anjir.indo.dev`](https://anjir.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`stranger.indo.dev`](https://stranger.indo.dev) | ⚪ Parked | [@eduzd](https://github.com/eduzd) | 2027-01-02 |
 
-👉 **[Lihat semua 3.091 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
+👉 **[Lihat semua 4.258 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ## Terhubung ke AI Coding Agents (MCP, `llms.txt` & `skills.md`)

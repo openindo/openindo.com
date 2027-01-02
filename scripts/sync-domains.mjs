@@ -170,6 +170,80 @@ ${latestEnRows}
   replaceBlock(README_EN, '<!-- DOMAINS_SYNC:START -->', '<!-- DOMAINS_SYNC:END -->', enBlock);
   replaceBlock(README_ID, '<!-- DOMAINS_SYNC:START -->', '<!-- DOMAINS_SYNC:END -->', idBlock);
 
+  // 4. Auto-sync public Blocklist & Moderation Transparency Log (Zero PII, UU PDP compliant)
+  try {
+    const trUrl = process.env.OPENINDO_TRANSPARENCY_URL || 'https://openindo.com/api/openindo/transparency';
+    const trRes = await fetch(trUrl, {
+      headers: { Accept: 'application/json', 'User-Agent': 'OpenIndo-Domains-Sync/1.0' },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (trRes.ok) {
+      const tr = await trRes.json();
+      if (tr?.ok && tr.stats) {
+        const outBlockJson = path.join(ROOT, 'policies', 'blocklist.json');
+        const outBlockMd = path.join(ROOT, 'policies', 'BLOCKLIST_AND_TRANSPARENCY.md');
+        fs.mkdirSync(path.dirname(outBlockJson), { recursive: true });
+
+        const cleanJson = {
+          policy_version: tr.policy_version || '1.1',
+          stats: tr.stats,
+          blocked_patterns: tr.blocked_patterns || [],
+          forbidden_exact: tr.forbidden_exact || [],
+          takedowns: tr.takedowns || [],
+        };
+        fs.writeFileSync(outBlockJson, JSON.stringify(cleanJson, null, 2) + '\n');
+
+        const tdRows = (cleanJson.takedowns.length
+          ? cleanJson.takedowns.map((t) => `| \`${escMd(t.domain)}\` | \`${escMd(t.status || 'serverHold')}\` | ${escMd(t.reason || 'AUP violation')} | ${t.date || '–'} |`).join('\n')
+          : '| – | – | No suspended domains recorded yet | – |');
+
+        const patChips = cleanJson.blocked_patterns.map((p) => `\`${escMd(p)}\``).join(', ');
+        const forbChips = cleanJson.forbidden_exact.map((p) => `\`${escMd(p)}\``).join(', ');
+
+        const blockMd = `# Public Blocklist & Moderation Transparency Log
+
+Auto-synced from the live OpenIndo registry (\`https://openindo.com/api/openindo/transparency\`). Do not edit manually.
+
+> **Privacy Notice (UU PDP & RFC 9537):** This log contains **zero personal data** (no registrant names, emails, or IP addresses). Only aggregate counts, active pre-registration block rules, and publicly suspended (\`serverHold\`) domain labels are listed.
+
+## Live Protection Summary (Policy v${escMd(cleanJson.policy_version)})
+
+| Metric | Live Count |
+| :--- | :---: |
+| **Total Active Protection & Block Rules** | **${Number(cleanJson.stats.total_protected_rules || 0).toLocaleString('en-US')}** |
+| Reserved & Protected Dictionary Labels | ${Number(cleanJson.stats.reserved_labels || 0).toLocaleString('en-US')} |
+| Exact Forbidden Brand / Bank / Gov Labels | ${Number(cleanJson.stats.forbidden_exact_labels || 0).toLocaleString('en-US')} |
+| Active Anti-Phishing / Judol / Illegal Pattern Rules | ${Number(cleanJson.stats.blocked_pattern_rules || 0).toLocaleString('en-US')} |
+| Suspended / \`serverHold\` Domains Logged | ${Number(cleanJson.stats.total_takedowns || 0).toLocaleString('en-US')} |
+| Explicit AUP Consents Logged (since v1.1) | ${Number(cleanJson.stats.total_aup_consents_logged || 0).toLocaleString('en-US')} |
+
+- **Machine-readable JSON:** [\`policies/blocklist.json\`](blocklist.json)
+- **Report an abusive domain (\`< 6h\` emergency SLA):** https://openindo.com/dev/report/ or \`abuse@openindo.com\`
+
+## Suspended / \`serverHold\` Domains (${cleanJson.takedowns.length})
+
+| Domain | Status | Category / Reason | Date |
+| :--- | :---: | :--- | :---: |
+${tdRows}
+
+## Active Blocked Substring Patterns (${cleanJson.blocked_patterns.length})
+
+Any registration attempt matching these anti-phishing, online gambling (judol), illegal lending (pinjol), social-aid scam (bansos), banking impersonation, or illegal content patterns is automatically rejected before registration:
+
+${patChips}
+
+## Exact Protected Brand, Bank & Government Labels (${cleanJson.forbidden_exact.length})
+
+${forbChips}
+`;
+        fs.writeFileSync(outBlockMd, blockMd);
+        console.log(`Synced transparency log (${cleanJson.stats.total_protected_rules} protection rules, ${cleanJson.takedowns.length} takedowns).`);
+      }
+    }
+  } catch (e) {
+    console.warn('[sync-domains] transparency sync skipped:', e.message);
+  }
+
   console.log(`Synced ${domains.length} .indo.dev domains (${stats.active_sites} live sites, ${stats.total_builders} builders).`);
 }
 

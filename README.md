@@ -55,6 +55,7 @@
 | **[Terms & Legal Disclaimer (EN)](policies/TERMS_AND_LEGAL_DISCLAIMER.md)** | Neutral technical operator role, sole registrant liability, notice-and-takedown safe harbor, indemnification, and lawful audit disclosure |
 | **[Syarat, Ketentuan & Disclaimer (ID)](policies/SYARAT_KETENTUAN_DAN_DISCLAIMER.id.md)** | Versi Bahasa Indonesia perlindungan hukum operator sesuai UU ITE, Permenkominfo 5/2020, dan UU PDP No. 27/2022 |
 | **[Abuse Reporting & Takedown SLA](policies/ABUSE_AND_TAKEDOWN.md)** | Public reporting channel (**[openindo.com/dev/report/](https://openindo.com/dev/report/)** / `abuse@openindo.com`), `< 6h` emergency `serverHold` SLA, and transparency |
+| **[Live Blocklist & Transparency Log](policies/BLOCKLIST_AND_TRANSPARENCY.md)** | **Auto-updated by bot**: 142,000+ active blocked/reserved rules (phishing, judol, banks, gov) & public `serverHold` takedown log ([JSON](policies/blocklist.json)) |
 
 ---
 
@@ -87,22 +88,22 @@ OpenIndo is backed by real, verifiable community adoption across Indonesia:
 ### Live `.indo.dev` Registry Directory
 
 <!-- DOMAINS_SYNC:START -->
-**3,091** registered `.indo.dev` domains · **332** live sites · **1,094** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
+**4,258** registered `.indo.dev` domains · **442** live sites · **1,373** builders (auto-synced by bot from [openindo.com/explore](https://openindo.com/explore/)).
 
 | Latest Domain | Status | Builder | Registered |
 | :--- | :---: | :--- | :---: |
-| [`rajxz.indo.dev`](https://rajxz.indo.dev) | ⚪ Parked | [@cornh531-cyber](https://github.com/cornh531-cyber) | 2027-01-02 |
-| [`imerp.indo.dev`](https://imerp.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`arivena.indo.dev`](https://arivena.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`nexotis.indo.dev`](https://nexotis.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`reinhardlabs.indo.dev`](https://reinhardlabs.indo.dev) | ⚪ Parked | [@reinharddev](https://github.com/reinharddev) | 2027-01-02 |
-| [`nihongo.indo.dev`](https://nihongo.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`cibaok.indo.dev`](https://cibaok.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`sejarah.indo.dev`](https://sejarah.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
-| [`gatznime.indo.dev`](https://gatznime.indo.dev) | 🟢 Live | [@agatdwi](https://github.com/agatdwi) | 2027-01-02 |
-| [`workdispace.indo.dev`](https://workdispace.indo.dev) | ⚪ Parked | [@adhift](https://github.com/adhift) | 2027-01-02 |
+| [`singkap.indo.dev`](https://singkap.indo.dev) | ⚪ Parked | [@nadhifhirba](https://github.com/nadhifhirba) | 2027-01-02 |
+| [`aliases.indo.dev`](https://aliases.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`vindra.indo.dev`](https://vindra.indo.dev) | ⚪ Parked | [@vindra999](https://github.com/vindra999) | 2027-01-02 |
+| [`tulus.indo.dev`](https://tulus.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`karyamu.indo.dev`](https://karyamu.indo.dev) | ⚪ Parked | [@ojanzul](https://github.com/ojanzul) | 2027-01-02 |
+| [`jejer.indo.dev`](https://jejer.indo.dev) | ⚪ Parked | [@nadhifhirba](https://github.com/nadhifhirba) | 2027-01-02 |
+| [`kepodeh.indo.dev`](https://kepodeh.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`anjay.indo.dev`](https://anjay.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`anjir.indo.dev`](https://anjir.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
+| [`stranger.indo.dev`](https://stranger.indo.dev) | ⚪ Parked | [@eduzd](https://github.com/eduzd) | 2027-01-02 |
 
-👉 **[Browse all 3,091 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
+👉 **[Browse all 4,258 domains in DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Realtime Explore](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ---
