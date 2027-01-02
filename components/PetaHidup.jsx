@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PETA from '@/lib/peta-titik.json';
 import { KOTA } from '@/lib/kota.mjs';
 import { useBahasa } from './BahasaProvider';
@@ -21,7 +21,11 @@ function svgToPct(sx, sy) {
   return [((sx - VB_X0) / VB_W) * 100, ((sy - VB_Y0) / VB_H) * 100];
 }
 
-// Deterministic hash for stable organic phyllotaxis jitter per developer
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+// Deterministic hash for stable organic layout per developer
 function hashStr(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -43,7 +47,7 @@ function timeAgo(ms, isEn) {
   return isEn ? `${days}d ago` : `${days} hari lalu`;
 }
 
-// Spread Indonesian hub cities so even developers without explicit city fill the real weighted archipelago
+// Indonesian hub cities for balanced archipelago distribution
 const FALLBACK_HUBS = [
   'Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang', 'Tangerang',
   'Bekasi', 'Depok', 'Bogor', 'Medan', 'Makassar', 'Denpasar', 'Malang',
@@ -51,22 +55,38 @@ const FALLBACK_HUBS = [
   'Pontianak', 'Banjarmasin', 'Padang', 'Bandar Lampung', 'Solo', 'Jayapura',
 ];
 
+const DEFAULT_CAM = { tx: 0, ty: 0, zoom: 1.08, pitch: 38, yaw: -4 };
+
 export default function PetaHidup({
   orang = [],
   anggota = [],
   kotaSemua = [],
   explore = null,
   totalAnggota = 0,
-  totalGithub = 0,
+  totalJoined = 0,
   pilihKota = null,
   onPilihKota,
+  onBukaDaftar,
 }) {
   const { isEn, t } = useBahasa();
-  const [dense, setDense] = useState(true);
   const [onlyLive, setOnlyLive] = useState(false);
   const [radarOn, setRadarOn] = useState(true);
+  const [is3D, setIs3D] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
   const [radarIdx, setRadarIdx] = useState(0);
+  const [zoomTier, setZoomTier] = useState(1); // 1 = overview, 2 = regional (>=1.85), 3 = city (>=3.0)
+  const [zoomDisplay, setZoomDisplay] = useState('1.1x');
+  const [dragging, setDragging] = useState(false);
+
+  const canvasRef = useRef(null);
+  const worldRef = useRef(null);
+  const camCur = useRef({ ...DEFAULT_CAM });
+  const camTgt = useRef({ ...DEFAULT_CAM });
+  const dragState = useRef(null);
+  const pinchState = useRef(null);
+  const rafRef = useRef(0);
+  const lastTierRef = useRef(1);
+  const lastZoomLabelRef = useRef('1.1x');
 
   // Map github login -> builder domain info from explore API
   const builderByGh = useMemo(() => {
@@ -88,13 +108,15 @@ export default function PetaHidup({
     }));
   }, [kotaSemua]);
 
-  // Build real-avatar pins across the Nusantara archipelago (organic overlapping avatars)
-  const pins = useMemo(() => {
-    const maxPins = dense ? 84 : 42;
+  // Build up to 140 real-avatar pins across Nusantara with anti-overlap tiering:
+  // tier 1 (slot 0..2 per city): visible at overview zoom (no pile-up!)
+  // tier 2 (slot 3..7 per city): blooms smoothly when zoomed >= 1.85x or city selected
+  // tier 3 (slot 8+ per city): blooms smoothly when zoomed >= 3.0x or city selected
+  const { pins, cityClusters } = useMemo(() => {
+    const maxPins = 140;
     const seen = new Set();
     const rawList = [];
 
-    // 1. Explicit PR wall developers (guaranteed real city + avatar)
     for (const o of orang) {
       const gh = String(o.user || '').toLowerCase();
       if (!gh || seen.has(gh)) continue;
@@ -118,9 +140,7 @@ export default function PetaHidup({
       });
     }
 
-    // 2. Members from /api/openindo/dinding with real GitHub photos (1,200+ real faces!)
     const withPhoto = anggota.filter((a) => a.gh && a.gh_foto);
-    // Prioritize: (a) those with live .indo.dev sites, (b) those with explicit city, (c) newest real GitHub faces
     const ranked = [...withPhoto].sort((a, b) => {
       const ba = builderByGh.get(String(a.gh).toLowerCase());
       const bb = builderByGh.get(String(b.gh).toLowerCase());
@@ -156,15 +176,14 @@ export default function PetaHidup({
       });
     }
 
-    // Build weighted pool of Indonesian cities so avatars without explicit city fill the real archipelago naturally
+    // Balanced pool across top 28 Indonesian cities so overview fills Sumatra -> Papua cleanly
     const cityPool = [];
-    const topCities = weightedCities.slice(0, 32);
+    const topCities = weightedCities.slice(0, 28);
     for (const c of topCities) {
-      const weight = Math.max(1, Math.min(8, Math.round(Math.sqrt(c.n))));
+      const weight = Math.max(1, Math.min(5, Math.round(Math.sqrt(c.n))));
       for (let w = 0; w < weight; w++) cityPool.push(c);
     }
 
-    // Count per-city occupancy for golden-angle phyllotaxis spiral spread (prevents stacking into 1 blob!)
     const citySlot = new Map();
     const out = [];
     const GOLDEN_ANGLE = 2.399963229728653;
@@ -185,64 +204,325 @@ export default function PetaHidup({
       citySlot.set(cityName, slot + 1);
 
       const [baseX, baseY] = llToSvg(ll);
-      // Organic golden-angle spiral around city center (in SVG grid units)
-      const rad = slot === 0 ? 0 : Math.min(3.8, 0.92 * Math.sqrt(slot));
+      // Wide golden-angle spiral so pins separate cleanly when zoomed in
+      const rad = slot === 0 ? 0 : Math.min(7.5, 1.48 * Math.sqrt(slot));
       const ang = slot * GOLDEN_ANGLE + (hashStr(cityName) % 6);
-      const sx = Math.max(1, Math.min(PETA.cols - 1, baseX + Math.cos(ang) * rad * 1.15));
-      const sy = Math.max(1, Math.min(PETA.rows - 1, baseY + Math.sin(ang) * rad * 0.92));
+      const sx = clamp(baseX + Math.cos(ang) * rad * 1.18, 1.2, PETA.cols - 1.2);
+      const sy = clamp(baseY + Math.sin(ang) * rad * 0.94, 1.2, PETA.rows - 1.2);
       const [leftPct, topPct] = svgToPct(sx, sy);
 
-      // Slight size variation: live builders & featured faces slightly larger
-      const sizePx = item.isLive ? 36 : (slot < 2 ? 32 : 27);
+      // Overview cap: max 3 avatars per city at 1x zoom so cities NEVER stack into a blob
+      const minTier = slot < 3 ? 1 : (slot < 9 ? 2 : 3);
+      const sizePx = item.isLive ? 36 : (slot === 0 ? 33 : 29);
 
       out.push({
         ...item,
         city: cityName,
+        slot,
+        minTier,
         leftPct,
         topPct,
         sizePx,
-        delayMs: Math.min(900, (i % 24) * 32),
+        delayMs: Math.min(700, (i % 20) * 26),
       });
     }
-    return out;
-  }, [orang, anggota, weightedCities, builderByGh, dense]);
 
+    // Build clickable city cluster pills for cities with >= 3 members (shows total count & flies in on click)
+    const clusters = [];
+    for (const c of weightedCities.slice(0, 14)) {
+      const [cx, cy] = llToSvg(c.ll);
+      const [leftPct, topPct] = svgToPct(cx, cy);
+      const shownAtOverview = Math.min(3, citySlot.get(c.nama) || 0);
+      const extraCount = Math.max(0, c.n - shownAtOverview);
+      clusters.push({
+        nama: c.nama,
+        n: c.n,
+        extraCount,
+        ll: c.ll,
+        leftPct,
+        topPct,
+      });
+    }
+
+    return { pins: out, cityClusters: clusters };
+  }, [orang, anggota, weightedCities, builderByGh]);
+
+  // Visible pins adapt dynamically to zoom level and selected city (zero clutter at 1x, full detail when zoomed in!)
   const visiblePins = useMemo(() => {
-    return onlyLive ? pins.filter((p) => p.isLive) : pins;
-  }, [pins, onlyLive]);
+    return pins.filter((p) => {
+      if (onlyLive && !p.isLive) return false;
+      if (pilihKota) {
+        // When focused on a city, show ALL pins for that city, plus minimal background context
+        return p.city === pilihKota || p.minTier === 1;
+      }
+      return p.minTier <= zoomTier;
+    });
+  }, [pins, onlyLive, pilihKota, zoomTier]);
 
-  // Periodic live radar spotlight cycling through real pins on the map
+  // Smooth 60fps damped spring loop for 3D camera transforms
+  useEffect(() => {
+    let alive = true;
+    const step = () => {
+      if (!alive) return;
+      const cur = camCur.current;
+      const tgt = camTgt.current;
+      const ease = 0.14;
+
+      cur.tx += (tgt.tx - cur.tx) * ease;
+      cur.ty += (tgt.ty - cur.ty) * ease;
+      cur.zoom += (tgt.zoom - cur.zoom) * ease;
+      cur.pitch += (tgt.pitch - cur.pitch) * ease;
+      cur.yaw += (tgt.yaw - cur.yaw) * ease;
+
+      const el = worldRef.current;
+      if (el) {
+        // Compensate avatar pin size as zoom increases so zoomed-in faces stay crisp & well-spaced
+        const pinScale = 1 / Math.pow(Math.max(1, cur.zoom), 0.72);
+        el.style.setProperty('--tx', `${cur.tx.toFixed(2)}px`);
+        el.style.setProperty('--ty', `${cur.ty.toFixed(2)}px`);
+        el.style.setProperty('--zoom', cur.zoom.toFixed(4));
+        el.style.setProperty('--pitch', `${cur.pitch.toFixed(2)}deg`);
+        el.style.setProperty('--yaw', `${cur.yaw.toFixed(2)}deg`);
+        el.style.setProperty('--pin-scale', pinScale.toFixed(4));
+      }
+
+      const nextTier = cur.zoom >= 2.85 ? 3 : (cur.zoom >= 1.75 ? 2 : 1);
+      if (nextTier !== lastTierRef.current) {
+        lastTierRef.current = nextTier;
+        setZoomTier(nextTier);
+      }
+
+      const zLabel = `${cur.zoom.toFixed(1)}x`;
+      if (zLabel !== lastZoomLabelRef.current) {
+        lastZoomLabelRef.current = zLabel;
+        setZoomDisplay(zLabel);
+      }
+
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  // Fly camera smoothly to a specific Indonesian city [lat, lon]
+  const flyToCity = useCallback((ll, targetZoom = 3.35) => {
+    const canvas = canvasRef.current;
+    if (!canvas || !ll) return;
+    const rect = canvas.getBoundingClientRect();
+    const [sx, sy] = llToSvg(ll);
+    const [leftPct, topPct] = svgToPct(sx, sy);
+    // Offset from center (50%, 50%) in stage pixels
+    const offsetX = ((50 - leftPct) / 100) * rect.width;
+    const offsetY = ((50 - topPct) / 100) * rect.height;
+    camTgt.current = {
+      ...camTgt.current,
+      tx: offsetX * targetZoom * 0.92,
+      ty: offsetY * targetZoom * 0.92,
+      zoom: targetZoom,
+    };
+  }, []);
+
+  const resetCamera = useCallback(() => {
+    camTgt.current = {
+      ...DEFAULT_CAM,
+      pitch: is3D ? DEFAULT_CAM.pitch : 0,
+      yaw: is3D ? DEFAULT_CAM.yaw : 0,
+    };
+  }, [is3D]);
+
+  // Fly smoothly whenever selected city filter changes
+  useEffect(() => {
+    if (!pilihKota) {
+      resetCamera();
+      return;
+    }
+    const found = weightedCities.find((c) => c.nama === pilihKota);
+    if (found?.ll) flyToCity(found.ll, 3.4);
+  }, [pilihKota, weightedCities, flyToCity, resetCamera]);
+
+  // Toggle 3D / 2D tilt smoothly
+  const toggle3D = () => {
+    setIs3D((prev) => {
+      const next = !prev;
+      camTgt.current = {
+        ...camTgt.current,
+        pitch: next ? 38 : 0,
+        yaw: next ? -4 : 0,
+      };
+      return next;
+    });
+  };
+
+  const adjustZoom = (factor) => {
+    const t = camTgt.current;
+    const nextZoom = clamp(t.zoom * factor, 0.85, 6.8);
+    const ratio = nextZoom / t.zoom;
+    camTgt.current = {
+      ...t,
+      zoom: nextZoom,
+      tx: clamp(t.tx * ratio, -1400, 1400),
+      ty: clamp(t.ty * ratio, -900, 900),
+    };
+  };
+
+  const orbitStep = (deltaYaw) => {
+    setIs3D(true);
+    camTgt.current = {
+      ...camTgt.current,
+      pitch: Math.max(24, camTgt.current.pitch),
+      yaw: clamp(camTgt.current.yaw + deltaYaw, -38, 38),
+    };
+  };
+
+  // Non-passive wheel zoom listener so scrolling over map zooms smoothly toward cursor
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const mx = e.clientX - rect.left - rect.width / 2;
+      const my = e.clientY - rect.top - rect.height / 2;
+      const t = camTgt.current;
+      const delta = -e.deltaY * (e.ctrlKey ? 0.008 : 0.0022);
+      const nextZoom = clamp(t.zoom * Math.exp(delta), 0.85, 6.8);
+      const ratio = nextZoom / t.zoom;
+      camTgt.current = {
+        ...t,
+        zoom: nextZoom,
+        tx: clamp(mx - (mx - t.tx) * ratio, -1600, 1600),
+        ty: clamp(my - (my - t.ty) * ratio, -1000, 1000),
+      };
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  // Pointer drag: normal drag = smooth pan; Shift+drag or Right-drag = 3D orbit & tilt
+  const onPointerDown = (e) => {
+    if (e.target.closest('button, a, .ws-popover, .ws-hud')) return;
+    if (e.button !== 0 && e.button !== 2) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const orbitMode = e.shiftKey || e.button === 2;
+    dragState.current = {
+      id: e.pointerId,
+      orbitMode,
+      startX: e.clientX,
+      startY: e.clientY,
+      origTx: camTgt.current.tx,
+      origTy: camTgt.current.ty,
+      origYaw: camTgt.current.yaw,
+      origPitch: camTgt.current.pitch,
+      moved: false,
+    };
+    setDragging(true);
+  };
+
+  const onPointerMove = (e) => {
+    const d = dragState.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
+
+    if (d.orbitMode) {
+      setIs3D(true);
+      camTgt.current = {
+        ...camTgt.current,
+        yaw: clamp(d.origYaw + dx * 0.16, -42, 42),
+        pitch: clamp(d.origPitch - dy * 0.16, 0, 58),
+      };
+    } else {
+      const boundX = 520 * camTgt.current.zoom;
+      const boundY = 340 * camTgt.current.zoom;
+      camTgt.current = {
+        ...camTgt.current,
+        tx: clamp(d.origTx + dx, -boundX, boundX),
+        ty: clamp(d.origTy + dy, -boundY, boundY),
+      };
+    }
+  };
+
+  const onPointerUp = (e) => {
+    const d = dragState.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.moved) setSelectedId(null);
+    dragState.current = null;
+    setDragging(false);
+  };
+
+  // Two-finger pinch zoom on mobile touch screens
+  const onTouchStart = (e) => {
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchState.current = {
+        dist: Math.hypot(dx, dy),
+        zoom: camTgt.current.zoom,
+      };
+    }
+  };
+
+  const onTouchMove = (e) => {
+    if (e.touches.length === 2 && pinchState.current) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      if (pinchState.current.dist > 10) {
+        camTgt.current = {
+          ...camTgt.current,
+          zoom: clamp(pinchState.current.zoom * (dist / pinchState.current.dist), 0.85, 6.8),
+        };
+      }
+    }
+  };
+
+  const onTouchEnd = () => {
+    pinchState.current = null;
+  };
+
+  // Periodic live radar spotlight cycling through visible pins
   useEffect(() => {
     if (!radarOn || visiblePins.length === 0) return;
     const iv = setInterval(() => {
       setRadarIdx((prev) => (prev + 1) % visiblePins.length);
-    }, 2600);
+    }, 2800);
     return () => clearInterval(iv);
   }, [radarOn, visiblePins.length]);
 
   const selectedPin = useMemo(
-    () => visiblePins.find((p) => p.id === selectedId) || null,
-    [visiblePins, selectedId]
+    () => visiblePins.find((p) => p.id === selectedId) || pins.find((p) => p.id === selectedId) || null,
+    [visiblePins, pins, selectedId]
   );
 
-  // Top 6 landmark city labels on the SVG map
-  const mapLabels = useMemo(() => {
-    const picked = [];
-    for (const k of weightedCities) {
-      if (picked.length >= 7) break;
-      const [x, y] = llToSvg(k.ll);
-      const w = 2.5 + k.nama.length * 0.9;
-      if (picked.every((p) => x + w < p.x - 1.5 || x > p.x + p.w + 1.5 || Math.abs(y - p.y) > 3.2)) {
-        picked.push({ nama: k.nama, x, y, w });
-      }
-    }
-    return picked;
-  }, [weightedCities]);
+  // Subtle decorative 3D network arcs connecting major Nusantara developer hubs
+  const hubArcs = useMemo(() => {
+    const pairs = [
+      ['Jakarta', 'Surabaya'],
+      ['Jakarta', 'Medan'],
+      ['Bandung', 'Yogyakarta'],
+      ['Surabaya', 'Makassar'],
+      ['Surabaya', 'Denpasar'],
+      ['Makassar', 'Jayapura'],
+      ['Jakarta', 'Balikpapan'],
+    ];
+    return pairs.map(([a, b]) => {
+      if (!KOTA[a] || !KOTA[b]) return null;
+      const [x1, y1] = llToSvg(KOTA[a]);
+      const [x2, y2] = llToSvg(KOTA[b]);
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2 - Math.hypot(x2 - x1, y2 - y1) * 0.14;
+      return { key: `${a}-${b}`, d: `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}` };
+    }).filter(Boolean);
+  }, []);
 
-  // Live bottom activity feed combining latest registered .indo.dev domains + newest builders
+  // Compact live ticker at bottom
   const feedItems = useMemo(() => {
     const items = [];
-    const doms = Array.isArray(explore?.domains) ? explore.domains.slice(0, 5) : [];
+    const doms = Array.isArray(explore?.domains) ? explore.domains.slice(0, 3) : [];
     for (const d of doms) {
       const gh = d.owner?.github_login;
       const member = gh ? anggota.find((a) => String(a.gh || '').toLowerCase() === String(gh).toLowerCase()) : null;
@@ -251,7 +531,7 @@ export default function PetaHidup({
         user: gh ? `@${gh}` : (d.owner?.handle || 'builder'),
         profileUrl: gh ? `/@${gh}/` : '/wall/',
         avatar: member?.gh_foto ? `${member.gh_foto}${member.gh_foto.includes('?') ? '&' : '?'}s=64` : null,
-        action: d.is_live ? t('menayangkan situs', 'launched live site') : t('mengklaim domain', 'claimed domain'),
+        action: d.is_live ? t('menayangkan', 'launched') : t('mengklaim', 'claimed'),
         pill: d.domain,
         pillHref: `https://${d.domain}`,
         isLive: Boolean(d.is_live),
@@ -265,8 +545,8 @@ export default function PetaHidup({
   const totalDomainsCount = explore?.stats?.total_domains || 0;
 
   return (
-    <section className="ws-stage" aria-label={t('Peta Hidup Developer Nusantara', 'Live Nusantara Developer Map')}>
-      {/* 1. Top Telemetry Bar */}
+    <section className="ws-stage ws-stage-full" aria-label={t('Peta 3D Developer Nusantara', '3D Nusantara Developer Map')}>
+      {/* 1. Top Telemetry & Faceted City Bar */}
       <div className="ws-top">
         <div className="ws-top-row">
           <div className="ws-live-line">
@@ -284,6 +564,14 @@ export default function PetaHidup({
           <div className="ws-tools">
             <button
               type="button"
+              className={`ws-tool-btn${is3D ? ' is-active' : ''}`}
+              onClick={toggle3D}
+              title={t('Ubah sudut pandang 3D / 2D', 'Switch 3D / 2D perspective')}
+            >
+              {is3D ? '3D' : '2D'}
+            </button>
+            <button
+              type="button"
               className={`ws-tool-btn${onlyLive ? ' is-active' : ''}`}
               onClick={() => setOnlyLive((v) => !v)}
               title={t('Tampilkan builder dengan situs .indo.dev aktif', 'Show builders with live .indo.dev sites')}
@@ -292,32 +580,24 @@ export default function PetaHidup({
             </button>
             <button
               type="button"
-              className={`ws-tool-btn${dense ? ' is-active' : ''}`}
-              onClick={() => setDense((v) => !v)}
-              title={t('Atur kepadatan avatar di peta', 'Toggle avatar density on map')}
-            >
-              {dense ? t('Penuh', 'Dense') : t('Ringkas', 'Clean')} ({visiblePins.length})
-            </button>
-            <button
-              type="button"
               className={`ws-tool-btn${radarOn ? ' is-active' : ''}`}
               onClick={() => setRadarOn((v) => !v)}
               title={t('Nyalakan / jeda pulse radar', 'Toggle live radar pulse')}
             >
-              {radarOn ? t('Radar ON', 'Radar ON') : t('Radar OFF', 'Radar OFF')}
+              {radarOn ? 'Radar ON' : 'Radar OFF'}
             </button>
           </div>
         </div>
 
-        {/* Faceted City Filter Pills */}
+        {/* City Fly-To Chips */}
         <div className="ws-facets">
-          <span className="ws-facet-label">{t('Kota', 'Cities')}</span>
+          <span className="ws-facet-label">{t('Terbang ke', 'Fly to')}</span>
           <button
             type="button"
             className={`ws-chip${!pilihKota ? ' is-on' : ''}`}
-            onClick={() => { onPilihKota?.(null); setSelectedId(null); }}
+            onClick={() => { onPilihKota?.(null); setSelectedId(null); resetCamera(); }}
           >
-            <span>🇮🇩 {t('Semua', 'All')}</span>
+            <span>🇮🇩 {t('Nusantara', 'All')}</span>
             <span className="ws-cnt">({kotaSemua.length})</span>
           </button>
           {kotaSemua.slice(0, 9).map((k) => (
@@ -325,7 +605,11 @@ export default function PetaHidup({
               key={k.nama}
               type="button"
               className={`ws-chip${pilihKota === k.nama ? ' is-on' : ''}`}
-              onClick={() => { onPilihKota?.(pilihKota === k.nama ? null : k.nama); setSelectedId(null); }}
+              onClick={() => {
+                const next = pilihKota === k.nama ? null : k.nama;
+                onPilihKota?.(next);
+                setSelectedId(null);
+              }}
             >
               <span>{k.nama}</span>
               <span className="ws-cnt">({k.n})</span>
@@ -334,59 +618,142 @@ export default function PetaHidup({
         </div>
       </div>
 
-      {/* 2. Midnight Nusantara Live Map Canvas with Real Developer Avatars */}
-      <div className="ws-canvas" onClick={(e) => { if (e.target === e.currentTarget) setSelectedId(null); }}>
+      {/* 2. Interactive Full-Height 3D Nusantara Stage */}
+      <div
+        ref={canvasRef}
+        className={`ws-canvas ws-canvas-full${dragging ? ' is-dragging' : ''}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onContextMenu={(e) => e.preventDefault()}
+        onDoubleClick={() => adjustZoom(1.55)}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
         <div className="ws-stars" aria-hidden="true" />
+        <div className="ws-horizon-glow" aria-hidden="true" />
 
-        <svg className="ws-svg" viewBox={`${VB_X0} ${VB_Y0} ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <path d={TITIK} className="ws-land" />
-          {weightedCities.slice(0, 14).map((k) => {
-            const [cx, cy] = llToSvg(k.ll);
-            return <circle key={`g-${k.nama}`} cx={cx} cy={cy} r={2.2} className="ws-city-glow" />;
-          })}
-          {mapLabels.map((lb) => (
-            <text key={lb.nama} x={lb.x} y={lb.y + 3.2} textAnchor="middle" className="ws-city-label">
-              {lb.nama}
-            </text>
-          ))}
-        </svg>
+        {/* 3D Perspective Viewport */}
+        <div className="ws-viewport">
+          <div ref={worldRef} className="ws-world">
+            {/* Layer A: Deep 3D Ocean Grid & Extruded Island Shadow Slab */}
+            <div className="ws-layer-depth" aria-hidden="true">
+              <div className="ws-grid-plane" />
+              <svg className="ws-svg" viewBox={`${VB_X0} ${VB_Y0} ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid meet">
+                <path d={TITIK} className="ws-land-extrude" />
+              </svg>
+            </div>
 
-        {/* Real Avatar Pins Layer */}
-        <div className="ws-pins">
-          {visiblePins.map((pin, idx) => {
-            const isSelected = selectedId === pin.id;
-            const isRadar = radarOn && !selectedId && idx === radarIdx;
-            const isDim = Boolean(pilihKota && pin.city !== pilihKota);
-            return (
-              <button
-                key={pin.id}
-                type="button"
-                className={`ws-pin${pin.isLive ? ' is-live' : ''}${isSelected ? ' is-selected' : ''}${isRadar ? ' is-radar' : ''}${isDim ? ' is-dim' : ''}`}
-                style={{
-                  left: `${pin.leftPct.toFixed(2)}%`,
-                  top: `${pin.topPct.toFixed(2)}%`,
-                  '--sz': `${pin.sizePx}px`,
-                  '--d': `${pin.delayMs}ms`,
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedId(isSelected ? null : pin.id);
-                }}
-                aria-label={`${pin.name} (${pin.handle}) · ${pin.city}`}
-                title={`${pin.name} (${pin.handle}) · ${pin.city}`}
-              >
-                {(isRadar || isSelected) && <span className="ws-pin-ripple" aria-hidden="true" />}
-                <span className="ws-pin-img-wrap">
-                  {pin.avatar ? (
-                    <img src={pin.avatar} alt={pin.name} loading="lazy" />
-                  ) : (
-                    <span className="ws-pin-init">{pin.initials}</span>
-                  )}
-                </span>
-                <span className="ws-pin-dot" aria-hidden="true" />
-              </button>
-            );
-          })}
+            {/* Layer B: Luminous Nusantara Relief Surface + Hub Arcs */}
+            <div className="ws-layer-surface" aria-hidden="true">
+              <svg className="ws-svg" viewBox={`${VB_X0} ${VB_Y0} ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid meet">
+                <path d={TITIK} className="ws-land" />
+                {hubArcs.map((arc) => (
+                  <path key={arc.key} d={arc.d} className="ws-arc" />
+                ))}
+                {weightedCities.slice(0, 16).map((k) => {
+                  const [cx, cy] = llToSvg(k.ll);
+                  return <circle key={`g-${k.nama}`} cx={cx} cy={cy} r={2.3} className="ws-city-glow" />;
+                })}
+              </svg>
+            </div>
+
+            {/* Layer C: Clickable City Cluster Badges (visible at overview zoom to prevent pile-up; click to zoom in!) */}
+            {zoomTier < 3 && (
+              <div className="ws-clusters">
+                {cityClusters.slice(0, 10).map((c) => {
+                  const isFocused = pilihKota === c.nama;
+                  if (isFocused) return null;
+                  return (
+                    <button
+                      key={`cl-${c.nama}`}
+                      type="button"
+                      className="ws-cluster-pill"
+                      style={{ left: `${c.leftPct.toFixed(2)}%`, top: `${c.topPct.toFixed(2)}%` }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPilihKota?.(c.nama);
+                        setSelectedId(null);
+                      }}
+                      title={t(`Zoom ke ${c.nama} (${c.n} developer)`, `Zoom into ${c.nama} (${c.n} builders)`)}
+                    >
+                      <span className="ws-cluster-name">{c.nama}</span>
+                      <span className="ws-cluster-num mono">{c.n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Layer D: Standing 3D Billboard Developer Avatar Pins */}
+            <div className="ws-pins">
+              {visiblePins.map((pin, idx) => {
+                const isSelected = selectedId === pin.id;
+                const isRadar = radarOn && !selectedId && idx === radarIdx;
+                const isDim = Boolean(pilihKota && pin.city !== pilihKota);
+                return (
+                  <button
+                    key={pin.id}
+                    type="button"
+                    className={`ws-pin${pin.isLive ? ' is-live' : ''}${isSelected ? ' is-selected' : ''}${isRadar ? ' is-radar' : ''}${isDim ? ' is-dim' : ''}`}
+                    style={{
+                      left: `${pin.leftPct.toFixed(2)}%`,
+                      top: `${pin.topPct.toFixed(2)}%`,
+                      '--sz': `${pin.sizePx}px`,
+                      '--d': `${pin.delayMs}ms`,
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedId(isSelected ? null : pin.id);
+                    }}
+                    aria-label={`${pin.name} (${pin.handle}) · ${pin.city}`}
+                    title={`${pin.name} (${pin.handle}) · ${pin.city}`}
+                  >
+                    <span className="ws-pin-stem" aria-hidden="true" />
+                    <span className="ws-pin-billboard">
+                      {(isRadar || isSelected) && <span className="ws-pin-ripple" aria-hidden="true" />}
+                      <span className="ws-pin-img-wrap">
+                        {pin.avatar ? (
+                          <img src={pin.avatar} alt={pin.name} loading="lazy" />
+                        ) : (
+                          <span className="ws-pin-init">{pin.initials}</span>
+                        )}
+                      </span>
+                      <span className="ws-pin-dot" aria-hidden="true" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom-Left Gesture Hint */}
+        <div className="ws-hint mono" aria-hidden="true">
+          {t('Geser: drag · Zoom: scroll / cubit · Putar 3D: Shift+drag', 'Pan: drag · Zoom: scroll / pinch · 3D Orbit: Shift+drag')}
+        </div>
+
+        {/* Bottom-Right Floating 3D Navigation HUD */}
+        <div className="ws-hud" role="toolbar" aria-label={t('Kontrol peta 3D', '3D map controls')}>
+          <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1.42)} aria-label="Zoom in" title="Zoom in">+</button>
+          <span className="ws-hud-zoom mono">{zoomDisplay}</span>
+          <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1 / 1.42)} aria-label="Zoom out" title="Zoom out">−</button>
+          <span className="ws-hud-sep" aria-hidden="true" />
+          <button type="button" className="ws-hud-btn" onClick={() => orbitStep(-14)} aria-label="Putar kiri" title={t('Putar 3D ke kiri', 'Orbit left')}>↺</button>
+          <button type="button" className="ws-hud-btn" onClick={() => orbitStep(14)} aria-label="Putar kanan" title={t('Putar 3D ke kanan', 'Orbit right')}>↻</button>
+          <button type="button" className={`ws-hud-btn ws-hud-txt${is3D ? ' is-on' : ''}`} onClick={toggle3D} title={t('Ubah 3D / 2D', 'Toggle 3D / 2D')}>
+            {is3D ? '3D' : '2D'}
+          </button>
+          <button
+            type="button"
+            className="ws-hud-btn ws-hud-txt"
+            onClick={() => { onPilihKota?.(null); setSelectedId(null); resetCamera(); }}
+            title={t('Reset tampilan Nusantara', 'Reset map view')}
+          >
+            {t('Reset', 'Reset')}
+          </button>
         </div>
 
         {/* Floating Developer Telemetry Card */}
@@ -436,29 +803,34 @@ export default function PetaHidup({
         )}
       </div>
 
-      {/* 3. Bottom Live Activity Stream */}
-      {feedItems.length > 0 && (
-        <div className="ws-feed" aria-label={t('Aktivitas terbaru', 'Recent activity')}>
+      {/* 3. Compact Bottom Bar: Live Activity + Quick Switch to Avatar List */}
+      <div className="ws-foot-bar">
+        <div className="ws-feed-inline" aria-label={t('Aktivitas terbaru', 'Recent activity')}>
           {feedItems.map((it) => (
-            <div key={it.key} className="ws-feed-row">
-              <div className="ws-feed-left">
-                {it.avatar && <img className="ws-feed-ava" src={it.avatar} alt="" loading="lazy" />}
-                <a className="ws-feed-user" href={it.profileUrl}>{it.user}</a>
-                <span>{it.action}</span>
-                <a
-                  className={`ws-feed-pill${it.isLive ? ' is-live' : ''}`}
-                  href={it.pillHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {it.pill}
-                </a>
-              </div>
+            <div key={it.key} className="ws-feed-chip">
+              {it.avatar && <img className="ws-feed-ava" src={it.avatar} alt="" loading="lazy" />}
+              <a className="ws-feed-user" href={it.profileUrl}>{it.user}</a>
+              <span className="ws-feed-act">{it.action}</span>
+              <a
+                className={`ws-feed-pill${it.isLive ? ' is-live' : ''}`}
+                href={it.pillHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {it.pill}
+              </a>
               <span className="ws-feed-time mono">{it.time}</span>
             </div>
           ))}
         </div>
-      )}
+
+        {onBukaDaftar && (
+          <button type="button" className="ws-switch-cta" onClick={onBukaDaftar}>
+            <span>{totalJoined.toLocaleString('id-ID')} {t('developer sudah gabung', 'developers joined')}</span>
+            <span className="ws-switch-arrow">→</span>
+          </button>
+        )}
+      </div>
     </section>
   );
 }

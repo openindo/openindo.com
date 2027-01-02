@@ -117,6 +117,7 @@ function kotaTerdekat(k) {
 
 export default function Wall({ orang, kota }) {
   const { isEn, t } = useBahasa();
+  const [mode, setMode] = useState('peta'); // 'peta' (default full 3D map) | 'daftar' (avatar list + top builders)
   const [pilih, setPilih] = useState(null);
   const [buka, setBuka] = useState(false);
   // Anggota Starter Pack (masuk lewat Google): inisial + nomor anggota saja, tanpa nama lengkap.
@@ -172,134 +173,166 @@ export default function Wall({ orang, kota }) {
   const anggotaUnik = anggotaKota.filter((a) => !(a.gh && userPR.has(a.gh)));
   const petakAnggota = pilih ? anggotaUnik.filter((a) => a.kotaRapi === pilih) : anggotaUnik;
   const terisi = tampil.length + petakAnggota.length;
+  const totalJoined = orang.length + anggotaUnik.length;
   const kosong = Math.max(36 - terisi, (KOLOM - (terisi % KOLOM)) % KOLOM);
   return (
     <>
-      <div className="dw-aksi">
-        <button className="btn btn-primary" type="button" onClick={() => setBukaTampil(true)}>{t('Tampilkan namaku', 'Display my name')}</button>
-        <a className="btn btn-outline" href="/api/openindo/github/start">{t('Sambungkan GitHub', 'Connect GitHub')}</a>
-        <p className="dw-meta mono">
-          {(totalGithub || orang.length).toLocaleString('id-ID')} {t('developer GitHub', 'GitHub developers')} · {(totalAnggota || anggotaUnik.length).toLocaleString('id-ID')} {t('anggota OpenIndo', 'OpenIndo members')}
-          {explore?.stats ? <> · <a href="/explore/" style={{ color: 'inherit', textDecoration: 'underline' }}>{explore.stats.total_domains.toLocaleString('id-ID')} {t('domain .indo.dev terdaftar', '.indo.dev domains registered')}</a></> : null}
-          {' '}· {kotaSemua.length} {t('kota', 'cities')}
-        </p>
+      <div className="dw-bar-top">
+        <div className="dw-aksi" style={{ margin: 0 }}>
+          <button className="btn btn-primary" type="button" onClick={() => setBukaTampil(true)}>{t('Tampilkan namaku', 'Display my name')}</button>
+          <a className="btn btn-outline" href="/api/openindo/github/start">{t('Sambungkan GitHub', 'Connect GitHub')}</a>
+        </div>
+
+        <div className="dw-view-switch" role="tablist" aria-label={t('Pilih tampilan dinding', 'Choose wall view')}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'peta'}
+            className={`dw-view-tab${mode === 'peta' ? ' is-active' : ''}`}
+            onClick={() => setMode('peta')}
+          >
+            <span>{t('Peta 3D', '3D Map')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'daftar'}
+            className={`dw-view-tab${mode === 'daftar' ? ' is-active' : ''}`}
+            onClick={() => setMode('daftar')}
+          >
+            <span>{t('Daftar Avatar', 'Avatar List')}</span>
+            <span className="dw-view-badge mono">{totalJoined.toLocaleString('id-ID')}</span>
+          </button>
+        </div>
       </div>
 
-      <PetaHidup
-        orang={orang}
-        anggota={anggotaUnik}
-        kotaSemua={kotaSemua}
-        explore={explore}
-        totalAnggota={totalAnggota || anggotaUnik.length}
-        totalGithub={totalGithub || orang.length}
-        pilihKota={pilih}
-        onPilihKota={(n) => setPilih(n)}
-      />
-      {kotaIp.length > 0 && (
-        <p className="dw-sumber mono" style={{ marginTop: -20, marginBottom: 24 }}>
-          {t('Sebaran kota yang belum diisi pengguna diperkirakan secara agregat dari jaringan saat masuk. ', 'Cities for members without a set city are estimated in aggregate from sign-in location. ')}
-          <a href="https://db-ip.com" rel="noopener">IP geolocation by DB-IP</a>
-        </p>
-      )}
-
-      <section className="dw-top-strip" aria-label={t('Top Builders .indo.dev', '.indo.dev Top Builders')}>
-        <div className="dw-top-head">
-          <div>
-            <h2>{t('Top Builders .indo.dev (Situs Aktif Terbanyak)', '.indo.dev Top Builders (Most Active Sites)')}</h2>
-            <p>
-              {t(
-                'Urutan Top dihitung dari jumlah situs .indo.dev yang benar-benar aktif (DNS/NS terpasang), bukan sekadar domain parkir.',
-                'Top ranking counts live .indo.dev sites with configured DNS or Custom NS, not idle parked domains.'
-              )}
+      {mode === 'peta' ? (
+        <>
+          <PetaHidup
+            orang={orang}
+            anggota={anggotaUnik}
+            kotaSemua={kotaSemua}
+            explore={explore}
+            totalAnggota={totalAnggota || anggotaUnik.length}
+            totalJoined={totalJoined}
+            pilihKota={pilih}
+            onPilihKota={(n) => setPilih(n)}
+            onBukaDaftar={() => setMode('daftar')}
+          />
+          {kotaIp.length > 0 && (
+            <p className="dw-sumber mono" style={{ marginTop: -12, marginBottom: 20 }}>
+              {t('Sebaran kota yang belum diisi pengguna diperkirakan secara agregat dari jaringan saat masuk. ', 'Cities for members without a set city are estimated in aggregate from sign-in location. ')}
+              <a href="https://db-ip.com" rel="noopener">IP geolocation by DB-IP</a>
             </p>
-          </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <a className="btn btn-outline btn-sm" href="/explore/">
-              {t('Explore Semua Domain →', 'Explore All Domains →')}
-            </a>
-          </div>
-        </div>
-        {explore?.builders?.some((b) => b.is_top) ? (
-          <div className="exp-builder-grid">
-            {explore.builders.filter((b) => b.is_top).slice(0, 6).map((b) => {
-              const liveRatio = b.total_domains > 0 ? Math.min(100, Math.round((b.active_sites / b.total_domains) * 100)) : 0;
-              return (
-                <article key={b.handle} className={`exp-builder-card${b.rank <= 3 ? ` is-rank-${b.rank}` : ''}`}>
-                  <div className="exp-builder-head">
-                    <span className="exp-rank mono">#{b.rank}</span>
-                    <div className="exp-builder-id">
-                      <a href={b.profile_url || '/wall/'} className="exp-builder-name">{b.name}</a>
-                      <span className="exp-builder-handle mono">
-                        {b.github_login ? `@${b.github_login}` : t('Anggota', 'Member')}
-                        {b.kota ? ` · ${b.kota}` : ''}
-                      </span>
-                    </div>
-                    <div className="exp-builder-stat mono">
-                      <span className="exp-stat-live">{b.active_sites} {t('aktif', 'live')}</span>
-                      <span className="exp-stat-tot">/ {b.total_domains}</span>
-                    </div>
-                  </div>
-                  <div className="exp-ratio-track" aria-hidden="true">
-                    <span className="exp-ratio-fill" style={{ width: `${liveRatio}%` }} />
-                  </div>
-                  <div className="exp-builder-domains">
-                    {b.domains.slice(0, 3).map((d) => (
-                      <a key={d.domain} href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className={`exp-dom-pill mono${d.is_live ? ' is-live' : ''}`}>
-                        <span className={`exp-dot-sm${d.is_live ? ' is-live' : ''}`} aria-hidden="true" />
-                        <span>{d.domain}</span>
-                      </a>
-                    ))}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="exp-empty">
-            <div>
-              <strong>{t('Posisi Top #1 Builder masih kosong', 'The #1 Top Builder spot is open')}</strong>
-              <p>
-                {t(
-                  `Saat ini ada ${explore?.stats?.total_domains ?? 0} domain .indo.dev terdaftar, dan belum ada yang diarahkan ke situs aktif. Pasang DNS di Dashboard untuk jadi Top #1.`,
-                  `${explore?.stats?.total_domains ?? 0} .indo.dev domains are registered so far, all still parked. Point your DNS in Dashboard to claim #1.`
-                )}
-              </p>
+          )}
+        </>
+      ) : (
+        <>
+          <section className="dw-dinding" aria-label={t('Developer di dinding', 'Developers on the wall')}>
+            <div className="dw-judul">
+              <h2>
+                {pilih
+                  ? (isEn ? `Developers from ${pilih}` : `Developer dari ${pilih}`)
+                  : <><span className="dw-jumlah">{totalJoined.toLocaleString('id-ID')}</span> {t('developer sudah gabung', 'developers joined')}</>}
+              </h2>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                {pilih && <button type="button" className="dw-reset" onClick={() => setPilih(null)}>{t('Tampilkan semua', 'Show all')}</button>}
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('peta')}>
+                  {t('← Kembali ke Peta 3D', '← Back to 3D Map')}
+                </button>
+              </div>
             </div>
-            <a className="btn btn-primary btn-sm" href="/dashboard/">{t('Atur DNS di Dashboard', 'Configure DNS')}</a>
-          </div>
-        )}
-      </section>
+            <ul className="dw-mosaik">
+              {tampil.map((o, i) => (
+                <li key={o.user}>
+                  <a href={`/@${o.user}`} aria-label={`${o.nama}, ${o.kota}`}>
+                    <Foto o={o} segera={i < 48} />
+                    <span className="dw-cap"><b>{o.nama}</b>{o.kota}</span>
+                  </a>
+                </li>
+              ))}
+              {petakAnggota.map((a) => (
+                <li key={`a${a.nomor}`} className={a.gh ? 'dw-anggota dw-gh' : `dw-anggota dw-w${a.nomor % 8}`}>
+                  <a href={a.gh ? `/@${a.gh}/` : a.pid ? `/m/${a.pid}/` : undefined} aria-label={a.nama ? `${a.nama}, ${a.kota}` : (a.panggilan || a.gh || 'Anggota Starter Pack')}>
+                    {a.gh && a.gh_foto ? <img src={`${a.gh_foto}${a.gh_foto.includes('?') ? '&' : '?'}s=96`} alt="" loading="lazy" /> : <span className="dw-inisial">{a.inisial}</span>}
+                    <span className="dw-cap"><b>{a.nama || a.panggilan || 'Anggota'}</b>{a.kotaRapi || 'Starter Pack'}</span>
+                  </a>
+                </li>
+              ))}
+              <li><button type="button" className="dw-tempat" onClick={() => setBuka(true)} aria-label="Tambah namamu">+</button></li>
+              {Array.from({ length: Math.max(0, kosong - 1) }, (_, i) => <li key={`k${i}`} className="dw-kosong" aria-hidden="true" />)}
+            </ul>
+          </section>
 
-      <section className="dw-dinding" aria-label={t('Developer di dinding', 'Developers on the wall')}>
-        <div className="dw-judul">
-          <h2>
-            {pilih
-              ? (isEn ? `Developers from ${pilih}` : `Developer dari ${pilih}`)
-              : <><span className="dw-jumlah">{orang.length + anggotaUnik.length}</span> {t('developer sudah gabung', 'developers joined')}</>}
-          </h2>
-          {pilih && <button type="button" className="dw-reset" onClick={() => setPilih(null)}>{t('Tampilkan semua', 'Show all')}</button>}
-        </div>
-        <ul className="dw-mosaik">
-          {tampil.map((o, i) => (
-            <li key={o.user}>
-              <a href={`/@${o.user}`} aria-label={`${o.nama}, ${o.kota}`}>
-                <Foto o={o} segera={i < 48} />
-                <span className="dw-cap"><b>{o.nama}</b>{o.kota}</span>
-              </a>
-            </li>
-          ))}
-          {petakAnggota.map((a) => (
-            <li key={`a${a.nomor}`} className={a.gh ? 'dw-anggota dw-gh' : `dw-anggota dw-w${a.nomor % 8}`}>
-              <a href={a.gh ? `/@${a.gh}/` : a.pid ? `/m/${a.pid}/` : undefined} aria-label={a.nama ? `${a.nama}, ${a.kota}` : (a.panggilan || a.gh || 'Anggota Starter Pack')}>
-                {a.gh && a.gh_foto ? <img src={`${a.gh_foto}${a.gh_foto.includes('?') ? '&' : '?'}s=96`} alt="" loading="lazy" /> : <span className="dw-inisial">{a.inisial}</span>}
-                <span className="dw-cap"><b>{a.nama || a.panggilan || 'Anggota'}</b>{a.kotaRapi || 'Starter Pack'}</span>
-              </a>
-            </li>
-          ))}
-          <li><button type="button" className="dw-tempat" onClick={() => setBuka(true)} aria-label="Tambah namamu">+</button></li>
-          {Array.from({ length: Math.max(0, kosong - 1) }, (_, i) => <li key={`k${i}`} className="dw-kosong" aria-hidden="true" />)}
-        </ul>
-      </section>
+          <section className="dw-top-strip" aria-label={t('Top Builders .indo.dev', '.indo.dev Top Builders')}>
+            <div className="dw-top-head">
+              <div>
+                <h2>{t('Top Builders .indo.dev (Situs Aktif Terbanyak)', '.indo.dev Top Builders (Most Active Sites)')}</h2>
+                <p>
+                  {t(
+                    'Urutan Top dihitung dari jumlah situs .indo.dev yang benar-benar aktif (DNS/NS terpasang), bukan sekadar domain parkir.',
+                    'Top ranking counts live .indo.dev sites with configured DNS or Custom NS, not idle parked domains.'
+                  )}
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <a className="btn btn-outline btn-sm" href="/explore/">
+                  {t('Explore Semua Domain →', 'Explore All Domains →')}
+                </a>
+              </div>
+            </div>
+            {explore?.builders?.some((b) => b.is_top) ? (
+              <div className="exp-builder-grid">
+                {explore.builders.filter((b) => b.is_top).slice(0, 6).map((b) => {
+                  const liveRatio = b.total_domains > 0 ? Math.min(100, Math.round((b.active_sites / b.total_domains) * 100)) : 0;
+                  return (
+                    <article key={b.handle} className={`exp-builder-card${b.rank <= 3 ? ` is-rank-${b.rank}` : ''}`}>
+                      <div className="exp-builder-head">
+                        <span className="exp-rank mono">#{b.rank}</span>
+                        <div className="exp-builder-id">
+                          <a href={b.profile_url || '/wall/'} className="exp-builder-name">{b.name}</a>
+                          <span className="exp-builder-handle mono">
+                            {b.github_login ? `@${b.github_login}` : t('Anggota', 'Member')}
+                            {b.kota ? ` · ${b.kota}` : ''}
+                          </span>
+                        </div>
+                        <div className="exp-builder-stat mono">
+                          <span className="exp-stat-live">{b.active_sites} {t('aktif', 'live')}</span>
+                          <span className="exp-stat-tot">/ {b.total_domains}</span>
+                        </div>
+                      </div>
+                      <div className="exp-ratio-track" aria-hidden="true">
+                        <span className="exp-ratio-fill" style={{ width: `${liveRatio}%` }} />
+                      </div>
+                      <div className="exp-builder-domains">
+                        {b.domains.slice(0, 3).map((d) => (
+                          <a key={d.domain} href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className={`exp-dom-pill mono${d.is_live ? ' is-live' : ''}`}>
+                            <span className={`exp-dot-sm${d.is_live ? ' is-live' : ''}`} aria-hidden="true" />
+                            <span>{d.domain}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="exp-empty">
+                <div>
+                  <strong>{t('Posisi Top #1 Builder masih kosong', 'The #1 Top Builder spot is open')}</strong>
+                  <p>
+                    {t(
+                      `Saat ini ada ${explore?.stats?.total_domains ?? 0} domain .indo.dev terdaftar, dan belum ada yang diarahkan ke situs aktif. Pasang DNS di Dashboard untuk jadi Top #1.`,
+                      `${explore?.stats?.total_domains ?? 0} .indo.dev domains are registered so far, all still parked. Point your DNS in Dashboard to claim #1.`
+                    )}
+                  </p>
+                </div>
+                <a className="btn btn-primary btn-sm" href="/dashboard/">{t('Atur DNS di Dashboard', 'Configure DNS')}</a>
+              </div>
+            )}
+          </section>
+        </>
+      )}
 
       <Form buka={buka} onTutup={() => setBuka(false)} />
       <FormTampil buka={bukaTampil} onTutup={() => setBukaTampil(false)} onBerubah={muatAnggota} />
