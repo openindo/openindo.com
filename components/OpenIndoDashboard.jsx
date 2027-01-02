@@ -24,69 +24,124 @@ const QUICK_CONNECT = [
   {
     id: 'vercel',
     label: 'Vercel',
-    sub: '1-klik Apex CNAME',
-    instant: true,
-    records: [{ type: 'CNAME', name: '@', value: 'cname.vercel-dns.com', ttl: 300 }],
-    hint: 'Tambahkan domain ini di Settings -> Domains proyek Vercel kamu, lalu klik Pasang Sekarang.',
-  },
-  {
-    id: 'ghpages',
-    label: 'GitHub Pages',
-    sub: '1-klik 4 IP Apex',
-    instant: true,
-    records: [
-      { type: 'A', name: '@', value: '185.199.108.153', ttl: 300 },
-      { type: 'A', name: '@', value: '185.199.109.153', ttl: 300 },
-      { type: 'A', name: '@', value: '185.199.110.153', ttl: 300 },
-      { type: 'A', name: '@', value: '185.199.111.153', ttl: 300 },
-    ],
-    hint: 'Otomatis memasang 4 IP resmi GitHub Pages sekaligus. Lalu isi Custom Domain di Settings -> Pages repo GitHub kamu.',
-  },
-  {
-    id: 'netlify',
-    label: 'Netlify',
-    sub: '1-klik Apex CNAME',
-    instant: true,
-    records: [{ type: 'CNAME', name: '@', value: 'apex-loadbalancer.netlify.com', ttl: 300 }],
-    hint: 'Tambahkan domain ini di Domain Management Netlify, lalu klik Pasang Sekarang.',
+    logo: '/logos/vercel.png',
+    sub: '1-Klik · Instan / Custom',
+    badge: 'Instan',
+    mode: 'vercel',
+    placeholder: 'proyekku.vercel.app atau cname.vercel-dns.com',
+    defaultTarget: 'cname.vercel-dns.com',
+    dashUrl: 'https://vercel.com/dashboard',
+    dashLabel: 'Buka Vercel ↗',
+    hint: 'Paste alamat .vercel.app biar langsung live dalam 5 detik, atau pakai cname.vercel-dns.com + tempel TXT vc-domain-verify (otomatis terbit di _vercel.indo.dev).',
   },
   {
     id: 'cfpages',
     label: 'Cloudflare Pages',
-    sub: 'CNAME -> *.pages.dev',
-    instant: false,
-    type: 'CNAME',
-    name: '@',
-    value: 'proyek.pages.dev',
-    hint: 'Ganti "proyek.pages.dev" dengan alamat Cloudflare Pages kamu lalu klik + Tambah.',
+    logo: '/logos/cloudflare-pages.png',
+    sub: '1-Klik · *.pages.dev',
+    badge: 'Instan',
+    mode: 'cname',
+    placeholder: 'proyekku.pages.dev',
+    defaultTarget: '',
+    dashUrl: 'https://dash.cloudflare.com/',
+    dashLabel: 'Buka Cloudflare ↗',
+    hint: 'Paste alamat *.pages.dev kamu. Otomatis aktif lewat Edge Proxy dengan SSL penuh tanpa bentrok Error 1014.',
+  },
+  {
+    id: 'ghpages',
+    label: 'GitHub Pages',
+    logo: '/logos/github-pages.png',
+    sub: '1-Klik · 4 IP Resmi',
+    badge: '1-Klik',
+    mode: 'ghpages',
+    placeholder: 'username GitHub (opsional, untuk www)',
+    defaultTarget: '',
+    dashUrl: 'https://github.com/',
+    dashLabel: 'Buka GitHub ↗',
+    hint: 'Otomatis pasang 4 IP resmi GitHub Pages sekaligus (+ CNAME www jika isi username). Lalu simpan domain di Settings -> Pages repo kamu.',
+  },
+  {
+    id: 'netlify',
+    label: 'Netlify',
+    logo: '/logos/netlify.png',
+    sub: '1-Klik · Direct SSL',
+    badge: '1-Klik',
+    mode: 'cname',
+    placeholder: 'namasite.netlify.app atau apex-loadbalancer.netlify.com',
+    defaultTarget: 'apex-loadbalancer.netlify.com',
+    dashUrl: 'https://app.netlify.com/',
+    dashLabel: 'Buka Netlify ↗',
+    hint: 'Tempel alamat *.netlify.app atau gunakan apex-loadbalancer.netlify.com, lalu klik Sambungkan Sekarang.',
   },
   {
     id: 'railway',
     label: 'Railway',
-    sub: 'CNAME -> up.railway.app',
-    instant: false,
-    type: 'CNAME',
-    name: '@',
-    value: 'proyek.up.railway.app',
-    hint: 'Tempel target CNAME dari menu Networking proyek Railway kamu lalu klik + Tambah.',
+    logo: '/logos/railway.png',
+    sub: '1-Klik · up.railway.app',
+    badge: 'Instan',
+    mode: 'cname',
+    placeholder: 'proyek.up.railway.app',
+    defaultTarget: '',
+    dashUrl: 'https://railway.com/dashboard',
+    dashLabel: 'Buka Railway ↗',
+    hint: 'Tempel domain *.up.railway.app dari tab Networking proyek Railway kamu, lalu klik Sambungkan.',
+  },
+  {
+    id: 'render',
+    label: 'Render',
+    logo: '/logos/render.svg',
+    sub: '1-Klik · onrender.com',
+    badge: 'Instan',
+    mode: 'cname',
+    placeholder: 'proyek.onrender.com',
+    defaultTarget: '',
+    dashUrl: 'https://dashboard.render.com/',
+    dashLabel: 'Buka Render ↗',
+    hint: 'Tempel alamat *.onrender.com dari layanan Web Service atau Static Site Render kamu.',
+  },
+  {
+    id: 'firebase',
+    label: 'Firebase Hosting',
+    logo: '/logos/firebase-hosting.png',
+    sub: '1-Klik · web.app',
+    badge: 'Instan',
+    mode: 'cname',
+    placeholder: 'proyek.web.app',
+    defaultTarget: '',
+    dashUrl: 'https://console.firebase.google.com/',
+    dashLabel: 'Buka Firebase ↗',
+    hint: 'Tempel alamat *.web.app atau *.firebaseapp.com dari Firebase Hosting kamu.',
   },
   {
     id: 'vps',
     label: 'VPS / Server IP',
-    sub: 'A Record IPv4',
-    instant: false,
-    type: 'A',
-    name: '@',
-    value: '',
-    hint: 'Masukkan alamat IPv4 publik server VPS kamu (contoh: 43.173.x.x) lalu klik + Tambah.',
+    logo: '',
+    sub: '1-Klik · A Record IPv4',
+    badge: 'SSL Gratis',
+    mode: 'ip',
+    placeholder: '43.173.x.x',
+    defaultTarget: '',
+    dashUrl: '',
+    dashLabel: '',
+    hint: 'Masukkan IPv4 publik server VPS/Docker/Coolify kamu. Langsung dapat HTTPS Cloudflare gratis.',
   },
 ];
 
 const DNS_PRESETS = [
-  { label: 'Vercel TXT Verifikasi', type: 'TXT', name: '_vercel', value: 'vc-domain-verify=', hint: 'Tempel nilai verifikasi TXT dari dashboard Vercel kamu.' },
-  { label: 'GitHub Pages (www)', type: 'CNAME', name: 'www', value: 'username.github.io', hint: 'Ganti "username" dengan username GitHub kamu.' },
-  { label: 'Render', type: 'CNAME', name: '@', value: 'proyek.onrender.com', hint: 'Ganti dengan alamat .onrender.com dari layanan Render kamu.' },
+  { label: 'Vercel TXT Verifikasi', logo: '/logos/vercel.png', type: 'TXT', name: '_vercel', value: 'vc-domain-verify=', hint: 'Tempel nilai verifikasi TXT dari Vercel. Sistem otomatis menerbitkan ke _vercel.indo.dev.' },
+  { label: 'Cloudflare Tunnel', logo: '/logos/cloudflare-quick-tunnels.png', type: 'CNAME', name: '@', value: 'xxx.trycloudflare.com', hint: 'Tempel host trycloudflare.com atau cfargotunnel.com kamu.' },
+  { label: 'Fly.io', logo: '/logos/fly-io.png', type: 'CNAME', name: '@', value: 'proyek.fly.dev', hint: 'Tempel alamat *.fly.dev dari aplikasi Fly.io kamu.' },
+  { label: 'Deno Deploy', logo: '/logos/deno-deploy.png', type: 'CNAME', name: '@', value: 'proyek.deno.dev', hint: 'Tempel alamat *.deno.dev dari proyek Deno Deploy kamu.' },
 ];
+
+function cleanHostInput(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '')
+    .replace(/\.$/, '')
+    .toLowerCase();
+}
 
 function isDomainLive(d) {
   if (!d) return false;
@@ -97,11 +152,11 @@ function isDomainLive(d) {
 }
 
 const NS_PRESETS = [
-  { label: 'DNS Bawaan OpenIndo', mode: 'hosted', ns: ['ns1.openindo.com', 'ns2.openindo.com'] },
-  { label: 'Vercel DNS', mode: 'custom', ns: ['ns1.vercel-dns.com', 'ns2.vercel-dns.com'] },
-  { label: 'DigitalOcean', mode: 'custom', ns: ['ns1.digitalocean.com', 'ns2.digitalocean.com', 'ns3.digitalocean.com'] },
-  { label: 'Hetzner DNS', mode: 'custom', ns: ['hydrogen.ns.hetzner.com', 'oxygen.ns.hetzner.com', 'helium.ns.hetzner.de'] },
-  { label: 'Bunny DNS', mode: 'custom', ns: ['kiki.bunny.net', 'coco.bunny.net'] },
+  { label: 'DNS Bawaan OpenIndo', logo: '', mode: 'hosted', ns: ['ns1.openindo.com', 'ns2.openindo.com'] },
+  { label: 'Vercel DNS', logo: '/logos/vercel.png', mode: 'custom', ns: ['ns1.vercel-dns.com', 'ns2.vercel-dns.com'] },
+  { label: 'Cloudflare DNS', logo: '/logos/cloudflare-dns.png', mode: 'custom', ns: ['ns1.cloudflare.com', 'ns2.cloudflare.com'] },
+  { label: 'Bunny DNS', logo: '/logos/bunny-net.png', mode: 'custom', ns: ['kiki.bunny.net', 'coco.bunny.net'] },
+  { label: 'DigitalOcean', logo: '', mode: 'custom', ns: ['ns1.digitalocean.com', 'ns2.digitalocean.com', 'ns3.digitalocean.com'] },
 ];
 
 function fmtDate(ms) {
@@ -204,6 +259,12 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
   const [lockVal, setLockVal] = useState(!!dom.transfer_lock);
   const [lockBusy, setLockBusy] = useState(false);
 
+  // Interactive 1-Click Connect wizard state
+  const [activePresetId, setActivePresetId] = useState('');
+  const [presetTarget, setPresetTarget] = useState('');
+  const [presetExtra, setPresetExtra] = useState('');
+  const activePreset = useMemo(() => QUICK_CONNECT.find((q) => q.id === activePresetId) || null, [activePresetId]);
+
   const loadDns = useCallback(async () => {
     setRecLoading(true);
     try {
@@ -221,23 +282,87 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
     loadDns();
     setDohData(null);
     setLockVal(!!dom.transfer_lock);
-  }, [loadDns, dom.transfer_lock]);
+    setActivePresetId('');
+    setPresetTarget('');
+    setPresetExtra('');
+  }, [loadDns, dom.domain_name, dom.transfer_lock]);
 
-  async function applyQuickConnect(q) {
-    if (!q.instant) {
-      setRecType(q.type);
-      setRecName(q.name);
-      setRecVal(q.value);
-      setPresetHint(q.hint || '');
-      setTimeout(() => valInputRef.current?.focus(), 40);
+  function selectQuickPreset(q) {
+    if (activePresetId === q.id) {
+      setActivePresetId('');
       return;
     }
+    setActivePresetId(q.id);
+    setPresetTarget(q.defaultTarget || '');
+    setPresetExtra('');
+    setPresetHint('');
+  }
+
+  async function submitQuickConnect(e) {
+    e.preventDefault();
+    if (!activePreset) return;
+    const q = activePreset;
+    const targetClean = cleanHostInput(presetTarget);
+    const toCreate = [];
+
+    if (q.mode === 'ghpages') {
+      toCreate.push(
+        { type: 'A', name: '@', value: '185.199.108.153', ttl: 300 },
+        { type: 'A', name: '@', value: '185.199.109.153', ttl: 300 },
+        { type: 'A', name: '@', value: '185.199.110.153', ttl: 300 },
+        { type: 'A', name: '@', value: '185.199.111.153', ttl: 300 }
+      );
+      const ghUser = targetClean.replace(/^@/, '').replace(/\.github\.io$/, '');
+      if (ghUser && /^[a-z0-9-]+$/i.test(ghUser)) {
+        toCreate.push({ type: 'CNAME', name: 'www', value: `${ghUser}.github.io`, ttl: 300 });
+      }
+    } else if (q.mode === 'vercel') {
+      const host = targetClean || 'cname.vercel-dns.com';
+      toCreate.push({ type: 'CNAME', name: '@', value: host, ttl: 300 });
+      const txt = String(presetExtra || '').trim();
+      if (txt) {
+        toCreate.push({ type: 'TXT', name: '_vercel', value: txt, ttl: 300 });
+      }
+    } else if (q.mode === 'ip') {
+      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(targetClean)) {
+        onNotice({ ok: false, text: 'Masukkan alamat IPv4 publik yang valid (contoh: 43.173.x.x).' });
+        return;
+      }
+      toCreate.push({ type: 'A', name: '@', value: targetClean, ttl: 300 });
+    } else {
+      if (!targetClean || !targetClean.includes('.')) {
+        onNotice({ ok: false, text: `Masukkan alamat tujuan ${q.label} yang valid (contoh: ${q.placeholder}).` });
+        return;
+      }
+      toCreate.push({ type: 'CNAME', name: '@', value: targetClean, ttl: 300 });
+    }
+
     setQuickBusy(q.id);
-    setPresetHint(q.hint || '');
     try {
+      // Remove conflicting apex A / CNAME records automatically so 1-click never fails on CNAME-vs-A collision
+      const replacingApex = toCreate.some((r) => r.name === '@' && (r.type === 'A' || r.type === 'CNAME'));
+      if (replacingApex) {
+        const apexConflicts = records.filter(
+          (x) =>
+            (String(x.name || '@').toLowerCase() === '@' || String(x.name || '').toLowerCase() === dom.domain_name.toLowerCase()) &&
+            (String(x.type).toUpperCase() === 'A' || String(x.type).toUpperCase() === 'CNAME')
+        );
+        for (const oldRec of apexConflicts) {
+          const stillWanted = toCreate.some(
+            (n) =>
+              n.name === '@' &&
+              n.type === String(oldRec.type).toUpperCase() &&
+              n.value.toLowerCase() === String(oldRec.value || oldRec.content || '').trim().toLowerCase()
+          );
+          if (!stillWanted) {
+            await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns/${encodeURIComponent(oldRec.id)}`, { method: 'DELETE' });
+          }
+        }
+      }
+
       let okCount = 0;
       let lastErr = '';
-      for (const rec of q.records) {
+      for (const rec of toCreate) {
         const exists = records.some(
           (x) =>
             String(x.type).toUpperCase() === rec.type &&
@@ -255,12 +380,13 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
       if (okCount > 0) {
         onNotice({
           ok: true,
-          text: `${q.label} berhasil dipasang (${okCount} record) untuk ${dom.domain_name}! Situs biasanya aktif dalam 1-2 menit.`,
+          text: `${q.label} tersambung (${okCount} record) ke ${dom.domain_name}! Situs siap dibuka dalam beberapa detik.`,
         });
+        setActivePresetId('');
         await loadDns();
         onRefresh({ silent: true });
       } else {
-        onNotice({ ok: false, text: lastErr || `Gagal memasang preset ${q.label}.` });
+        onNotice({ ok: false, text: lastErr || `Gagal menyambungkan ${q.label}.` });
       }
     } finally {
       setQuickBusy('');
@@ -465,23 +591,95 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
             </div>
           )}
 
-          <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--fg)', marginBottom: 8 }}>
-            Hubungkan situs dalam 1 klik:
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fg)' }}>
+              Sambungkan situs dalam 1 klik
+            </div>
+            <span style={{ fontSize: 11.5, color: 'var(--muted-fg)' }}>
+              Otomatis ganti record bentrok + SSL gratis
+            </span>
           </div>
           <div className="oid-quick-grid">
-            {QUICK_CONNECT.map((q) => (
-              <button
-                key={q.id}
-                type="button"
-                className={`oid-quick-card${q.instant ? ' is-instant' : ''}`}
-                disabled={quickBusy === q.id}
-                onClick={() => applyQuickConnect(q)}
-              >
-                <span className="oid-quick-title">{quickBusy === q.id ? 'Memasang...' : q.label}</span>
-                <span className="oid-quick-sub">{q.sub}</span>
-              </button>
-            ))}
+            {QUICK_CONNECT.map((q) => {
+              const isOpen = activePresetId === q.id;
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  className={`oid-quick-card${isOpen ? ' is-open' : ''}`}
+                  disabled={quickBusy === q.id}
+                  onClick={() => selectQuickPreset(q)}
+                >
+                  <span className="oid-quick-logo">
+                    {q.logo ? (
+                      <img src={q.logo} alt={q.label} width={22} height={22} loading="lazy" />
+                    ) : (
+                      <span className="oid-quick-vps-ico" aria-hidden="true">IP</span>
+                    )}
+                  </span>
+                  <span className="oid-quick-body">
+                    <span className="oid-quick-title">{quickBusy === q.id ? 'Menyambungkan...' : q.label}</span>
+                    <span className="oid-quick-sub">{q.sub}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
+
+          {activePreset && (
+            <form className="oid-connect-box" onSubmit={submitQuickConnect}>
+              <div className="oid-connect-head">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span className="oid-quick-logo is-lg">
+                    {activePreset.logo ? (
+                      <img src={activePreset.logo} alt={activePreset.label} width={24} height={24} />
+                    ) : (
+                      <span className="oid-quick-vps-ico" aria-hidden="true">IP</span>
+                    )}
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--fg)' }}>
+                      Sambungkan {dom.domain_name} ke {activePreset.label}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--muted-fg)' }}>{activePreset.hint}</div>
+                  </div>
+                </div>
+                {activePreset.dashUrl && (
+                  <a className="btn btn-outline btn-sm" href={activePreset.dashUrl} target="_blank" rel="noopener noreferrer">
+                    {activePreset.dashLabel}
+                  </a>
+                )}
+              </div>
+
+              <div className="oid-connect-fields">
+                <input
+                  className="oid-input"
+                  value={presetTarget}
+                  onChange={(e) => setPresetTarget(e.target.value)}
+                  placeholder={activePreset.placeholder}
+                  aria-label={`Target ${activePreset.label}`}
+                  autoFocus
+                />
+                {activePreset.mode === 'vercel' && (
+                  <input
+                    className="oid-input"
+                    value={presetExtra}
+                    onChange={(e) => setPresetExtra(e.target.value)}
+                    placeholder="Opsional: tempel TXT vc-domain-verify=... (auto ke _vercel.indo.dev)"
+                    aria-label="Vercel TXT verifikasi"
+                  />
+                )}
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button type="submit" className="btn btn-primary btn-sm" style={{ height: 38 }} disabled={quickBusy === activePreset.id}>
+                    {quickBusy === activePreset.id ? 'Menyambungkan...' : `⚡ Sambungkan ke ${activePreset.label}`}
+                  </button>
+                  <button type="button" className="btn btn-outline btn-sm" style={{ height: 38 }} onClick={() => setActivePresetId('')}>
+                    Batal
+                  </button>
+                </div>
+              </div>
+            </form>
+          )}
 
           <div style={{ fontSize: 12, color: 'var(--muted-fg)', marginBottom: 6 }}>Preset tambahan:</div>
           <div className="oid-presets">
@@ -491,6 +689,7 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
                 type="button"
                 className="oid-preset-btn"
                 onClick={() => {
+                  setActivePresetId('');
                   setRecType(p.type);
                   setRecName(p.name);
                   setRecVal(p.value);
@@ -498,7 +697,8 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
                   setTimeout(() => valInputRef.current?.focus(), 40);
                 }}
               >
-                {p.label}
+                {p.logo && <img src={p.logo} alt="" width={15} height={15} className="oid-preset-ico" />}
+                <span>{p.label}</span>
               </button>
             ))}
           </div>
@@ -654,7 +854,8 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
                   if (p.mode === 'custom') setNsList(p.ns);
                 }}
               >
-                {p.label}
+                {p.logo && <img src={p.logo} alt="" width={15} height={15} className="oid-preset-ico" />}
+                <span>{p.label}</span>
               </button>
             ))}
           </div>
