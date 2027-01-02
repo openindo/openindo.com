@@ -43,6 +43,21 @@
 
 ---
 
+## Legal, Anti-Abuse & Registrar Policies
+
+> [!IMPORTANT]
+> **Zero Tolerance & Registrant Liability:** OpenIndo and `indo.domains` operate strictly as **neutral technical DNS naming intermediaries**. Every `.indo.dev` registrant bears **full civil and criminal liability** for all content and activities under their subdomain. Use for **fraud/phishing, online gambling (judol), hate speech/SARA, malware, CSAM, or any illegal activity** is strictly prohibited and subject to immediate **`serverHold`** suspension (`< 6h` emergency SLA) and permanent account ban. While public WHOIS/RDAP redacts personal data (RFC 9537 / UU PDP), registration audit logs are retained for lawful cooperation with Indonesian authorities (Komdigi, BSSN, Police, Courts).
+
+| Policy Document | Summary |
+| :--- | :--- |
+| **[Acceptable Use Policy (EN)](policies/ACCEPTABLE_USE_POLICY.md)** | Zero-tolerance prohibited uses (fraud/phishing, judol, SARA, malware, illegal content), automated filtering, and enforcement tiers |
+| **[Kebijakan Penggunaan / AUP (ID)](policies/KEBIJAKAN_PENGGUNAAN.id.md)** | Versi Bahasa Indonesia resmi kebijakan penggunaan `.indo.dev` |
+| **[Terms & Legal Disclaimer (EN)](policies/TERMS_AND_LEGAL_DISCLAIMER.md)** | Neutral technical operator role, sole registrant liability, notice-and-takedown safe harbor, indemnification, and lawful audit disclosure |
+| **[Syarat, Ketentuan & Disclaimer (ID)](policies/SYARAT_KETENTUAN_DAN_DISCLAIMER.id.md)** | Versi Bahasa Indonesia perlindungan hukum operator sesuai UU ITE, Permenkominfo 5/2020, dan UU PDP No. 27/2022 |
+| **[Abuse Reporting & Takedown SLA](policies/ABUSE_AND_TAKEDOWN.md)** | Public reporting channel (**[openindo.com/dev/report/](https://openindo.com/dev/report/)** / `abuse@openindo.com`), `< 6h` emergency `serverHold` SLA, and transparency |
+
+---
+
 ## Community Track Record & Starter Pack Vol. 1 Impact
 
 <p align="center">

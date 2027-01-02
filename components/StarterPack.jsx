@@ -568,6 +568,108 @@ export default function StarterPack({ children }) {
         {/* 3. YC-style AI Agent Connect Card ala a-i.sh */}
         <OpenIndoAgentCard />
 
+        {/* 3b. Kebijakan Penggunaan, Penafian Hukum & Anti-Penyalahgunaan (Ala Registrar) */}
+        <section
+          id="kebijakan-hukum"
+          aria-labelledby="legalJudul"
+          style={{
+            marginTop: 56,
+            marginBottom: 40,
+            padding: '28px 24px',
+            borderRadius: 16,
+            border: '1px solid var(--border)',
+            background: 'var(--card)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+            <div>
+              <span
+                style={{
+                  display: 'inline-block',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: '#ef3340',
+                  marginBottom: 6,
+                }}
+              >
+                {t('Kepatuhan Registri & Perlindungan Publik', 'Registry Compliance & Public Safety')}
+              </span>
+              <h2 id="legalJudul" className="blok-judul" style={{ margin: 0 }}>
+                {t('Kebijakan Penggunaan, Penafian Hukum & Anti-Penyalahgunaan', 'Acceptable Use, Legal Disclaimer & Anti-Abuse Policy')}
+              </h2>
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <a className="btn btn-primary" href="/dev/report/">
+                {t('Lapor Penyalahgunaan', 'Report Abuse')}
+              </a>
+              <a className="btn btn-ghost" href="/dev/policies/">
+                {t('Kebijakan Lengkap', 'Full Policies')}
+              </a>
+              <a
+                className="btn btn-ghost"
+                href="https://github.com/openindo/openindo.com/tree/main/policies"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('Dokumen di GitHub ↗', 'GitHub Legal Docs ↗')}
+              </a>
+            </div>
+          </div>
+
+          <p style={{ margin: '0 0 20px', fontSize: 14, lineHeight: 1.65, color: 'var(--muted-fg)' }}>
+            {t(
+              'OpenIndo dan indo.domains beroperasi semata-mata sebagai penyedia infrastruktur pencatatan & resolusi DNS teknis yang netral. Kami menerapkan standar anti-penyalahgunaan ala registrar untuk melindungi publik, developer, dan reputasi ekstensi .indo.dev.',
+              'OpenIndo and indo.domains operate strictly as neutral technical DNS naming intermediaries. We enforce registrar-grade anti-abuse policies to protect the public, developers, and the integrity of .indo.dev.'
+            )}
+          </p>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: 14,
+            }}
+          >
+            <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--bg)' }}>
+              <h3 style={{ margin: '0 0 6px', fontSize: 14, fontWeight: 700, color: 'var(--fg)' }}>
+                {t('Nol Toleransi Konten Ilegal', 'Zero Tolerance for Illegal Use')}
+              </h3>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--muted-fg)' }}>
+                {t(
+                  'Dilarang keras untuk penipuan/phishing, judi online (judol), SARA/ujaran kebencian, malware, CSAM, dan pencatutan merek/instansi. Laporan darurat ditindak serverHold segera (target < 6 jam, maks. 24 jam).',
+                  'Strictly prohibited for fraud/phishing, online gambling (judol), hate speech/SARA, malware, CSAM, and brand impersonation. Emergency reports receive immediate serverHold (< 6h target, max 24h).'
+                )}
+              </p>
+            </div>
+
+            <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--bg)' }}>
+              <h3 style={{ margin: '0 0 6px', fontSize: 14, fontWeight: 700, color: 'var(--fg)' }}>
+                {t('Tanggung Jawab Penuh Pendaftar', 'Sole Registrant Liability')}
+              </h3>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--muted-fg)' }}>
+                {t(
+                  'Pemilik subdomain .indo.dev bertanggung jawab penuh secara perdata dan pidana atas seluruh konten & aktivitasnya, serta membebaskan OpenIndo dan mitra infrastruktur dari klaim pihak ketiga (UU ITE & Permenkominfo 5/2020).',
+                  'Each .indo.dev registrant bears full civil and criminal liability for all content and activities under their subdomain and indemnifies OpenIndo and its infrastructure partners against third-party claims.'
+                )}
+              </p>
+            </div>
+
+            <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--bg)' }}>
+              <h3 style={{ margin: '0 0 6px', fontSize: 14, fontWeight: 700, color: 'var(--fg)' }}>
+                {t('Log Audit & Kerja Sama Hukum', 'Audit Trail & Lawful Cooperation')}
+              </h3>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--muted-fg)' }}>
+                {t(
+                  'WHOIS/RDAP publik meredaksi data pribadi (UU PDP No. 27/2022), namun seluruh pendaftaran terdata dalam log audit (akun terverifikasi, IP, waktu) dan dapat diserahkan ke aparat penegak hukum atas permintaan sah.',
+                  'Public WHOIS/RDAP redacts personal data (UU PDP / RFC 9537), while registration audit logs (verified account, IP, timestamps) are retained for lawful disclosure to competent authorities.'
+                )}
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* 4. FAQ */}
         {children}
       </main>

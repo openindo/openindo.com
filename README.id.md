@@ -29,6 +29,18 @@
 
 > **Klaim `.indo.dev` gratis tahun pertama:** Klik ⭐ Star repo ini, login GitHub di **[openindo.com/dev](https://openindo.com/dev/)**, lalu klaim nama `.indo.dev` (minimal 5 huruf) langsung aktif.
 
+## Kebijakan Hukum, Anti-Penyalahgunaan & Disclaimer (Ala Registrar)
+
+> [!IMPORTANT]
+> **Nol Toleransi & Tanggung Jawab Hukum Pendaftar:** OpenIndo dan `indo.domains` bertindak semata-mata sebagai **penyedia infrastruktur pencatatan & resolusi DNS teknis yang netral** (*neutral technical intermediary*). Setiap pemilik subdomain `.indo.dev` **bertanggung jawab penuh secara perdata dan pidana** atas seluruh konten serta aktivitasnya. Penggunaan untuk **penipuan/phishing, judi online (judol), SARA/ujaran kebencian, malware, CSAM, atau aktivitas ilegal lainnya** dilarang keras dan langsung ditindak **`serverHold`** (target `< 6 jam`, maks. 24 jam) serta blokir akun permanen. Meski WHOIS/RDAP publik meredaksi data pribadi (UU PDP No. 27/2022), seluruh pendaftaran **terdata dalam log audit** untuk kerja sama penegakan hukum yang sah (Komdigi, BSSN, Kepolisian RI, Pengadilan).
+
+| Dokumen Kebijakan | Ringkasan |
+| :--- | :--- |
+| **[Kebijakan Penggunaan / AUP (ID)](policies/KEBIJAKAN_PENGGUNAAN.id.md)** | Aturan nol toleransi penipuan/phishing, judol, SARA, malware, konten ilegal, filter otomatis, dan tingkat penindakan |
+| **[Syarat, Ketentuan & Disclaimer Hukum (ID)](policies/SYARAT_KETENTUAN_DAN_DISCLAIMER.id.md)** | Kedudukan operator netral, tanggung jawab penuh pendaftar, *safe harbor* (UU ITE & Permenkominfo 5/2020), *indemnification*, dan jejak audit UU PDP |
+| **[Prosedur Lapor Abuse & SLA Takedown](policies/ABUSE_AND_TAKEDOWN.md)** | Jalur lapor publik (**[openindo.com/dev/report/](https://openindo.com/dev/report/)** / `abuse@openindo.com`), SLA darurat `< 6 jam`, dan transparansi |
+| **[English Policies (`policies/`)](policies/ACCEPTABLE_USE_POLICY.md)** | [Acceptable Use Policy](policies/ACCEPTABLE_USE_POLICY.md) · [Terms & Legal Disclaimer](policies/TERMS_AND_LEGAL_DISCLAIMER.md) |
+
 ## Rekam Jejak Komunitas & Starter Pack Vol. 1
 
 <p align="center">
