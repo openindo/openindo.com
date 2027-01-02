@@ -115,6 +115,7 @@ export default function IndoDevPortal() {
   const [err, setErr] = useState('');
   const [user, setUser] = useState(null);
   const [claiming, setClaiming] = useState(false);
+  const [aupOk, setAupOk] = useState(false);
   const [claimMsg, setClaimMsg] = useState(null);
   const [handoffDns, setHandoffDns] = useState(null);
   const [badgeCopied, setBadgeCopied] = useState(false);
@@ -224,6 +225,10 @@ export default function IndoDevPortal() {
 
   async function daftarLangsung(skipGate = false) {
     if (!result?.domain) return;
+    if (!aupOk && !skipGate) {
+      setClaimMsg({ ok: false, text: 'Centang persetujuan Kebijakan Penggunaan (AUP) & Penafian Hukum terlebih dahulu sebelum mengklaim domain.' });
+      return;
+    }
     if (Number(result.price_create_idr) > 0) {
       navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(result.domain)}`, { medium: 'indo_dev', content: 'indo-domains' });
       return;
@@ -238,7 +243,7 @@ export default function IndoDevPortal() {
       const r = await fetch('/api/domains/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ domain_name: result.domain, duration_years: 1, via: claimVia }),
+        body: JSON.stringify({ domain_name: result.domain, duration_years: 1, via: claimVia, aup_accepted: true, aup_version: '1.1' }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -408,7 +413,7 @@ export default function IndoDevPortal() {
               </div>
               <div className="dev-res-actions">
                 {result.available ? (
-                  <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={() => daftarLangsung(false)}>
+                  <button type="button" className="btn btn-primary btn-sm" disabled={claiming || !aupOk} onClick={() => daftarLangsung(false)}>
                     {claiming
                       ? 'Mendaftarkan...'
                       : Number(result.price_create_idr) > 0
@@ -417,7 +422,7 @@ export default function IndoDevPortal() {
                           ? 'Login GitHub & Klaim Gratis →'
                           : !ghStatus?.starred
                             ? '⭐ Star & Klaim Gratis →'
-                            : 'Klaim Gratis (1-Klik) →'}
+                            : 'Klaim Gratis →'}
                   </button>
                 ) : (
                   <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(result.domain)}`}>
@@ -425,6 +430,38 @@ export default function IndoDevPortal() {
                   </a>
                 )}
               </div>
+              {result.available && (
+                <label
+                  style={{
+                    gridColumn: '1 / -1',
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 8,
+                    marginTop: 10,
+                    paddingTop: 10,
+                    borderTop: '1px solid var(--border)',
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                    color: 'var(--muted-fg)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={aupOk}
+                    onChange={(e) => setAupOk(e.target.checked)}
+                    style={{ marginTop: 3, accentColor: '#ef3340', flex: 'none' }}
+                  />
+                  <span>
+                    Saya menyetujui{' '}
+                    <a href="/dev/policies/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>
+                      Kebijakan Penggunaan (AUP) &amp; Penafian Hukum OpenIndo
+                    </a>
+                    , memahami larangan penipuan/phishing, judi online (judol), SARA, malware &amp; konten ilegal (<code>serverHold</code> segera), serta <strong>bertanggung jawab penuh secara hukum</strong> atas domain ini (pendaftaran terdata dalam log audit).
+                  </span>
+                </label>
+              )}
             </div>
           )}
 
