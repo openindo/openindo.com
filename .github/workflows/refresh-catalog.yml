@@ -1,0 +1,101 @@
+name: Refresh Catalog Limits
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      max_age:
+        description: Check entries last verified more than this many days ago
+        default: '60'
+      batch:
+        description: Maximum number of entries per run
+        default: '40'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-catalog
+  cancel-in-progress: false
+
+env:
+  BRANCH: bot/refresh-catalog
+
+jobs:
+  pending:
+    name: Look for an open refresh PR
+    if: vars.CATALOG_AI_URL != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      count: ${{ steps.open.outputs.count }}
+    steps:
+      - name: Count open refresh PRs
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --json isCrossRepository --jq 'map(select(.isCrossRepository | not)) | length')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+  refresh:
+    name: Check limits and open a PR
+    needs: pending
+    if: needs.pending.outputs.count == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Queue stale entries
+        env:
+          MAX_AGE: ${{ inputs.max_age || '60' }}
+        run: node examples/catalog-verifier/verify-freshness.mjs --max-age="$MAX_AGE" --json > "$RUNNER_TEMP/queue.json"
+
+      - name: Check limits against the official pages
+        env:
+          BATCH: ${{ inputs.batch || '40' }}
+          CATALOG_AI_URL: ${{ vars.CATALOG_AI_URL }}
+          CATALOG_AI_MODEL: ${{ vars.CATALOG_AI_MODEL }}
+          CATALOG_AI_KEY: ${{ secrets.CATALOG_AI_KEY }}
+        run: |
+          node scripts/refresh-catalog.mjs --queue="$RUNNER_TEMP/queue.json" --report="$RUNNER_TEMP/report.md" --batch="$BATCH" --round="$GITHUB_RUN_NUMBER"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate the updated catalog
+        run: |
+          npm run check
+          npm test
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet catalog; then
+            echo "No catalog changes to propose."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          git switch -c "$BRANCH"
+          git commit -m "chore(catalog): refresh free-tier limits" catalog
+          git push --force origin "$BRANCH"
+          gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" --title "chore(catalog): refresh free-tier limits" --body-file "$RUNNER_TEMP/report.md"
