@@ -47,22 +47,22 @@
 ### Direktori `.indo.dev` Terbaru (Auto-Sync)
 
 <!-- DOMAINS_SYNC:START -->
-**2.848** domain `.indo.dev` terdaftar · **263** situs aktif · **987** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
+**3.091** domain `.indo.dev` terdaftar · **332** situs aktif · **1.094** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
 
 | Domain Terbaru | Status | Builder | Terdaftar |
 | :--- | :---: | :--- | :---: |
-| [`jiwoo.indo.dev`](https://jiwoo.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
-| [`gogon.indo.dev`](https://gogon.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
-| [`stagg.indo.dev`](https://stagg.indo.dev) | ⚪ Parked | [@alroyrasyidresan](https://github.com/alroyrasyidresan) | 2027-01-01 |
-| [`mizone.indo.dev`](https://mizone.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`gogmagog.indo.dev`](https://gogmagog.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`magog.indo.dev`](https://magog.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`majuj.indo.dev`](https://majuj.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`yajuj.indo.dev`](https://yajuj.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`firaun.indo.dev`](https://firaun.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
-| [`boyfriend.indo.dev`](https://boyfriend.indo.dev) | ⚪ Parked | [@qcxint-crypto](https://github.com/qcxint-crypto) | 2027-01-01 |
+| [`rajxz.indo.dev`](https://rajxz.indo.dev) | ⚪ Parked | [@cornh531-cyber](https://github.com/cornh531-cyber) | 2027-01-02 |
+| [`imerp.indo.dev`](https://imerp.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
+| [`arivena.indo.dev`](https://arivena.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
+| [`nexotis.indo.dev`](https://nexotis.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
+| [`reinhardlabs.indo.dev`](https://reinhardlabs.indo.dev) | ⚪ Parked | [@reinharddev](https://github.com/reinharddev) | 2027-01-02 |
+| [`nihongo.indo.dev`](https://nihongo.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
+| [`cibaok.indo.dev`](https://cibaok.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
+| [`sejarah.indo.dev`](https://sejarah.indo.dev) | ⚪ Parked | [@dogascaro](https://github.com/dogascaro) | 2027-01-02 |
+| [`gatznime.indo.dev`](https://gatznime.indo.dev) | 🟢 Live | [@agatdwi](https://github.com/agatdwi) | 2027-01-02 |
+| [`workdispace.indo.dev`](https://workdispace.indo.dev) | ⚪ Parked | [@adhift](https://github.com/adhift) | 2027-01-02 |
 
-👉 **[Lihat semua 2.848 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
+👉 **[Lihat semua 3.091 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ## Terhubung ke AI Coding Agents (MCP, `llms.txt` & `skills.md`)
