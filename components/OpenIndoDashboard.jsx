@@ -1972,6 +1972,15 @@ export default function OpenIndoDashboard() {
                 >
                   {t('Bulk Check & Register', 'Bulk Check & Register')}
                 </a>
+                <a
+                  href="https://github.com/openindo/openindo.com/blob/main/domains/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="oid-tab"
+                  style={{ textDecoration: 'none' }}
+                >
+                  {t('GitOps PR (GitHub) ↗', 'GitOps PR (GitHub) ↗')}
+                </a>
               </div>
 
               {registerMode === 'bulk' ? (() => {

@@ -224,8 +224,16 @@ export default function ExploreDomains() {
           <a className="rs-btn-chrome rs-btn-sm" href="/dev/">
             {t('Klaim .indo.dev', 'Claim .indo.dev')}
           </a>
-          <a className="btn btn-outline btn-sm" href="/dashboard/">
+          <a className="btn btn-outline btn-sm" href="/dashboard/domains/">
             {t('Kelola DNS', 'Manage DNS')}
+          </a>
+          <a
+            className="btn btn-outline btn-sm"
+            href="https://github.com/openindo/openindo.com/blob/main/domains/README.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('Kontribusi via PR', 'Contribute via PR')}
           </a>
         </div>
       </header>
