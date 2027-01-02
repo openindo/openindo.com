@@ -80,6 +80,29 @@ const QUICK_CONNECT = [
     value: '',
     hint: 'Masukkan alamat IPv4 publik server VPS kamu (contoh: 43.173.x.x) lalu klik + Tambah.',
   },
+  {
+    id: 'fly',
+    label: 'Fly.io',
+    sub: 'A + AAAA + _acme-challenge',
+    instant: false,
+    records: [
+      { type: 'A', name: '@', value: '137.66.x.x', ttl: 300 },
+      { type: 'AAAA', name: '@', value: '2a09:8280:1::x', ttl: 300 },
+      { type: 'CNAME', name: '_acme-challenge', value: 'example.com.<hash>.flydns.net', ttl: 300 },
+    ],
+    hint: 'Isi IP A/AAAA dari "fly ips list" dan target CNAME _acme-challenge dari "fly certs setup", lalu klik + Tambah untuk tiap record.',
+  },
+  {
+    id: 'coolify',
+    label: 'Coolify',
+    sub: 'A @ + wildcard A *',
+    instant: false,
+    records: [
+      { type: 'A', name: '@', value: '203.0.113.10', ttl: 300 },
+      { type: 'A', name: '*', value: '203.0.113.10', ttl: 300 },
+    ],
+    hint: 'Ganti 203.0.113.10 dengan IP publik server Coolify kamu, lalu pasang untuk @ dan * (wildcard).',
+  },
 ];
 
 const DNS_PRESETS = [
@@ -225,9 +248,10 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
 
   async function applyQuickConnect(q) {
     if (!q.instant) {
-      setRecType(q.type);
-      setRecName(q.name);
-      setRecVal(q.value);
+      const rec = Array.isArray(q.records) && q.records.length ? q.records[0] : q;
+      setRecType(rec.type);
+      setRecName(rec.name);
+      setRecVal(rec.value);
       setPresetHint(q.hint || '');
       setTimeout(() => valInputRef.current?.focus(), 40);
       return;

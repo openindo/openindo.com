@@ -45,6 +45,21 @@ const PRESETS = {
   render: [
     { type: 'CNAME', name: '@', value: '<service>.onrender.com', note: 'Render web service target' },
   ],
+  fly: [
+    { type: 'A', name: '@', value: '137.66.x.x', note: 'Fly.io IPv4 from fly ips list (replace with your app IP)' },
+    { type: 'AAAA', name: '@', value: '2a09:8280:1::x', note: 'Fly.io IPv6 from fly ips list (replace with your app IP)' },
+    { type: 'CNAME', name: '_acme-challenge', value: 'example.com.<hash>.flydns.net', note: 'DNS-01 validation target from fly certs setup' },
+  ],
+  coolify: [
+    { type: 'A', name: '@', value: '203.0.113.10', note: 'Coolify server public IPv4 (replace with your server IP)' },
+    { type: 'A', name: '*', value: '203.0.113.10', note: 'Wildcard subdomains on the same Coolify server' },
+  ],
+};
+
+const PRESET_ALIASES = {
+  flyio: 'fly',
+  'fly.io': 'fly',
+  'fly-io': 'fly',
 };
 
 const MCP_GUIDES = {
@@ -67,7 +82,7 @@ Usage:
   openindo rdap <domain>        Fetch RFC 9083 RDAP JSON from rdap.indo.dev
   openindo showcase             Show active .indo.dev community domains
   openindo free [query]         Search 259+ developer free tiers (e.g. "ai", "postgres")
-  openindo preset [provider]    Print DNS presets (vercel|cloudflare|github|netlify|railway|render)
+  openindo preset [provider]    Print DNS presets (vercel|cloudflare|github|netlify|railway|render|fly|coolify)
   openindo mcp [agent]          Print MCP setup (claude|codex|cursor|antigravity|gemini|opencode|openclaw)
 
 Links:
@@ -200,13 +215,14 @@ function cmdFree(queryArgs) {
 }
 
 function cmdPreset(provider) {
-  const key = String(provider || '').trim().toLowerCase();
+  const rawKey = String(provider || '').trim().toLowerCase();
+  const key = PRESET_ALIASES[rawKey] || rawKey;
   if (!key || !PRESETS[key]) {
     console.log(`Available DNS presets: ${Object.keys(PRESETS).join(', ')}`);
     console.log('Example: openindo preset vercel');
     return;
   }
-  console.log(`DNS preset for ${key} (apply in https://openindo.com/dashboard/):\n`);
+  console.log(`DNS preset for ${rawKey} (apply in https://openindo.com/dashboard/):\n`);
   for (const rec of PRESETS[key]) {
     console.log(`${rec.type.padEnd(6)} ${rec.name.padEnd(10)} ${rec.value}   # ${rec.note}`);
   }
