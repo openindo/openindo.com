@@ -191,7 +191,7 @@ export default function Wall({ orang, kota }) {
             className={`dw-view-tab${mode === 'peta' ? ' is-active' : ''}`}
             onClick={() => setMode('peta')}
           >
-            <span>{t('Peta 3D', '3D Map')}</span>
+            <span>{t('Globe 3D', '3D Globe')}</span>
           </button>
           <button
             type="button"
@@ -238,7 +238,7 @@ export default function Wall({ orang, kota }) {
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                 {pilih && <button type="button" className="dw-reset" onClick={() => setPilih(null)}>{t('Tampilkan semua', 'Show all')}</button>}
                 <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('peta')}>
-                  {t('← Kembali ke Peta 3D', '← Back to 3D Map')}
+                  {t('← Kembali ke Globe 3D', '← Back to 3D Globe')}
                 </button>
               </div>
             </div>

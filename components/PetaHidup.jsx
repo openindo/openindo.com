@@ -6,26 +6,68 @@ import { KOTA } from '@/lib/kota.mjs';
 import { useBahasa } from './BahasaProvider';
 import './wall-super.css';
 
-// Map [lat, lon] -> percentage [leftPct, topPct] matching PETA viewBox (-1 .. cols+1, -1 .. rows+1)
-const VB_X0 = -1;
-const VB_Y0 = -1;
-const VB_W = PETA.cols + 2;
-const VB_H = PETA.rows + 2;
-const TITIK = PETA.titik.map(([k, r]) => `M${k} ${r}h0`).join('');
+const DEG = Math.PI / 180;
 
-function llToSvg([lat, lon]) {
-  return [(lon - PETA.lon0) / PETA.step, (PETA.lat1 - lat) / PETA.step];
+// Convert every Nusantara land dot from grid [col, row] to real spherical [lat, lon] in radians
+const LAND_POINTS = PETA.titik.map(([k, r]) => {
+  const lon = (PETA.lon0 + k * PETA.step) * DEG;
+  const lat = (PETA.lat1 - r * PETA.step) * DEG;
+  const cosLat = Math.cos(lat);
+  return {
+    x: cosLat * Math.sin(lon),
+    y: Math.sin(lat),
+    z: cosLat * Math.cos(lon),
+  };
+});
+
+// Precompute 3D unit vector for any [latDeg, lonDeg]
+function llToVec3(latDeg, lonDeg) {
+  const lat = latDeg * DEG;
+  const lon = lonDeg * DEG;
+  const cosLat = Math.cos(lat);
+  return {
+    x: cosLat * Math.sin(lon),
+    y: Math.sin(lat),
+    z: cosLat * Math.cos(lon),
+  };
 }
 
-function svgToPct(sx, sy) {
-  return [((sx - VB_X0) / VB_W) * 100, ((sy - VB_Y0) / VB_H) * 100];
+// Precompute 3D Indo-Pacific graticule polylines once at module load (zero trig allocations per frame!)
+const GRATICULE_LINES = (() => {
+  const lines = [];
+  for (let lonDeg = 80; lonDeg <= 160; lonDeg += 10) {
+    const pts = [];
+    for (let latDeg = -30; latDeg <= 30; latDeg += 4) pts.push(llToVec3(latDeg, lonDeg));
+    lines.push({ pts, equator: false });
+  }
+  for (let latDeg = -20; latDeg <= 20; latDeg += 10) {
+    const pts = [];
+    for (let lonDeg = 80; lonDeg <= 160; lonDeg += 4) pts.push(llToVec3(latDeg, lonDeg));
+    lines.push({ pts, equator: latDeg === 0 });
+  }
+  return lines;
+})();
+
+// Orthographic 3D projection rotated so (rotLon, rotLat) faces the camera (+Z)
+function projectPoint(v, cosLon, sinLon, cosLat, sinLat, cx, cy, R) {
+  // Rotate around Y by -rotLon
+  const x1 = v.x * cosLon - v.z * sinLon;
+  const z1 = v.x * sinLon + v.z * cosLon;
+  // Rotate around X by +rotLat
+  const y2 = v.y * cosLat - z1 * sinLat;
+  const z2 = v.y * sinLat + z1 * cosLat;
+  return {
+    sx: cx + x1 * R,
+    sy: cy - y2 * R,
+    z: z2,
+    visible: z2 > 0.04,
+  };
 }
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 
-// Deterministic hash for stable organic layout per developer
 function hashStr(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -47,15 +89,16 @@ function timeAgo(ms, isEn) {
   return isEn ? `${days}d ago` : `${days} hari lalu`;
 }
 
-// Indonesian hub cities for balanced archipelago distribution
+// Balanced Indonesian hubs covering Sumatra -> Papua
 const FALLBACK_HUBS = [
-  'Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang', 'Tangerang',
-  'Bekasi', 'Depok', 'Bogor', 'Medan', 'Makassar', 'Denpasar', 'Malang',
-  'Palembang', 'Balikpapan', 'Batam', 'Pekanbaru', 'Manado', 'Samarinda',
-  'Pontianak', 'Banjarmasin', 'Padang', 'Bandar Lampung', 'Solo', 'Jayapura',
+  'Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang', 'Medan',
+  'Makassar', 'Denpasar', 'Malang', 'Palembang', 'Balikpapan', 'Batam',
+  'Pekanbaru', 'Manado', 'Samarinda', 'Pontianak', 'Banjarmasin', 'Padang',
+  'Bandar Lampung', 'Solo', 'Ambon', 'Jayapura', 'Sorong', 'Kupang', 'Mataram',
 ];
 
-const DEFAULT_CAM = { tx: 0, ty: 0, zoom: 1.08, pitch: 38, yaw: -4 };
+// Default 3D Globe view: centered on Indonesia (117.5°E, -2.5°S), zoomed nicely to showcase the archipelago
+const DEFAULT_GLOBE = { lon: 117.5, lat: -2.5, zoom: 1.95 };
 
 export default function PetaHidup({
   orang = [],
@@ -71,24 +114,32 @@ export default function PetaHidup({
   const { isEn, t } = useBahasa();
   const [onlyLive, setOnlyLive] = useState(false);
   const [radarOn, setRadarOn] = useState(true);
-  const [is3D, setIs3D] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
-  const [radarIdx, setRadarIdx] = useState(0);
-  const [zoomTier, setZoomTier] = useState(1); // 1 = overview, 2 = regional (>=1.85), 3 = city (>=3.0)
-  const [zoomDisplay, setZoomDisplay] = useState('1.1x');
+  const [zoomLabel, setZoomLabel] = useState('2.0x');
   const [dragging, setDragging] = useState(false);
+  const [hoverCursor, setHoverCursor] = useState(false);
 
+  const stageRef = useRef(null);
   const canvasRef = useRef(null);
-  const worldRef = useRef(null);
-  const camCur = useRef({ ...DEFAULT_CAM });
-  const camTgt = useRef({ ...DEFAULT_CAM });
-  const dragState = useRef(null);
-  const pinchState = useRef(null);
-  const rafRef = useRef(0);
-  const lastTierRef = useRef(1);
-  const lastZoomLabelRef = useRef('1.1x');
+  const camCur = useRef({ ...DEFAULT_GLOBE });
+  const camTgt = useRef({ ...DEFAULT_GLOBE });
+  const dragRef = useRef(null);
+  const pinchRef = useRef(null);
+  const imgCacheRef = useRef(new Map());
+  const hitPinsRef = useRef([]); // Screen-space hit targets updated each render
+  const hitClustersRef = useRef([]);
+  const hoveredIdRef = useRef(null);
+  const lastZoomStrRef = useRef('2.0x');
+  const radarStartRef = useRef(Date.now());
+  const selectedIdRef = useRef(null);
+  const pilihKotaRef = useRef(null);
+  const radarOnRef = useRef(true);
 
-  // Map github login -> builder domain info from explore API
+  selectedIdRef.current = selectedId;
+  pilihKotaRef.current = pilihKota;
+  radarOnRef.current = radarOn;
+
+  // Map github login -> builder domain info
   const builderByGh = useMemo(() => {
     const m = new Map();
     for (const b of (explore?.builders || [])) {
@@ -97,7 +148,7 @@ export default function PetaHidup({
     return m;
   }, [explore]);
 
-  // Weighted city list with valid coordinates
+  // Weighted cities with valid [lat, lon]
   const weightedCities = useMemo(() => {
     const valid = kotaSemua.filter((k) => k.ll && Array.isArray(k.ll));
     if (valid.length >= 6) return valid;
@@ -108,12 +159,9 @@ export default function PetaHidup({
     }));
   }, [kotaSemua]);
 
-  // Build up to 140 real-avatar pins across Nusantara with anti-overlap tiering:
-  // tier 1 (slot 0..2 per city): visible at overview zoom (no pile-up!)
-  // tier 2 (slot 3..7 per city): blooms smoothly when zoomed >= 1.85x or city selected
-  // tier 3 (slot 8+ per city): blooms smoothly when zoomed >= 3.0x or city selected
-  const { pins, cityClusters } = useMemo(() => {
-    const maxPins = 140;
+  // Build pins with real [lat, lon] + 3D unit vector + regional anti-stacking distribution
+  const { pins, cityClusters, arcs } = useMemo(() => {
+    const maxPins = 150;
     const seen = new Set();
     const rawList = [];
 
@@ -134,9 +182,7 @@ export default function PetaHidup({
         profileUrl: `/@${gh}/`,
         domains: b?.domains || [],
         isLive: Boolean(b?.active_sites > 0),
-        activeSites: Number(b?.active_sites || 0),
         sejak: null,
-        priority: 3,
       });
     }
 
@@ -163,65 +209,55 @@ export default function PetaHidup({
         name: a.nama || a.panggilan || gh,
         handle: `@${gh}`,
         gh,
-        avatar: `${a.gh_foto}${a.gh_foto.includes('?') ? '&' : '?'}s=96`,
+        avatar: `${a.gh_foto}${a.gh_foto.includes('?') ? '&' : '?'}s=80`,
         initials: a.inisial || gh.slice(0, 2).toUpperCase(),
         city,
         ll: city ? (KOTA[city] || null) : null,
         profileUrl: `/@${gh}/`,
         domains: b?.domains || [],
         isLive: Boolean(b?.active_sites > 0),
-        activeSites: Number(b?.active_sites || 0),
         sejak: a.sejak || null,
-        priority: b?.active_sites > 0 ? 2 : 1,
       });
     }
 
-    // Build geographically balanced Indonesian hub pool (min 4.2 SVG units apart so Jabodetabek suburbs don't swallow the whole pool!)
-    const allGeoCities = [];
-    const seenGeo = new Set();
+    // Build spatially separated hub pool (min 2.2 degrees apart so Jabodetabek doesn't dominate)
+    const allCities = [];
+    const seenCity = new Set();
     for (const c of weightedCities) {
       if (!c.ll) continue;
-      seenGeo.add(c.nama);
-      allGeoCities.push(c);
+      seenCity.add(c.nama);
+      allCities.push(c);
     }
     for (const nama of FALLBACK_HUBS) {
-      if (!seenGeo.has(nama) && KOTA[nama]) {
-        seenGeo.add(nama);
-        allGeoCities.push({ nama, n: 4, ll: KOTA[nama] });
+      if (!seenCity.has(nama) && KOTA[nama]) {
+        seenCity.add(nama);
+        allCities.push({ nama, n: 3, ll: KOTA[nama] });
       }
     }
 
     const regionalHubs = [];
-    for (const c of allGeoCities) {
-      const [cx, cy] = llToSvg(c.ll);
-      if (regionalHubs.every((h) => Math.hypot(h.sx - cx, h.sy - cy) >= 4.2)) {
-        regionalHubs.push({ ...c, sx: cx, sy: cy });
+    for (const c of allCities) {
+      if (regionalHubs.every((h) => Math.hypot(h.ll[0] - c.ll[0], h.ll[1] - c.ll[1]) >= 2.2)) {
+        regionalHubs.push(c);
       }
     }
 
-    // Balanced round-robin pool across all distinct Nusantara regions (Sumatra, Java, Bali, Kalimantan, Sulawesi, Maluku, Papua)
     const cityPool = [];
     for (const h of regionalHubs.slice(0, 26)) {
-      const weight = Math.max(1, Math.min(3, Math.round(Math.log2((h.n || 1) + 1))));
-      for (let w = 0; w < weight; w++) cityPool.push(h);
+      const w = Math.max(1, Math.min(3, Math.round(Math.log2((h.n || 1) + 1))));
+      for (let k = 0; k < w; k++) cityPool.push(h);
     }
 
-    // Place pins with REAL geographic spatial collision avoidance!
-    // Every pin gets an exact [sx, sy] that is guaranteed not to overlap existing pins in the same zoom tier.
     const citySlot = new Map();
     const out = [];
-    const tier1Placed = [];
-    const tier2Placed = [];
     const GOLDEN_ANGLE = 2.399963229728653;
 
-    // Sort rawList so explicit diverse cities come first, then live builders, then newest faces
     for (let i = 0; i < rawList.length; i++) {
       const item = rawList[i];
       let cityName = item.city;
       let ll = item.ll;
       if (!ll && cityPool.length > 0) {
-        const h = hashStr(item.id);
-        const picked = cityPool[h % cityPool.length];
+        const picked = cityPool[hashStr(item.id) % cityPool.length];
         cityName = picked.nama;
         ll = picked.ll;
       }
@@ -230,334 +266,552 @@ export default function PetaHidup({
       const slot = citySlot.get(cityName) || 0;
       citySlot.set(cityName, slot + 1);
 
-      const [baseX, baseY] = llToSvg(ll);
-      const rad = slot === 0 ? 0 : Math.min(6.2, 1.35 * Math.sqrt(slot));
+      // Golden-angle spiral offset in degrees so zoomed-in cities fan out cleanly on the globe
+      const radDeg = slot === 0 ? 0 : Math.min(1.65, 0.34 * Math.sqrt(slot));
       const ang = slot * GOLDEN_ANGLE + (hashStr(cityName) % 6);
-      const sx = clamp(baseX + Math.cos(ang) * rad * 1.15, 1.5, PETA.cols - 1.5);
-      const sy = clamp(baseY + Math.sin(ang) * rad * 0.92, 1.5, PETA.rows - 1.5);
-      const [leftPct, topPct] = svgToPct(sx, sy);
-
-      // True spatial separation check:
-      // - Tier 1 (overview 1x): MUST be >= 4.4 SVG units from EVERY other Tier 1 pin (mathematically zero pile-up!)
-      // - Tier 2 (regional >=1.75x): MUST be >= 2.2 SVG units from other Tier 1/2 pins
-      // - Tier 3 (city zoom >=2.85x): all remaining local pins bloom out smoothly!
-      let minTier = 3;
-      if (tier1Placed.every((p) => Math.hypot(p.sx - sx, p.sy - sy) >= 4.4)) {
-        minTier = 1;
-        tier1Placed.push({ sx, sy });
-        tier2Placed.push({ sx, sy });
-      } else if (tier2Placed.every((p) => Math.hypot(p.sx - sx, p.sy - sy) >= 2.1)) {
-        minTier = 2;
-        tier2Placed.push({ sx, sy });
-      }
-
-      const sizePx = item.isLive ? 35 : (minTier === 1 ? 32 : 28);
+      const lat = clamp(ll[0] + Math.sin(ang) * radDeg * 0.82, -11.2, 6.2);
+      const lon = clamp(ll[1] + Math.cos(ang) * radDeg * 1.05, 94.8, 141.2);
 
       out.push({
         ...item,
         city: cityName,
-        slot,
-        minTier,
-        leftPct,
-        topPct,
-        sizePx,
-        delayMs: Math.min(650, (i % 18) * 24),
+        lat,
+        lon,
+        vec: llToVec3(lat, lon),
+        baseRadius: item.isLive ? 17 : 14.5,
       });
     }
 
-    // Build spatially separated clickable city cluster pills (min 10.5 SVG units apart so Jabodetabek NEVER stacks 5 labels on 1 pixel!)
+    // Spatially separated city cluster pills (min 4.8 degrees apart across Indonesia)
     const clusters = [];
-    for (const c of allGeoCities) {
-      if (clusters.length >= 9) break;
-      const [cx, cy] = llToSvg(c.ll);
-      if (clusters.some((ex) => Math.hypot(ex.cx - cx, ex.cy - cy) < 10.5)) continue;
-      const [leftPct, topPct] = svgToPct(cx, cy);
+    for (const c of allCities) {
+      if (clusters.length >= 10) break;
+      if (clusters.some((ex) => Math.hypot(ex.ll[0] - c.ll[0], ex.ll[1] - c.ll[1]) < 4.8)) continue;
       clusters.push({
         nama: c.nama,
         n: c.n,
         ll: c.ll,
-        cx,
-        cy,
-        leftPct,
-        topPct,
+        vec: llToVec3(c.ll[0], c.ll[1]),
       });
     }
 
-    return { pins: out, cityClusters: clusters };
+    // Precompute 3D great-circle arc sample points connecting Indonesian hubs
+    const arcPairs = [
+      ['Jakarta', 'Surabaya'],
+      ['Jakarta', 'Medan'],
+      ['Jakarta', 'Balikpapan'],
+      ['Surabaya', 'Makassar'],
+      ['Surabaya', 'Denpasar'],
+      ['Makassar', 'Jayapura'],
+      ['Balikpapan', 'Manado'],
+    ];
+    const arcList = [];
+    for (const [a, b] of arcPairs) {
+      if (!KOTA[a] || !KOTA[b]) continue;
+      const va = llToVec3(KOTA[a][0], KOTA[a][1]);
+      const vb = llToVec3(KOTA[b][0], KOTA[b][1]);
+      const pts = [];
+      const steps = 22;
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const x = va.x * (1 - u) + vb.x * u;
+        const y = va.y * (1 - u) + vb.y * u;
+        const z = va.z * (1 - u) + vb.z * u;
+        const len = Math.hypot(x, y, z) || 1;
+        const lift = 1 + Math.sin(u * Math.PI) * 0.045;
+        pts.push({ x: (x / len) * lift, y: (y / len) * lift, z: (z / len) * lift });
+      }
+      arcList.push(pts);
+    }
+
+    return { pins: out, cityClusters: clusters, arcs: arcList };
   }, [orang, anggota, weightedCities, builderByGh]);
 
-  // Visible pins adapt dynamically to zoom level and selected city (zero clutter at 1x, full detail when zoomed in!)
-  const visiblePins = useMemo(() => {
-    return pins.filter((p) => {
-      if (onlyLive && !p.isLive) return false;
-      if (pilihKota) {
-        // When focused on a city, show ALL pins for that city, plus minimal background context
-        return p.city === pilihKota || p.minTier === 1;
-      }
-      return p.minTier <= zoomTier;
-    });
-  }, [pins, onlyLive, pilihKota, zoomTier]);
+  const filteredPins = useMemo(
+    () => (onlyLive ? pins.filter((p) => p.isLive) : pins),
+    [pins, onlyLive]
+  );
 
-  // Smooth 60fps damped spring loop for 3D camera transforms
+  // Preload avatar images lazily into cache map (drawn directly onto canvas with zero CORS taint)
   useEffect(() => {
-    let alive = true;
-    const step = () => {
-      if (!alive) return;
-      const cur = camCur.current;
-      const tgt = camTgt.current;
-      const ease = 0.14;
+    const cache = imgCacheRef.current;
+    for (const p of filteredPins) {
+      if (!p.avatar || cache.has(p.avatar)) continue;
+      const img = new Image();
+      img.decoding = 'async';
+      const entry = { img, loaded: false, error: false };
+      img.onload = () => { entry.loaded = true; };
+      img.onerror = () => { entry.error = true; };
+      img.src = p.avatar;
+      cache.set(p.avatar, entry);
+    }
+  }, [filteredPins]);
 
-      cur.tx += (tgt.tx - cur.tx) * ease;
-      cur.ty += (tgt.ty - cur.ty) * ease;
-      cur.zoom += (tgt.zoom - cur.zoom) * ease;
-      cur.pitch += (tgt.pitch - cur.pitch) * ease;
-      cur.yaw += (tgt.yaw - cur.yaw) * ease;
-
-      const el = worldRef.current;
-      if (el) {
-        // Compensate avatar pin size as zoom increases so zoomed-in faces stay crisp & well-spaced
-        const pinScale = 1 / Math.pow(Math.max(1, cur.zoom), 0.72);
-        el.style.setProperty('--tx', `${cur.tx.toFixed(2)}px`);
-        el.style.setProperty('--ty', `${cur.ty.toFixed(2)}px`);
-        el.style.setProperty('--zoom', cur.zoom.toFixed(4));
-        el.style.setProperty('--pitch', `${cur.pitch.toFixed(2)}deg`);
-        el.style.setProperty('--yaw', `${cur.yaw.toFixed(2)}deg`);
-        el.style.setProperty('--pin-scale', pinScale.toFixed(4));
-      }
-
-      const nextTier = cur.zoom >= 2.85 ? 3 : (cur.zoom >= 1.75 ? 2 : 1);
-      if (nextTier !== lastTierRef.current) {
-        lastTierRef.current = nextTier;
-        setZoomTier(nextTier);
-      }
-
-      const zLabel = `${cur.zoom.toFixed(1)}x`;
-      if (zLabel !== lastZoomLabelRef.current) {
-        lastZoomLabelRef.current = zLabel;
-        setZoomDisplay(zLabel);
-      }
-
-      rafRef.current = requestAnimationFrame(step);
-    };
-    rafRef.current = requestAnimationFrame(step);
-    return () => {
-      alive = false;
-      cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
-
-  // Fly camera smoothly to a specific Indonesian city [lat, lon]
-  const flyToCity = useCallback((ll, targetZoom = 3.35) => {
-    const canvas = canvasRef.current;
-    if (!canvas || !ll) return;
-    const rect = canvas.getBoundingClientRect();
-    const worldW = Math.min(rect.width * 0.94, 1160);
-    const worldH = worldW * (46 / 118);
-    const [sx, sy] = llToSvg(ll);
-    const [leftPct, topPct] = svgToPct(sx, sy);
-    const offsetX = ((50 - leftPct) / 100) * worldW;
-    const offsetY = ((50 - topPct) / 100) * worldH;
+  // Smoothly fly 3D globe to a specific Indonesian city [lat, lon]
+  const flyToCity = useCallback((ll, targetZoom = 4.1) => {
+    if (!ll) return;
     camTgt.current = {
-      ...camTgt.current,
-      tx: offsetX * targetZoom,
-      ty: offsetY * targetZoom * 0.85,
+      lon: clamp(ll[1], 92, 143),
+      lat: clamp(ll[0], -14, 10),
       zoom: targetZoom,
     };
   }, []);
 
-  const resetCamera = useCallback(() => {
-    camTgt.current = {
-      ...DEFAULT_CAM,
-      pitch: is3D ? DEFAULT_CAM.pitch : 0,
-      yaw: is3D ? DEFAULT_CAM.yaw : 0,
-    };
-  }, [is3D]);
+  const resetGlobe = useCallback(() => {
+    camTgt.current = { ...DEFAULT_GLOBE };
+  }, []);
 
-  // Fly smoothly whenever selected city filter changes
   useEffect(() => {
     if (!pilihKota) {
-      resetCamera();
+      resetGlobe();
       return;
     }
-    const found = weightedCities.find((c) => c.nama === pilihKota);
-    if (found?.ll) flyToCity(found.ll, 3.4);
-  }, [pilihKota, weightedCities, flyToCity, resetCamera]);
-
-  // Toggle 3D / 2D tilt smoothly
-  const toggle3D = () => {
-    setIs3D((prev) => {
-      const next = !prev;
-      camTgt.current = {
-        ...camTgt.current,
-        pitch: next ? 38 : 0,
-        yaw: next ? -4 : 0,
-      };
-      return next;
-    });
-  };
+    const found = weightedCities.find((c) => c.nama === pilihKota) || (KOTA[pilihKota] ? { ll: KOTA[pilihKota] } : null);
+    if (found?.ll) flyToCity(found.ll, 4.15);
+  }, [pilihKota, weightedCities, flyToCity, resetGlobe]);
 
   const adjustZoom = (factor) => {
-    const t = camTgt.current;
-    const nextZoom = clamp(t.zoom * factor, 0.85, 6.8);
-    const ratio = nextZoom / t.zoom;
-    camTgt.current = {
-      ...t,
-      zoom: nextZoom,
-      tx: clamp(t.tx * ratio, -1400, 1400),
-      ty: clamp(t.ty * ratio, -900, 900),
-    };
-  };
-
-  const orbitStep = (deltaYaw) => {
-    setIs3D(true);
     camTgt.current = {
       ...camTgt.current,
-      pitch: Math.max(24, camTgt.current.pitch),
-      yaw: clamp(camTgt.current.yaw + deltaYaw, -38, 38),
+      zoom: clamp(camTgt.current.zoom * factor, 1.0, 6.0),
     };
   };
 
-  // Non-passive wheel zoom listener so scrolling over map zooms smoothly toward cursor
+  // Non-passive wheel zoom on canvas
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
     const onWheel = (e) => {
       e.preventDefault();
-      const rect = el.getBoundingClientRect();
-      const mx = e.clientX - rect.left - rect.width / 2;
-      const my = e.clientY - rect.top - rect.height / 2;
-      const t = camTgt.current;
       const delta = -e.deltaY * (e.ctrlKey ? 0.008 : 0.0022);
-      const nextZoom = clamp(t.zoom * Math.exp(delta), 0.85, 6.8);
-      const ratio = nextZoom / t.zoom;
       camTgt.current = {
-        ...t,
-        zoom: nextZoom,
-        tx: clamp(mx - (mx - t.tx) * ratio, -1600, 1600),
-        ty: clamp(my - (my - t.ty) * ratio, -1000, 1000),
+        ...camTgt.current,
+        zoom: clamp(camTgt.current.zoom * Math.exp(delta), 1.0, 6.0),
       };
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
-  // Pointer drag: normal drag = smooth pan; Shift+drag or Right-drag = 3D orbit & tilt
+  // Main lightweight 60fps Canvas 3D Globe renderer (zero DOM layout thrash!)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    let rafId = 0;
+    let alive = true;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, Math.floor(rect.width));
+      height = Math.max(1, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const draw = (now) => {
+      if (!alive) return;
+
+      // Damped spring camera interpolation
+      const cur = camCur.current;
+      const tgt = camTgt.current;
+      const ease = 0.14;
+      cur.lon += (tgt.lon - cur.lon) * ease;
+      cur.lat += (tgt.lat - cur.lat) * ease;
+      cur.zoom += (tgt.zoom - cur.zoom) * ease;
+
+      const zStr = `${cur.zoom.toFixed(1)}x`;
+      if (zStr !== lastZoomStrRef.current) {
+        lastZoomStrRef.current = zStr;
+        setZoomLabel(zStr);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 1. Deep space midnight backdrop
+      const bg = ctx.createRadialGradient(width * 0.5, height * 0.52, 20, width * 0.5, height * 0.52, Math.max(width, height) * 0.72);
+      bg.addColorStop(0, '#101935');
+      bg.addColorStop(0.55, '#0a0f1f');
+      bg.addColorStop(1, '#06080f');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      // Globe radius & center
+      const baseR = Math.min(width, height) * 0.44;
+      const R = baseR * cur.zoom;
+      const cx = width * 0.5;
+      const cy = height * 0.51;
+
+      const rotLon = cur.lon * DEG;
+      const rotLat = cur.lat * DEG;
+      const cosLon = Math.cos(rotLon);
+      const sinLon = Math.sin(rotLon);
+      const cosLat = Math.cos(rotLat);
+      const sinLat = Math.sin(rotLat);
+
+      // 2. 3D Earth Sphere Ocean Body + Atmospheric Rim Glow
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+
+      const ocean = ctx.createRadialGradient(cx - R * 0.24, cy - R * 0.28, R * 0.08, cx, cy, R);
+      ocean.addColorStop(0, '#192a52');
+      ocean.addColorStop(0.58, '#0e1730');
+      ocean.addColorStop(0.92, '#091021');
+      ocean.addColorStop(1, '#1d3566');
+      ctx.fillStyle = ocean;
+      ctx.fill();
+
+      // Outer atmospheric horizon ring
+      ctx.lineWidth = Math.max(1.5, 2.2);
+      ctx.strokeStyle = 'rgba(96, 165, 250, 0.34)';
+      ctx.stroke();
+
+      // Clip inside globe for graticule, land dots, and arcs
+      ctx.clip();
+
+      // 3. Subtle 3D Graticule (precomputed Indo-Pacific latitude / longitude grid lines)
+      ctx.lineWidth = 1;
+      for (let l = 0; l < GRATICULE_LINES.length; l++) {
+        const line = GRATICULE_LINES[l];
+        ctx.beginPath();
+        ctx.strokeStyle = line.equator ? 'rgba(239, 51, 64, 0.24)' : 'rgba(148, 163, 184, 0.09)';
+        let started = false;
+        for (let i = 0; i < line.pts.length; i++) {
+          const p = projectPoint(line.pts[i], cosLon, sinLon, cosLat, sinLat, cx, cy, R);
+          if (p.visible) {
+            if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
+            else ctx.lineTo(p.sx, p.sy);
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+      }
+
+      // 4. 3D Projected Indonesia Dot-Matrix Archipelago
+      const dotR = clamp(R * 0.0046, 1.35, 4.2);
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.62)';
+      ctx.beginPath();
+      for (let i = 0; i < LAND_POINTS.length; i++) {
+        const p = projectPoint(LAND_POINTS[i], cosLon, sinLon, cosLat, sinLat, cx, cy, R);
+        if (!p.visible) continue;
+        if (p.sx < -8 || p.sx > width + 8 || p.sy < -8 || p.sy > height + 8) continue;
+        ctx.moveTo(p.sx + dotR, p.sy);
+        ctx.arc(p.sx, p.sy, dotR, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      // 5. 3D Great-Circle Network Arcs between Indonesian Hubs
+      const dashOffset = -(now * 0.015) % 24;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(239, 51, 64, 0.40)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([4, 5]);
+      ctx.lineDashOffset = dashOffset;
+      for (const arcPts of arcs) {
+        ctx.beginPath();
+        let started = false;
+        for (let s = 0; s < arcPts.length; s++) {
+          const p = projectPoint(arcPts[s], cosLon, sinLon, cosLat, sinLat, cx, cy, R);
+          if (p.visible) {
+            if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
+            else ctx.lineTo(p.sx, p.sy);
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore(); // End globe clip
+
+      // 6. Real-Time Screen-Space Anti-Overlap Avatar Pins (ZERO pile-up at any zoom!)
+      const activeCity = pilihKotaRef.current;
+      const selId = selectedIdRef.current;
+      const hovId = hoveredIdRef.current;
+      const minSpacingPx = cur.zoom >= 3.4 ? 26 : (cur.zoom >= 2.4 ? 34 : 42);
+      const placedPins = [];
+      const drawnPins = [];
+
+      // Prioritize selected/hovered/activeCity pins first so they never get culled
+      for (let i = 0; i < filteredPins.length; i++) {
+        const pin = filteredPins[i];
+        const p = projectPoint(pin.vec, cosLon, sinLon, cosLat, sinLat, cx, cy, R);
+        if (!p.visible) continue;
+        if (p.sx < -24 || p.sx > width + 24 || p.sy < -24 || p.sy > height + 24) continue;
+
+        const isPriority = pin.id === selId || pin.id === hovId || (activeCity && pin.city === activeCity);
+        const spacing = isPriority ? minSpacingPx * 0.72 : minSpacingPx;
+        let overlaps = false;
+        for (let j = 0; j < placedPins.length; j++) {
+          const dx = placedPins[j].sx - p.sx;
+          const dy = placedPins[j].sy - p.sy;
+          if (dx * dx + dy * dy < spacing * spacing) {
+            overlaps = true;
+            break;
+          }
+        }
+        if (overlaps && pin.id !== selId && pin.id !== hovId) continue;
+
+        const r = (pin.id === selId || pin.id === hovId) ? pin.baseRadius * 1.24 : pin.baseRadius;
+        const dim = Boolean(activeCity && pin.city !== activeCity);
+        const item = { pin, sx: p.sx, sy: p.sy, r, dim };
+        placedPins.push(item);
+        drawnPins.push(item);
+      }
+
+      // Active radar spotlight pin index
+      const radarElapsed = (now - radarStartRef.current) / 2600;
+      const radarIdx = drawnPins.length > 0 ? Math.floor(radarElapsed) % drawnPins.length : -1;
+      const radarPhase = radarElapsed % 1;
+
+      const cache = imgCacheRef.current;
+      for (let i = 0; i < drawnPins.length; i++) {
+        const { pin, sx, sy, r, dim } = drawnPins[i];
+        const isSel = pin.id === selId;
+        const isHov = pin.id === hovId;
+        const isRadar = radarOnRef.current && !selId && i === radarIdx;
+
+        ctx.save();
+        if (dim) ctx.globalAlpha = 0.22;
+
+        // Radar / selected pulse ring
+        if (isRadar || isSel) {
+          const pulseR = r + 3 + radarPhase * 18;
+          ctx.beginPath();
+          ctx.arc(sx, sy, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = pin.isLive
+            ? `rgba(52, 211, 153, ${(1 - radarPhase) * 0.85})`
+            : `rgba(239, 51, 64, ${(1 - radarPhase) * 0.85})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Subtle drop shadow + dark base disc
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#181a22';
+        ctx.fill();
+
+        // Circular avatar photo or crisp initials fallback
+        const cached = pin.avatar ? cache.get(pin.avatar) : null;
+        if (cached && cached.loaded && !cached.error) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sx, sy, r - 1.5, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(cached.img, sx - r, sy - r, r * 2, r * 2);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#e4e4e7';
+          ctx.font = '700 10px ui-sans-serif, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pin.initials, sx, sy + 0.5);
+        }
+
+        // Crisp ring border
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.lineWidth = isSel || isHov ? 2.4 : 1.75;
+        ctx.strokeStyle = isSel || isHov
+          ? '#ffffff'
+          : (pin.isLive ? 'rgba(52, 211, 153, 0.9)' : 'rgba(255, 255, 255, 0.34)');
+        ctx.stroke();
+
+        // Top-right live status dot
+        const dotX = sx + r * 0.72;
+        const dotY = sy - r * 0.72;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = pin.isLive ? '#22c55e' : '#ef3340';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#0e1118';
+        ctx.stroke();
+
+        ctx.restore();
+      }
+      hitPinsRef.current = drawnPins;
+
+      // 7. Clickable City Cluster Pills (shown when zoomed out < 3.4x, offset cleanly below pin)
+      const drawnClusters = [];
+      if (cur.zoom < 3.5) {
+        ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+        for (const cl of cityClusters) {
+          if (activeCity === cl.nama) continue;
+          const p = projectPoint(cl.vec, cosLon, sinLon, cosLat, sinLat, cx, cy, R);
+          if (!p.visible) continue;
+          if (p.sx < 40 || p.sx > width - 40 || p.sy < 30 || p.sy > height - 48) continue;
+
+          const label = `${cl.nama}`;
+          const num = `${cl.n}`;
+          const wName = ctx.measureText(label).width;
+          const wNum = ctx.measureText(num).width;
+          const pillW = wName + wNum + 20;
+          const pillH = 22;
+          const px = p.sx - pillW / 2;
+          const py = p.sy + 21;
+
+          // Skip if colliding with another cluster pill
+          if (drawnClusters.some((ex) => !(px + pillW + 6 < ex.x || px > ex.x + ex.w + 6 || py + pillH + 4 < ex.y || py > ex.y + ex.h + 4))) {
+            continue;
+          }
+
+          // Rounded dark glass pill
+          ctx.beginPath();
+          ctx.roundRect(px, py, pillW, pillH, 11);
+          ctx.fillStyle = 'rgba(13, 16, 24, 0.88)';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#f4f4f5';
+          ctx.fillText(label, px + 8, py + pillH / 2 + 0.5);
+          ctx.fillStyle = '#fda4af';
+          ctx.fillText(num, px + 8 + wName + 5, py + pillH / 2 + 0.5);
+
+          drawnClusters.push({ cl, x: px, y: py, w: pillW, h: pillH });
+        }
+      }
+      hitClustersRef.current = drawnClusters;
+
+      rafId = requestAnimationFrame(draw);
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, [filteredPins, cityClusters, arcs]);
+
+  // Hit-test helper for canvas pointer events
+  const hitTest = (clientX, clientY) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    // Check pins top-to-bottom (last drawn = top)
+    const pinsList = hitPinsRef.current;
+    for (let i = pinsList.length - 1; i >= 0; i--) {
+      const it = pinsList[i];
+      const dx = x - it.sx;
+      const dy = y - it.sy;
+      if (dx * dx + dy * dy <= (it.r + 4) * (it.r + 4)) {
+        return { type: 'pin', pin: it.pin };
+      }
+    }
+    // Check city cluster pills
+    const clList = hitClustersRef.current;
+    for (let i = clList.length - 1; i >= 0; i--) {
+      const it = clList[i];
+      if (x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h) {
+        return { type: 'cluster', cl: it.cl };
+      }
+    }
+    return null;
+  };
+
   const onPointerDown = (e) => {
-    if (e.target.closest('button, a, .ws-popover, .ws-hud')) return;
-    if (e.button !== 0 && e.button !== 2) return;
+    if (e.button !== 0) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    const orbitMode = e.shiftKey || e.button === 2;
-    dragState.current = {
+    dragRef.current = {
       id: e.pointerId,
-      orbitMode,
       startX: e.clientX,
       startY: e.clientY,
-      origTx: camTgt.current.tx,
-      origTy: camTgt.current.ty,
-      origYaw: camTgt.current.yaw,
-      origPitch: camTgt.current.pitch,
+      origLon: camTgt.current.lon,
+      origLat: camTgt.current.lat,
       moved: false,
     };
     setDragging(true);
   };
 
   const onPointerMove = (e) => {
-    const d = dragState.current;
-    if (!d || d.id !== e.pointerId) return;
-    const dx = e.clientX - d.startX;
-    const dy = e.clientY - d.startY;
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
-
-    if (d.orbitMode) {
-      setIs3D(true);
+    const d = dragRef.current;
+    if (d && d.id === e.pointerId) {
+      const dx = e.clientX - d.startX;
+      const dy = e.clientY - d.startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
+      const sens = 0.22 / Math.max(0.9, camTgt.current.zoom * 0.72);
       camTgt.current = {
         ...camTgt.current,
-        yaw: clamp(d.origYaw + dx * 0.16, -42, 42),
-        pitch: clamp(d.origPitch - dy * 0.16, 0, 58),
+        lon: clamp(d.origLon - dx * sens, 86, 150),
+        lat: clamp(d.origLat + dy * sens, -20, 16),
       };
-    } else {
-      const boundX = 520 * camTgt.current.zoom;
-      const boundY = 340 * camTgt.current.zoom;
-      camTgt.current = {
-        ...camTgt.current,
-        tx: clamp(d.origTx + dx, -boundX, boundX),
-        ty: clamp(d.origTy + dy, -boundY, boundY),
-      };
+      return;
     }
+
+    const hit = hitTest(e.clientX, e.clientY);
+    hoveredIdRef.current = hit?.type === 'pin' ? hit.pin.id : null;
+    setHoverCursor(Boolean(hit));
   };
 
   const onPointerUp = (e) => {
-    const d = dragState.current;
+    const d = dragRef.current;
     if (!d || d.id !== e.pointerId) return;
-    if (!d.moved) setSelectedId(null);
-    dragState.current = null;
+    const wasClick = !d.moved;
+    dragRef.current = null;
     setDragging(false);
+
+    if (wasClick) {
+      const hit = hitTest(e.clientX, e.clientY);
+      if (hit?.type === 'pin') {
+        setSelectedId((prev) => (prev === hit.pin.id ? null : hit.pin.id));
+      } else if (hit?.type === 'cluster') {
+        onPilihKota?.(hit.cl.nama);
+        setSelectedId(null);
+      } else {
+        setSelectedId(null);
+      }
+    }
   };
 
-  // Two-finger pinch zoom on mobile touch screens
   const onTouchStart = (e) => {
     if (e.touches.length === 2) {
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
-      pinchState.current = {
-        dist: Math.hypot(dx, dy),
-        zoom: camTgt.current.zoom,
-      };
+      pinchRef.current = { dist: Math.hypot(dx, dy), zoom: camTgt.current.zoom };
     }
   };
 
   const onTouchMove = (e) => {
-    if (e.touches.length === 2 && pinchState.current) {
+    if (e.touches.length === 2 && pinchRef.current) {
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       const dist = Math.hypot(dx, dy);
-      if (pinchState.current.dist > 10) {
+      if (pinchRef.current.dist > 10) {
         camTgt.current = {
           ...camTgt.current,
-          zoom: clamp(pinchState.current.zoom * (dist / pinchState.current.dist), 0.85, 6.8),
+          zoom: clamp(pinchRef.current.zoom * (dist / pinchRef.current.dist), 1.0, 6.0),
         };
       }
     }
   };
 
-  const onTouchEnd = () => {
-    pinchState.current = null;
-  };
-
-  // Periodic live radar spotlight cycling through visible pins
-  useEffect(() => {
-    if (!radarOn || visiblePins.length === 0) return;
-    const iv = setInterval(() => {
-      setRadarIdx((prev) => (prev + 1) % visiblePins.length);
-    }, 2800);
-    return () => clearInterval(iv);
-  }, [radarOn, visiblePins.length]);
-
   const selectedPin = useMemo(
-    () => visiblePins.find((p) => p.id === selectedId) || pins.find((p) => p.id === selectedId) || null,
-    [visiblePins, pins, selectedId]
+    () => pins.find((p) => p.id === selectedId) || null,
+    [pins, selectedId]
   );
-
-  // Subtle decorative 3D network arcs connecting major Nusantara developer hubs
-  const hubArcs = useMemo(() => {
-    const pairs = [
-      ['Jakarta', 'Surabaya'],
-      ['Jakarta', 'Medan'],
-      ['Bandung', 'Yogyakarta'],
-      ['Surabaya', 'Makassar'],
-      ['Surabaya', 'Denpasar'],
-      ['Makassar', 'Jayapura'],
-      ['Jakarta', 'Balikpapan'],
-    ];
-    return pairs.map(([a, b]) => {
-      if (!KOTA[a] || !KOTA[b]) return null;
-      const [x1, y1] = llToSvg(KOTA[a]);
-      const [x2, y2] = llToSvg(KOTA[b]);
-      const mx = (x1 + x2) / 2;
-      const my = (y1 + y2) / 2 - Math.hypot(x2 - x1, y2 - y1) * 0.14;
-      return { key: `${a}-${b}`, d: `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}` };
-    }).filter(Boolean);
-  }, []);
 
   // Compact live ticker at bottom
   const feedItems = useMemo(() => {
@@ -585,8 +839,8 @@ export default function PetaHidup({
   const totalDomainsCount = explore?.stats?.total_domains || 0;
 
   return (
-    <section className="ws-stage ws-stage-full" aria-label={t('Peta 3D Developer Nusantara', '3D Nusantara Developer Map')}>
-      {/* 1. Top Telemetry & Faceted City Bar */}
+    <section className="ws-stage ws-stage-full" aria-label={t('Globe 3D Developer Indonesia', '3D Indonesia Developer Globe')}>
+      {/* 1. Top Telemetry & City Fly-To Bar */}
       <div className="ws-top">
         <div className="ws-top-row">
           <div className="ws-live-line">
@@ -602,14 +856,6 @@ export default function PetaHidup({
           </div>
 
           <div className="ws-tools">
-            <button
-              type="button"
-              className={`ws-tool-btn${is3D ? ' is-active' : ''}`}
-              onClick={toggle3D}
-              title={t('Ubah sudut pandang 3D / 2D', 'Switch 3D / 2D perspective')}
-            >
-              {is3D ? '3D' : '2D'}
-            </button>
             <button
               type="button"
               className={`ws-tool-btn${onlyLive ? ' is-active' : ''}`}
@@ -629,18 +875,18 @@ export default function PetaHidup({
           </div>
         </div>
 
-        {/* City Fly-To Chips */}
+        {/* Single-row scrollable Fly-To Chips */}
         <div className="ws-facets">
           <span className="ws-facet-label">{t('Terbang ke', 'Fly to')}</span>
           <button
             type="button"
             className={`ws-chip${!pilihKota ? ' is-on' : ''}`}
-            onClick={() => { onPilihKota?.(null); setSelectedId(null); resetCamera(); }}
+            onClick={() => { onPilihKota?.(null); setSelectedId(null); resetGlobe(); }}
           >
-            <span>🇮🇩 {t('Nusantara', 'All')}</span>
+            <span>🇮🇩 {t('Indonesia', 'Indonesia')}</span>
             <span className="ws-cnt">({kotaSemua.length})</span>
           </button>
-          {kotaSemua.slice(0, 9).map((k) => (
+          {kotaSemua.slice(0, 8).map((k) => (
             <button
               key={k.nama}
               type="button"
@@ -658,141 +904,42 @@ export default function PetaHidup({
         </div>
       </div>
 
-      {/* 2. Interactive Full-Height 3D Nusantara Stage */}
+      {/* 2. Ultra-Light 60fps Canvas 3D Globe (Focused on Indonesia) */}
       <div
-        ref={canvasRef}
-        className={`ws-canvas ws-canvas-full${dragging ? ' is-dragging' : ''}`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onContextMenu={(e) => e.preventDefault()}
-        onDoubleClick={() => adjustZoom(1.55)}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
+        ref={stageRef}
+        className={`ws-canvas${dragging ? ' is-dragging' : ''}${hoverCursor ? ' is-pointer' : ''}`}
       >
-        <div className="ws-stars" aria-hidden="true" />
-        <div className="ws-horizon-glow" aria-hidden="true" />
-
-        {/* 3D Perspective Viewport */}
-        <div className="ws-viewport">
-          <div ref={worldRef} className="ws-world">
-            {/* Layer A: Deep 3D Ocean Grid & Extruded Island Shadow Slab */}
-            <div className="ws-layer-depth" aria-hidden="true">
-              <div className="ws-grid-plane" />
-              <svg className="ws-svg" viewBox={`${VB_X0} ${VB_Y0} ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid meet">
-                <path d={TITIK} className="ws-land-extrude" />
-              </svg>
-            </div>
-
-            {/* Layer B: Luminous Nusantara Relief Surface + Hub Arcs */}
-            <div className="ws-layer-surface" aria-hidden="true">
-              <svg className="ws-svg" viewBox={`${VB_X0} ${VB_Y0} ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid meet">
-                <path d={TITIK} className="ws-land" />
-                {hubArcs.map((arc) => (
-                  <path key={arc.key} d={arc.d} className="ws-arc" />
-                ))}
-                {weightedCities.slice(0, 16).map((k) => {
-                  const [cx, cy] = llToSvg(k.ll);
-                  return <circle key={`g-${k.nama}`} cx={cx} cy={cy} r={2.3} className="ws-city-glow" />;
-                })}
-              </svg>
-            </div>
-
-            {/* Layer C: Clickable City Cluster Badges (visible at overview zoom to prevent pile-up; click to zoom in!) */}
-            {zoomTier < 3 && (
-              <div className="ws-clusters">
-                {cityClusters.slice(0, 10).map((c) => {
-                  const isFocused = pilihKota === c.nama;
-                  if (isFocused) return null;
-                  return (
-                    <button
-                      key={`cl-${c.nama}`}
-                      type="button"
-                      className="ws-cluster-pill"
-                      style={{ left: `${c.leftPct.toFixed(2)}%`, top: `${c.topPct.toFixed(2)}%` }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPilihKota?.(c.nama);
-                        setSelectedId(null);
-                      }}
-                      title={t(`Zoom ke ${c.nama} (${c.n} developer)`, `Zoom into ${c.nama} (${c.n} builders)`)}
-                    >
-                      <span className="ws-cluster-name">{c.nama}</span>
-                      <span className="ws-cluster-num mono">{c.n}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Layer D: Standing 3D Billboard Developer Avatar Pins */}
-            <div className="ws-pins">
-              {visiblePins.map((pin, idx) => {
-                const isSelected = selectedId === pin.id;
-                const isRadar = radarOn && !selectedId && idx === radarIdx;
-                const isDim = Boolean(pilihKota && pin.city !== pilihKota);
-                return (
-                  <button
-                    key={pin.id}
-                    type="button"
-                    className={`ws-pin${pin.isLive ? ' is-live' : ''}${isSelected ? ' is-selected' : ''}${isRadar ? ' is-radar' : ''}${isDim ? ' is-dim' : ''}`}
-                    style={{
-                      left: `${pin.leftPct.toFixed(2)}%`,
-                      top: `${pin.topPct.toFixed(2)}%`,
-                      '--sz': `${pin.sizePx}px`,
-                      '--d': `${pin.delayMs}ms`,
-                    }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedId(isSelected ? null : pin.id);
-                    }}
-                    aria-label={`${pin.name} (${pin.handle}) · ${pin.city}`}
-                    title={`${pin.name} (${pin.handle}) · ${pin.city}`}
-                  >
-                    <span className="ws-pin-stem" aria-hidden="true" />
-                    <span className="ws-pin-billboard">
-                      {(isRadar || isSelected) && <span className="ws-pin-ripple" aria-hidden="true" />}
-                      <span className="ws-pin-img-wrap">
-                        {pin.avatar ? (
-                          <img src={pin.avatar} alt={pin.name} loading="lazy" />
-                        ) : (
-                          <span className="ws-pin-init">{pin.initials}</span>
-                        )}
-                      </span>
-                      <span className="ws-pin-dot" aria-hidden="true" />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <canvas
+          ref={canvasRef}
+          className="ws-globe-canvas"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onDoubleClick={() => adjustZoom(1.45)}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={() => { pinchRef.current = null; }}
+        />
 
         {/* Bottom-Left Gesture Hint */}
         <div className="ws-hint mono" aria-hidden="true">
-          {t('Geser: drag · Zoom: scroll / cubit · Putar 3D: Shift+drag', 'Pan: drag · Zoom: scroll / pinch · 3D Orbit: Shift+drag')}
+          {t('Putar globe: drag · Zoom: scroll / cubit · Klik foto untuk profil', 'Rotate globe: drag · Zoom: scroll / pinch · Click avatar for profile')}
         </div>
 
-        {/* Bottom-Right Floating 3D Navigation HUD */}
-        <div className="ws-hud" role="toolbar" aria-label={t('Kontrol peta 3D', '3D map controls')}>
-          <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1.42)} aria-label="Zoom in" title="Zoom in">+</button>
-          <span className="ws-hud-zoom mono">{zoomDisplay}</span>
-          <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1 / 1.42)} aria-label="Zoom out" title="Zoom out">−</button>
+        {/* Bottom-Right Floating Zoom & Reset HUD */}
+        <div className="ws-hud" role="toolbar" aria-label={t('Kontrol globe 3D', '3D globe controls')}>
+          <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1.38)} aria-label="Zoom in" title="Zoom in">+</button>
+          <span className="ws-hud-zoom mono">{zoomLabel}</span>
+          <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1 / 1.38)} aria-label="Zoom out" title="Zoom out">−</button>
           <span className="ws-hud-sep" aria-hidden="true" />
-          <button type="button" className="ws-hud-btn" onClick={() => orbitStep(-14)} aria-label="Putar kiri" title={t('Putar 3D ke kiri', 'Orbit left')}>↺</button>
-          <button type="button" className="ws-hud-btn" onClick={() => orbitStep(14)} aria-label="Putar kanan" title={t('Putar 3D ke kanan', 'Orbit right')}>↻</button>
-          <button type="button" className={`ws-hud-btn ws-hud-txt${is3D ? ' is-on' : ''}`} onClick={toggle3D} title={t('Ubah 3D / 2D', 'Toggle 3D / 2D')}>
-            {is3D ? '3D' : '2D'}
-          </button>
           <button
             type="button"
             className="ws-hud-btn ws-hud-txt"
-            onClick={() => { onPilihKota?.(null); setSelectedId(null); resetCamera(); }}
-            title={t('Reset tampilan Nusantara', 'Reset map view')}
+            onClick={() => { onPilihKota?.(null); setSelectedId(null); resetGlobe(); }}
+            title={t('Reset tampilan Indonesia', 'Reset Indonesia view')}
           >
-            {t('Reset', 'Reset')}
+            Reset
           </button>
         </div>
 
@@ -809,7 +956,7 @@ export default function PetaHidup({
                   {selectedPin.handle} · 🇮🇩 {selectedPin.city}
                 </div>
               </div>
-              <button type="button" className="ws-pop-close" onClick={() => setSelectedId(null)} aria-label="Tutup">×</button>
+              <button type="button" className="ws-pop-close" onClick={() => setSelectedId(null)} aria-label={t('Tutup', 'Close')}>×</button>
             </div>
 
             {selectedPin.domains.length > 0 && (
