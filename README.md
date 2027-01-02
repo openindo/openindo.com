@@ -21,6 +21,8 @@
   <a href="https://openindo.com/wall/"><strong>Nusantara Wall</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/free/"><strong>Free-Tier Index</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/open-source/"><strong>Open Source ID</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="policies/ACCEPTABLE_USE_POLICY.md"><strong>Policies &amp; Legal</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://openindo.com/dev/report/"><strong>Report Abuse</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="README.id.md"><strong>Bahasa Indonesia</strong></a>
 </p>
 
@@ -260,6 +262,7 @@ Every newly claimed `.indo.dev` domain gets an automatic HTTPS parked page with 
 | [`ROADMAP.md`](ROADMAP.md) | Active Q1-Q2 2027 engineering milestones |
 | [`CHANGELOG.md`](CHANGELOG.md) | Public release history from Starter Pack Vol. 1 to `.indo.dev` |
 | [`GOVERNANCE.md`](GOVERNANCE.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Open governance, PR workflow, and contributor guide |
+| [`policies/`](policies/) | Registrar-style [Acceptable Use Policy](policies/ACCEPTABLE_USE_POLICY.md), [Terms & Legal Disclaimer](policies/TERMS_AND_LEGAL_DISCLAIMER.md), [Abuse & Takedown SLA](policies/ABUSE_AND_TAKEDOWN.md), and Indonesian versions |
 | [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SUPPORT.md`](SUPPORT.md) | Vulnerability/abuse disclosure, community standards, and support links |
 | [`Makefile`](Makefile), [`.env.example`](.env.example), [`.editorconfig`](.editorconfig), [`.nvmrc`](.nvmrc) | Local dev shortcuts, environment template, and Node 20 runtime config |
 

@@ -20,6 +20,8 @@
   <a href="https://openindo.com/llms.txt"><strong>llms.txt</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/wall/"><strong>Dinding Nusantara</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://openindo.com/free/"><strong>Katalog Free Tier</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="policies/KEBIJAKAN_PENGGUNAAN.id.md"><strong>Kebijakan &amp; Hukum</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://openindo.com/dev/report/"><strong>Lapor Abuse</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="README.md"><strong>English</strong></a>
 </p>
 
@@ -129,6 +131,7 @@ openindo --help
 - Peta jalan pengembangan: [ROADMAP.md](ROADMAP.md)
 - Catatan rilis: [CHANGELOG.md](CHANGELOG.md)
 - Tata kelola & kontribusi: [GOVERNANCE.md](GOVERNANCE.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
+- Kebijakan & Perlindungan Hukum (ala Registrar): [Kebijakan Penggunaan / AUP](policies/KEBIJAKAN_PENGGUNAAN.id.md) · [Syarat, Ketentuan & Disclaimer Hukum](policies/SYARAT_KETENTUAN_DAN_DISCLAIMER.id.md) · [Prosedur Lapor & Takedown](policies/ABUSE_AND_TAKEDOWN.md) · [Formulir Lapor Publik](https://openindo.com/dev/report/)
 - Keamanan, kode etik & dukungan: [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SUPPORT.md](SUPPORT.md)
 - Lisensi: [MIT License](LICENSE)
 

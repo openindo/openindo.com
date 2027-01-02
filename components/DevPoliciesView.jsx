@@ -15,13 +15,16 @@ export default function DevPoliciesView() {
       </div>
 
       <section className="dev-hero" style={{ marginBottom: 24 }}>
-        <span className="dev-eyebrow">{t('Berlaku Efektif · Versi 1.0', 'Effective · Version 1.0')}</span>
-        <h1>{t('Kebijakan & Privasi Ekstensi .indo.dev', '.indo.dev Policies & Privacy')}</h1>
+        <span className="dev-eyebrow">{t('Berlaku Efektif · Versi 1.1 · 2 Jan 2027', 'Effective · Version 1.1 · Jan 2, 2027')}</span>
+        <h1>{t('Kebijakan, AUP & Penafian Hukum .indo.dev', '.indo.dev Policies, AUP & Legal Disclaimer')}</h1>
         <p className="dev-lead">
           {t(
-            'Dokumen tertulis yang mengatur pendaftaran, perlindungan privasi, penanganan penyalahgunaan, dan siklus hidup nama di bawah ekstensi .indo.dev yang dioperasikan OpenIndo.',
-            'Written policies governing registration, privacy protection, abuse response, and domain lifecycle for the .indo.dev extension operated by OpenIndo.'
+            'Dokumen tertulis ala registrar yang mengatur pendaftaran, tanggung jawab hukum pemilik domain, larangan penipuan/judol/SARA/konten ilegal, perlindungan privasi UU PDP, dan prosedur takedown cepat .indo.dev. Versi terbuka juga tersedia di ',
+            'Registrar-style written policies governing registration, sole registrant liability, zero tolerance for fraud/gambling/hate speech/illegal content, privacy protection, and rapid takedown for .indo.dev. Open repository copies are published at '
           )}
+          <a href="https://github.com/openindo/openindo.com/tree/main/policies" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
+            github.com/openindo/openindo.com/policies
+          </a>.
         </p>
       </section>
 
@@ -54,11 +57,20 @@ export default function DevPoliciesView() {
           </section>
 
           <section>
-            <h2>Anti-Abuse Policy (SLA)</h2>
+            <h2>Anti-Abuse Policy (Zero Tolerance &amp; SLA)</h2>
             <ul>
-              <li>Phishing, malware, malicious file hosting, fraud, and brand impersonation are strictly prohibited.</li>
-              <li>Target response time for phishing and malware reports: <strong>within 24 hours</strong> via our <a href="/dev/report/">abuse report page</a> or <code>abuse@openindo.com</code>.</li>
-              <li>Confirmed violations are placed on <code>serverHold</code> (DNS records removed immediately) with notice sent to the account owner.</li>
+              <li><strong>Strictly prohibited:</strong> fraud, phishing, online gambling (judol), hate speech/SARA, malware/C2, CSAM/pornography, brand/government impersonation, spam, and bot-farm hoarding.</li>
+              <li><strong>Emergency takedown SLA:</strong> phishing, active fraud, online gambling, and malware reports are targeted for immediate <code>serverHold</code> within <strong>6 hours</strong> (max <strong>24 hours</strong>) via <a href="/dev/report/">openindo.com/dev/report/</a> or <code>abuse@openindo.com</code>.</li>
+              <li>Confirmed violations result in immediate DNS suspension (<code>serverHold</code>), account ban for repeat/deliberate offenders, and permanent label blocklisting.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2>Neutral Operator Role, Registrant Liability &amp; Lawful Audit Trail</h2>
+            <ul>
+              <li>OpenIndo and <strong>indo.domains</strong> act solely as neutral technical DNS naming intermediaries and do not own, host, endorse, or guarantee third-party content on user subdomains.</li>
+              <li>Each registrant bears <strong>full civil and criminal liability</strong> for all content and activities under their <code>.indo.dev</code> subdomain and agrees to indemnify OpenIndo and its partners against third-party claims.</li>
+              <li>While public WHOIS/RDAP redacts personal data (UU PDP / RFC 9537), registration audit logs (verified account email, GitHub ID, IP address, timestamps) are retained and may be disclosed to competent Indonesian authorities (Komdigi, BSSN, Police, Courts) upon valid legal request.</li>
             </ul>
           </section>
 
@@ -101,11 +113,20 @@ export default function DevPoliciesView() {
           </section>
 
           <section>
-            <h2>Kebijakan Anti-Penyalahgunaan (Abuse SLA)</h2>
+            <h2>Kebijakan Anti-Penyalahgunaan (Nol Toleransi &amp; SLA)</h2>
             <ul>
-              <li>Phishing, malware, distribusi berkas berbahaya, penipuan, dan pencatutan merek dilarang keras.</li>
-              <li>Target penanganan laporan phishing dan malware: <strong>paling lambat 24 jam</strong> sejak laporan diterima melalui <a href="/dev/report/">halaman laporan</a> atau <code>abuse@openindo.com</code>.</li>
-              <li>Domain yang terbukti melanggar akan dikenai status <code>serverHold</code> (record DNS segera dicabut) disertai pemberitahuan ke pemilik akun.</li>
+              <li><strong>Dilarang keras:</strong> penipuan/phishing, judi online (judol), SARA &amp; ujaran kebencian, malware/C2, pornografi/CSAM, pencatutan merek/instansi pemerintah, spam, dan pendaftaran bot farm.</li>
+              <li><strong>Target penindakan darurat:</strong> laporan phishing, penipuan aktif, judi online, dan malware ditargetkan segera dikenai <code>serverHold</code> dalam <strong>di bawah 6 jam</strong> (maksimal <strong>24 jam</strong>) melalui <a href="/dev/report/">halaman laporan</a> atau <code>abuse@openindo.com</code>.</li>
+              <li>Pelanggaran terkonfirmasi berujung pencabutan DNS segera (<code>serverHold</code>), pemblokiran akun permanen untuk pelaku sengaja/berulang, dan pemasukan label ke daftar blokir permanen.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2>Kedudukan Operator, Tanggung Jawab Pendaftar &amp; Jejak Audit Hukum</h2>
+            <ul>
+              <li>OpenIndo dan <strong>indo.domains</strong> bertindak semata-mata sebagai penyedia layanan teknis pencatatan dan resolusi DNS yang netral, bukan pemilik, penerbit, atau penjamin konten situs pihak ketiga.</li>
+              <li>Setiap pemilik subdomain <code>.indo.dev</code> <strong>bertanggung jawab penuh secara hukum (perdata dan pidana)</strong> atas seluruh konten serta aktivitasnya, dan membebaskan OpenIndo beserta mitra infrastruktur dari segala klaim pihak ketiga (<em>indemnification</em>).</li>
+              <li>Meski WHOIS/RDAP publik meredaksi data pribadi (UU PDP No. 27/2022 &amp; RFC 9537), sistem mencatat <strong>log audit pendaftaran</strong> (email terverifikasi, ID GitHub, alamat IP, dan <em>timestamp</em>) yang dapat diserahkan kepada aparat penegak hukum atau otoritas berwenang (Komdigi, BSSN, Kepolisian RI, Pengadilan) atas permintaan hukum yang sah.</li>
             </ul>
           </section>
 

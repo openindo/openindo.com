@@ -149,10 +149,11 @@ export function SiteFooter() {
               <a href="/premium/">{t('Domain Premium', 'Premium Domains')}</a>
             </div>
             <div className="bs-foot-col">
-              <h4>{t('Sumber Daya .indo.dev', '.indo.dev Resources')}</h4>
+              <h4>{t('Sumber Daya & Legal', 'Resources & Legal')}</h4>
               <a href="/dev/whois/">WHOIS &amp; RDAP</a>
-              <a href="/dev/policies/">{t('Kebijakan & Privasi', 'Policies & Privacy')}</a>
-              <a href="/dev/report/">{t('Lapor Penyalahgunaan', 'Report Abuse')}</a>
+              <a href="/dev/policies/">{t('Kebijakan, AUP & Disclaimer', 'Policies, AUP & Disclaimer')}</a>
+              <a href="/dev/report/">{t('Lapor Penyalahgunaan (< 6 jam)', 'Report Abuse (< 6h SLA)')}</a>
+              <a href="https://github.com/openindo/openindo.com/tree/main/policies" target="_blank" rel="noopener noreferrer">{t('Dokumen Legal di GitHub', 'Legal Docs on GitHub')}</a>
               <a href="/llms.txt">llms.txt</a>
               <a href="/skills.md">skills.md</a>
               <a href="https://registry.openindo.com/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
@@ -168,6 +169,20 @@ export function SiteFooter() {
               <a href={utm('https://indo.domains/privacy/')} target="_blank" rel="noopener">{t('Privasi', 'Privacy')}</a>
             </div>
           </div>
+        </div>
+        <div style={{ marginTop: 28, paddingTop: 18, borderTop: '1px solid var(--border)', fontSize: 12, lineHeight: 1.65, color: 'var(--muted-fg)' }}>
+          <p style={{ margin: 0 }}>
+            <strong>{t('Penafian Hukum & Anti-Penyalahgunaan:', 'Legal Disclaimer & Anti-Abuse:')}</strong>{' '}
+            {t(
+              'OpenIndo dan indo.domains bertindak semata-mata sebagai penyedia infrastruktur pencatatan & resolusi DNS teknis yang netral. Setiap pemilik subdomain .indo.dev bertanggung jawab penuh secara hukum (perdata & pidana) atas seluruh konten dan aktivitasnya. Penggunaan untuk penipuan/phishing, judi online (judol), SARA/ujaran kebencian, malware, atau konten ilegal dilarang keras dan ditindak serverHold segera (< 6 jam SLA). Jejak pendaftaran terdata dalam log audit untuk kerja sama penegakan hukum yang sah (UU ITE, Permenkominfo 5/2020, UU PDP). ',
+              'OpenIndo and indo.domains act solely as neutral technical DNS naming intermediaries. Each .indo.dev registrant bears full civil and criminal liability for all content and activities under their subdomain. Fraud/phishing, online gambling, hate speech, malware, and illegal content are strictly prohibited and subject to immediate serverHold (< 6h SLA). Registration audit logs are retained for lawful authority cooperation. '
+            )}
+            <a href="/dev/policies/" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('Kebijakan Lengkap', 'Full Policies')}</a>
+            {' · '}
+            <a href="https://github.com/openindo/openindo.com/tree/main/policies" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('Repo Legal GitHub', 'GitHub Legal Docs')}</a>
+            {' · '}
+            <a href="/dev/report/" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('Lapor Abuse', 'Report Abuse')}</a>
+          </p>
         </div>
         <div className="bs-foot-bottom">
           <span>

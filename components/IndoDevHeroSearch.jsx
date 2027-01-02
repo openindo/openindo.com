@@ -413,10 +413,21 @@ export default function IndoDevHeroSearch({ me }) {
             </div>
             <div className="hero-rail-links">
               <a href="/dev/whois/">WHOIS &amp; RDAP</a>
-              <a href="/dev/policies/">{t('Kebijakan', 'Policies')}</a>
+              <a href="/dev/policies/">{t('Kebijakan & AUP', 'Policies & AUP')}</a>
+              <a href="/dev/report/">{t('Lapor Abuse', 'Report Abuse')}</a>
               <a href="/skills.md">skills.md</a>
             </div>
           </div>
+
+          <p style={{ marginTop: 10, fontSize: 12, lineHeight: 1.55, color: 'var(--muted-fg)' }}>
+            {t(
+              'Nol toleransi untuk penipuan/phishing, judi online (judol), SARA, malware, dan konten ilegal. Pemilik domain bertanggung jawab penuh secara hukum & seluruh pendaftaran terdata dalam log audit (UU ITE / UU PDP). ',
+              'Zero tolerance for fraud/phishing, online gambling, hate speech, malware, and illegal content. Registrants bear sole legal liability and all registrations are audit-logged. '
+            )}
+            <a href="/dev/policies/" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('Baca Kebijakan & Disclaimer', 'Read Policies & Disclaimer')}</a>
+            {' · '}
+            <a href="/dev/report/" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('Lapor Penyalahgunaan', 'Report Abuse')}</a>
+          </p>
 
           {err && <div className="dev-alert bad" style={{ marginTop: 10 }}>{err}</div>}
 
