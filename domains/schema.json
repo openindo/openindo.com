@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenIndo .indo.dev Subdomain Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description", "owner", "record"],
+  "properties": {
+    "description": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 160,
+      "description": "Short factual description of the website or project."
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^https://",
+      "description": "Optional public repository URL for this project."
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["username"],
+      "properties": {
+        "username": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$",
+          "description": "GitHub username of the domain owner (must match PR author)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional public contact email."
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "CNAME": { "type": "string", "minLength": 3, "maxLength": 253 },
+        "A": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "type": "string" } },
+        "AAAA": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "type": "string" } },
+        "TXT": {
+          "oneOf": [
+            { "type": "string", "minLength": 1, "maxLength": 512 },
+            { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 512 } }
+          ]
+        },
+        "MX": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "string" } },
+        "NS": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string" } }
+      }
+    }
+  }
+}

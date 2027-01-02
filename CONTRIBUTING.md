@@ -2,11 +2,12 @@
 
 Thank you for helping build open developer infrastructure and directories for Indonesia.
 
-You can contribute in four ways:
-1. **Code, CLI & Docs**: improve `bin/openindo.mjs`, `components/`, `docs/`, `examples/`, or `tests/`.
-2. **Free-Tier Catalog (`catalog/`)**: add or update verified developer services at [openindo.com/free](https://openindo.com/free/).
-3. **Nusantara Developer Wall (`wall/`)**: add your profile at [openindo.com/wall](https://openindo.com/wall/).
-4. **Indonesian Open-Source Directory (`open-source/`)**: submit active Indonesian OSS repos at [openindo.com/open-source](https://openindo.com/open-source/).
+You can contribute in five ways:
+1. **`.indo.dev` Subdomain via Pull Request (`domains/<name>.json`)**: register or manage your `.indo.dev` DNS records via GitOps PR. See [domains/README.md](domains/README.md).
+2. **Code, CLI & Docs**: improve `bin/openindo.mjs`, `components/`, `docs/`, `examples/`, or `tests/`.
+3. **Free-Tier Catalog (`catalog/`)**: add or update verified developer services at [openindo.com/free](https://openindo.com/free/).
+4. **Nusantara Developer Wall (`wall/`)**: add your profile at [openindo.com/wall](https://openindo.com/wall/).
+5. **Indonesian Open-Source Directory (`open-source/`)**: submit active Indonesian OSS repos at [openindo.com/open-source](https://openindo.com/open-source/).
 
 > [!TIP]
 > No time for a PR? [Propose a service](https://github.com/openindo/openindo.com/issues/new?template=add-service.yml), [report stale data](https://github.com/openindo/openindo.com/issues/new?template=stale-data.yml), or [report a bug](https://github.com/openindo/openindo.com/issues/new?template=bug_report.yml) via GitHub Issues.
