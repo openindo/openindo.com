@@ -21,31 +21,35 @@ const CHIPS = ['proyek', 'studio', 'karya', 'warung', 'pelita'];
 const rp = (n) => (Number(n) === 0 ? 'Gratis' : 'Rp ' + Number(n).toLocaleString('id-ID'));
 
 const VALID_TABS = new Set(['overview', 'domains', 'register', 'starterpack', 'agent']);
+const SUB_TO_SLUG = { dns: 'dns', ns: 'nameservers', settings: 'settings' };
+const SLUG_TO_SUB = { dns: 'dns', nameservers: 'ns', ns: 'ns', settings: 'settings' };
 
 function parseDashboardRoute(pathname = '/dashboard/', search = '') {
   const cleanPath = String(pathname || '/dashboard/').replace(/\/+$/, '');
   const qs = new URLSearchParams(search || '');
-  const domMatch = cleanPath.match(/^\/dashboard\/domains\/([^/]+)$/);
+  const domMatch = cleanPath.match(/^\/dashboard\/domains\/([^/]+)(?:\/(dns|nameservers|ns|settings))?$/i);
   if (domMatch) {
     let slug = '';
     try { slug = decodeURIComponent(domMatch[1]).trim().toLowerCase(); } catch { slug = domMatch[1].trim().toLowerCase(); }
-    return { tab: 'domains', domainSlug: slug, legacyQuery: false };
+    const subKey = domMatch[2] ? (SLUG_TO_SUB[domMatch[2].toLowerCase()] || 'dns') : 'dns';
+    return { tab: 'domains', domainSlug: slug, domainSub: subKey, legacyQuery: false };
   }
   const tabMatch = cleanPath.match(/^\/dashboard\/(domains|register|starterpack|agent)$/);
   if (tabMatch) {
-    return { tab: tabMatch[1], domainSlug: '', legacyQuery: false };
+    return { tab: tabMatch[1], domainSlug: '', domainSub: 'dns', legacyQuery: false };
   }
   const open = (qs.get('open') || qs.get('domain') || '').trim().toLowerCase();
-  if (open) return { tab: 'domains', domainSlug: open, legacyQuery: true };
+  if (open) return { tab: 'domains', domainSlug: open, domainSub: 'dns', legacyQuery: true };
   const qTab = (qs.get('tab') || '').trim().toLowerCase();
-  if (qTab && VALID_TABS.has(qTab)) return { tab: qTab, domainSlug: '', legacyQuery: true };
-  return { tab: 'overview', domainSlug: '', legacyQuery: false };
+  if (qTab && VALID_TABS.has(qTab)) return { tab: qTab, domainSlug: '', domainSub: 'dns', legacyQuery: true };
+  return { tab: 'overview', domainSlug: '', domainSub: 'dns', legacyQuery: false };
 }
 
-function buildDashboardPath(tab, domainSlug = '', extraSearch = '') {
+function buildDashboardPath(tab, domainSlug = '', extraSearch = '', domainSub = 'dns') {
   let base = '/dashboard/';
   if (tab === 'domains' && domainSlug) {
-    base = `/dashboard/domains/${encodeURIComponent(domainSlug.toLowerCase())}/`;
+    const subSlug = SUB_TO_SLUG[domainSub] || 'dns';
+    base = `/dashboard/domains/${encodeURIComponent(domainSlug.toLowerCase())}/${subSlug}/`;
   } else if (tab && tab !== 'overview' && VALID_TABS.has(tab)) {
     base = `/dashboard/${tab}/`;
   }
@@ -234,8 +238,9 @@ const IC = {
   panel: <><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></>,
 };
 
-function DomainControlDrawer({ dom, initialDns = null, onRefresh, onNotice }) {
-  const [sub, setSub] = useState('dns');
+function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns = null, onRefresh, onNotice }) {
+  const sub = activeSub || 'dns';
+  const setSub = (next) => { if (onChangeSub) onChangeSub(next); };
   const [records, setRecords] = useState(() => (Array.isArray(initialDns?.records) ? initialDns.records : []));
   const [recLoading, setRecLoading] = useState(() => !initialDns);
   const [recErr, setRecErr] = useState('');
@@ -620,15 +625,30 @@ function DomainControlDrawer({ dom, initialDns = null, onRefresh, onNotice }) {
       </div>
 
       <div className="oid-tabs" role="tablist">
-        <button type="button" className={`oid-tab${sub === 'dns' ? ' active' : ''}`} onClick={() => setSub('dns')}>
+        <a
+          href={buildDashboardPath('domains', dom.domain_name, '', 'dns')}
+          className={`oid-tab${sub === 'dns' ? ' active' : ''}`}
+          style={{ textDecoration: 'none' }}
+          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); setSub('dns'); }}
+        >
           DNS Records ({records.length})
-        </button>
-        <button type="button" className={`oid-tab${sub === 'ns' ? ' active' : ''}`} onClick={() => setSub('ns')}>
+        </a>
+        <a
+          href={buildDashboardPath('domains', dom.domain_name, '', 'ns')}
+          className={`oid-tab${sub === 'ns' ? ' active' : ''}`}
+          style={{ textDecoration: 'none' }}
+          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); setSub('ns'); }}
+        >
           Nameservers
-        </button>
-        <button type="button" className={`oid-tab${sub === 'settings' ? ' active' : ''}`} onClick={() => setSub('settings')}>
+        </a>
+        <a
+          href={buildDashboardPath('domains', dom.domain_name, '', 'settings')}
+          className={`oid-tab${sub === 'settings' ? ' active' : ''}`}
+          style={{ textDecoration: 'none' }}
+          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); setSub('settings'); }}
+        >
           Pengaturan
-        </button>
+        </a>
       </div>
 
       {sub === 'dns' && (
@@ -1003,6 +1023,7 @@ export default function OpenIndoDashboard() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobOpen, setMobOpen] = useState(false);
   const [selectedName, setSelectedName] = useState('');
+  const [domainSub, setDomainSub] = useState('dns');
   const [directDom, setDirectDom] = useState(null);
   const [directDns, setDirectDns] = useState(null);
   const [directLoading, setDirectLoading] = useState(false);
@@ -1023,9 +1044,10 @@ export default function OpenIndoDashboard() {
   const me = packData?.me || null;
   const directSeqRef = useRef(0);
 
-  const goRoute = useCallback((nextTab, nextSlug = '', { replace = false, preserveHandoff = false } = {}) => {
+  const goRoute = useCallback((nextTab, nextSlug = '', { replace = false, preserveHandoff = false, sub = 'dns' } = {}) => {
     const cleanTab = VALID_TABS.has(nextTab) ? nextTab : 'overview';
     const cleanSlug = cleanTab === 'domains' ? String(nextSlug || '').trim().toLowerCase() : '';
+    const cleanSub = SUB_TO_SLUG[sub] ? sub : 'dns';
     let extra = '';
     if (preserveHandoff && typeof window !== 'undefined') {
       const cur = new URLSearchParams(window.location.search);
@@ -1035,22 +1057,25 @@ export default function OpenIndoDashboard() {
       }
       if (keep.toString()) extra = `?${keep.toString()}`;
     }
-    const url = buildDashboardPath(cleanTab, cleanSlug, extra);
+    const url = buildDashboardPath(cleanTab, cleanSlug, extra, cleanSub);
     if (typeof window !== 'undefined') {
       const curFull = window.location.pathname + window.location.search;
       if (curFull !== url) {
-        try { window.history[replace ? 'replaceState' : 'pushState']({ tab: cleanTab, domainSlug: cleanSlug }, '', url); } catch {}
+        try { window.history[replace ? 'replaceState' : 'pushState']({ tab: cleanTab, domainSlug: cleanSlug, domainSub: cleanSub }, '', url); } catch {}
       }
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (cleanSlug !== selectedName || cleanTab !== tab) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
     }
     setTab(cleanTab);
     setSelectedName(cleanSlug);
+    setDomainSub(cleanSub);
     if (!cleanSlug) {
       setDirectDom(null);
       setDirectDns(null);
       setDirectMissing(false);
     }
-  }, []);
+  }, [selectedName, tab]);
 
   const loadSingleDomain = useCallback(async (slug) => {
     if (!slug) return;
@@ -1163,9 +1188,10 @@ export default function OpenIndoDashboard() {
       const parsed = parseDashboardRoute(window.location.pathname, window.location.search);
       setTab(parsed.tab);
       setSelectedName(parsed.domainSlug);
+      setDomainSub(parsed.domainSub || 'dns');
       initialSlug = parsed.domainSlug;
-      if (parsed.legacyQuery) {
-        goRoute(parsed.tab, parsed.domainSlug, { replace: true, preserveHandoff: true });
+      if (parsed.legacyQuery || (parsed.tab === 'domains' && parsed.domainSlug && !/\/(dns|nameservers|settings)\/?$/.test(window.location.pathname))) {
+        goRoute(parsed.tab, parsed.domainSlug, { replace: true, preserveHandoff: true, sub: parsed.domainSub || 'dns' });
       }
     } catch {}
     loadAll({ fastSlug: initialSlug });
@@ -1174,6 +1200,7 @@ export default function OpenIndoDashboard() {
       const parsed = parseDashboardRoute(window.location.pathname, window.location.search);
       setTab(parsed.tab);
       setSelectedName(parsed.domainSlug);
+      setDomainSub(parsed.domainSub || 'dns');
       if (parsed.tab === 'domains' && parsed.domainSlug) {
         setDirectDns(null);
       }
@@ -1688,6 +1715,8 @@ export default function OpenIndoDashboard() {
                 <DomainControlDrawer
                   key={selectedDom.domain_name}
                   dom={selectedDom}
+                  activeSub={domainSub}
+                  onChangeSub={(nextSub) => goRoute('domains', selectedDom.domain_name, { sub: nextSub })}
                   initialDns={directDns}
                   onRefresh={() => loadAll({ silent: true })}
                   onNotice={setNotice}
