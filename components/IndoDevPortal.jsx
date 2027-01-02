@@ -8,10 +8,10 @@ import IndoDevShowcase from './IndoDevShowcase';
 import TanpacodingEcosystemCard from './TanpacodingEcosystemCard';
 import { GitHubStarBar, GitHubStarModal, fetchGitHubStarStatus } from './GitHubStarGate';
 import { useBahasa } from './BahasaProvider';
-import { navigasiUtm } from '@/lib/site';
+import { DomainResult, useDomainClaim } from './IndoDevSearch';
+import { displayPrice, domainLabel } from '@/lib/indo-dev.mjs';
 import './indodev.css';
 
-const REGISTRY_API = 'https://registry.openindo.com';
 const CHIPS = ['proyek', 'studio', 'karya', 'warung', 'pelita'];
 
 const FAQ_ID = [
@@ -68,8 +68,6 @@ const FAQ_EN = [
   ],
 ];
 
-const rp = (n) => (Number(n) === 0 ? 'Gratis' : 'Rp ' + Number(n).toLocaleString('id-ID'));
-
 function IkonCari() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -109,22 +107,17 @@ function IkonTerminal() {
 
 export default function IndoDevPortal() {
   const { isEn, t } = useBahasa();
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [err, setErr] = useState('');
   const [user, setUser] = useState(null);
-  const [claiming, setClaiming] = useState(false);
-  const [aupOk, setAupOk] = useState(false);
-  const [claimMsg, setClaimMsg] = useState(null);
-  const [handoffDns, setHandoffDns] = useState(null);
+  const [dnsTarget, setDnsTarget] = useState(null);
   const [badgeCopied, setBadgeCopied] = useState(false);
-  const [starGateOpen, setStarGateOpen] = useState(false);
   const [ghStatus, setGhStatus] = useState(null);
-  const [autoStartPending, setAutoStartPending] = useState(false);
   const [claimVia, setClaimVia] = useState('openindo');
+  const { input, setInput, check, loading, result, err, claiming, approval, gateProps } = useDomainClaim({
+    user, ghStatus, setGhStatus, via: claimVia, medium: 'indo_dev',
+  });
+  const handoffDns = dnsTarget && (!dnsTarget.label || dnsTarget.label === domainLabel(input)) ? dnsTarget : null;
   const [tiers, setTiers] = useState([
-    { key: 'std', labelId: '5 karakter atau lebih', labelEn: '5 characters or more', contoh: 'proyekku.indo.dev', reg: 0, ren: 0 },
+    { key: 'std', labelId: '5 karakter atau lebih', labelEn: '5 characters or more', contoh: 'proyekku.indo.dev', reg: 0, ren: null },
     { key: 'short', labelId: '1 sampai 4 karakter', labelEn: '1 to 4 characters', contoh: 'app.indo.dev', reg: null, ren: null, ketId: 'Dicadangkan / minimal 5 karakter', ketEn: 'Reserved / min. 5 characters' },
   ]);
 
@@ -155,44 +148,16 @@ export default function IndoDevPortal() {
     try {
       const qs = new URLSearchParams(window.location.search);
       const d = (qs.get('claim') || qs.get('d') || qs.get('q') || '').trim();
-      const autoStart = qs.get('autostart') === '1';
       const qType = (qs.get('type') || '').trim().toUpperCase();
       const qName = (qs.get('name') || '@').trim();
       const qVal = (qs.get('value') || '').trim();
       if (qType && qVal) {
-        setHandoffDns({ type: qType, name: qName || '@', value: qVal });
+        setDnsTarget({ label: domainLabel(d), type: qType, name: qName || '@', value: qVal });
       }
-      if (autoStart) setAutoStartPending(true);
-      if (d) {
-        const clean = d.toLowerCase().replace(/\.indo\.dev$/, '');
-        setInput(clean);
-        cekNama(clean);
-      }
+      // Returning from sign-in restores the lookup, never the user's consent.
+      if (d) check(d);
     } catch {}
   }, []);
-
-  async function cekNama(rawVal) {
-    const clean = String(rawVal ?? input).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/\.indo\.dev$/, '');
-    if (!clean) return;
-    setLoading(true);
-    setErr('');
-    setClaimMsg(null);
-    try {
-      const r = await fetch(`${REGISTRY_API}/api/check?name=${encodeURIComponent(clean + '.indo.dev')}`, { cache: 'no-store' });
-      const d = await r.json();
-      if (!r.ok || !d.ok) {
-        setResult(null);
-        setErr(d.error || 'Format nama tidak sah. Pakai huruf kecil, angka, dan tanda hubung.');
-      } else {
-        setResult(d);
-      }
-    } catch {
-      setErr('Layanan pengecekan sedang tidak terjangkau. Coba beberapa saat lagi.');
-      setResult(null);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   useEffect(() => {
     try {
@@ -211,67 +176,6 @@ export default function IndoDevPortal() {
     } catch {}
   }, []);
 
-  // Auto-resume setelah balik dari OAuth GitHub (?claim=<slug>&autostart=1)
-  useEffect(() => {
-    if (!autoStartPending || !result?.available || Number(result.price_create_idr) > 0) return;
-    if (!user || !ghStatus) return;
-    setAutoStartPending(false);
-    if (ghStatus.connected && ghStatus.starred) {
-      daftarLangsung(true);
-    } else {
-      setStarGateOpen(true);
-    }
-  }, [autoStartPending, result, user, ghStatus]);
-
-  async function daftarLangsung(skipGate = false) {
-    if (!result?.domain) return;
-    if (!aupOk && !skipGate) {
-      setClaimMsg({ ok: false, text: 'Centang persetujuan Kebijakan Penggunaan (AUP) & Penafian Hukum terlebih dahulu sebelum mengklaim domain.' });
-      return;
-    }
-    if (Number(result.price_create_idr) > 0) {
-      navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(result.domain)}`, { medium: 'indo_dev', content: 'indo-domains' });
-      return;
-    }
-    if (!skipGate && (!user || !ghStatus?.connected || !ghStatus?.starred)) {
-      setStarGateOpen(true);
-      return;
-    }
-    setClaiming(true);
-    setClaimMsg(null);
-    try {
-      const r = await fetch('/api/domains/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ domain_name: result.domain, duration_years: 1, via: claimVia, aup_accepted: true, aup_version: '1.1' }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        if (d.error === 'wajib_github' || d.error === 'wajib_star_github') {
-          if (d.error === 'wajib_star_github' && d.github_login) {
-            setGhStatus({ connected: true, login: d.github_login, starred: false });
-          } else if (d.error === 'wajib_github') {
-            setGhStatus({ connected: false, login: null, starred: false });
-          }
-          setStarGateOpen(true);
-          return;
-        }
-        setClaimMsg({ ok: false, text: d.message || d.error || 'Pendaftaran belum bisa diproses.' });
-      } else {
-        setClaimMsg({
-          ok: true,
-          domain: result.domain,
-          text: `${result.domain} berhasil terdaftar ke akun kamu dan siap diatur DNS-nya di indo.domains.`,
-        });
-        setResult((prev) => (prev ? { ...prev, available: false, status: 'active' } : prev));
-      }
-    } catch {
-      setClaimMsg({ ok: false, text: 'Koneksi terputus saat mendaftarkan domain. Coba lagi.' });
-    } finally {
-      setClaiming(false);
-    }
-  }
-
   return (
     <div className="dev-wrap">
       <div className="dev-subnav">
@@ -284,10 +188,7 @@ export default function IndoDevPortal() {
       <GitHubStarBar githubStatus={ghStatus} />
 
       <GitHubStarModal
-        open={starGateOpen}
-        domain={result?.domain || ''}
-        user={user}
-        githubStatus={ghStatus}
+        {...gateProps}
         nextPath={(() => {
           const p = new URLSearchParams();
           if (result?.label) p.set('claim', result.label);
@@ -299,12 +200,6 @@ export default function IndoDevPortal() {
           const qs = p.toString();
           return qs ? `/dev/?${qs}` : '/dev/';
         })()}
-        onStatusChange={(st) => setGhStatus(st)}
-        onClose={() => setStarGateOpen(false)}
-        onProceed={() => {
-          setStarGateOpen(false);
-          daftarLangsung(true);
-        }}
       />
 
       <section className="rs-hero" style={{ paddingTop: 10 }}>
@@ -344,12 +239,13 @@ export default function IndoDevPortal() {
         </div>
 
         <div className="hero-search-dock">
-          <form className="hero-search-surface" onSubmit={(e) => { e.preventDefault(); cekNama(input); }}>
+          <form className="hero-search-surface" onSubmit={(e) => { e.preventDefault(); check(input); }}>
             <span className="hero-search-icon"><IkonCari /></span>
             <input
               className="hero-search-input"
               type="text"
               value={input}
+              disabled={approval.disabled}
               onChange={(e) => setInput(e.target.value)}
               placeholder={t('namaproyek', 'yourproject')}
               aria-label={t('Nama domain .indo.dev', '.indo.dev domain name')}
@@ -360,7 +256,7 @@ export default function IndoDevPortal() {
               <span className="hero-ext-prod">.indo.dev</span>
               <span className="hero-ext-pill">{t('Gratis 5+ huruf', 'Free 5+ chars')}</span>
             </span>
-            <button type="submit" className="btn btn-primary hero-search-btn" disabled={loading || !input.trim()}>
+            <button type="submit" className="btn btn-primary hero-search-btn" disabled={approval.disabled || loading || !input.trim()}>
               {loading ? t('Memeriksa...', 'Checking...') : t('Cek ketersediaan', 'Check availability')}
             </button>
           </form>
@@ -373,7 +269,8 @@ export default function IndoDevPortal() {
                   key={c}
                   type="button"
                   className={`hero-chip${result?.label === c ? ' is-active' : ''}`}
-                  onClick={() => { setInput(c); cekNama(c); }}
+                  disabled={approval.disabled}
+                  onClick={() => check(c)}
                 >
                   {c}<span className="hero-chip-ext">.indo.dev</span>
                 </button>
@@ -389,148 +286,93 @@ export default function IndoDevPortal() {
 
           {err && <div className="dev-alert bad" style={{ marginTop: 10 }}>{err}</div>}
 
-          {handoffDns && !claimMsg && (
+          {handoffDns && !result?.claimed && (
             <div className="dev-alert ok" style={{ marginTop: 10 }}>
               {t('Target DNS dari tautan handoff siap dipasang setelah klaim:', 'DNS target from handoff link ready after claim:')}{' '}
               <code className="mono">{handoffDns.type} {handoffDns.name} → {handoffDns.value}</code>
             </div>
           )}
 
-          {result && (
-            <div className={`hero-dock-result ${result.available ? 'ok' : 'bad'}`}>
-              <div>
-                <p className="dev-res-domain">
-                  {result.domain}
-                  <span className={`dev-res-badge ${result.available ? 'ok' : (result.status === 'active' ? 'bad' : 'warn')}`}>
-                    {result.available ? 'Tersedia' : result.status === 'active' ? 'Terdaftar' : result.status === 'reserved' ? 'Dicadangkan' : 'Dibatasi'}
-                  </span>
-                </p>
-                <p className="dev-res-meta">
-                  {result.available
-                    ? `${rp(result.price_create_idr)} / tahun pertama · Perpanjangan ${rp(result.price_renew_idr)}/tahun`
-                    : result.notes}
-                </p>
-              </div>
-              <div className="dev-res-actions">
-                {result.available ? (
-                  <button type="button" className="btn btn-primary btn-sm" disabled={claiming || !aupOk} onClick={() => daftarLangsung(false)}>
-                    {claiming
-                      ? 'Mendaftarkan...'
-                      : Number(result.price_create_idr) > 0
-                        ? 'Checkout di indo.domains'
-                        : !user || !ghStatus?.connected
-                          ? 'Login GitHub & Klaim Gratis →'
-                          : !ghStatus?.starred
-                            ? '⭐ Star & Klaim Gratis →'
-                            : 'Klaim Gratis →'}
-                  </button>
-                ) : (
-                  <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(result.domain)}`}>
-                    Lihat WHOIS &amp; RDAP
-                  </a>
-                )}
-              </div>
-              {result.available && (
-                <label
-                  style={{
-                    gridColumn: '1 / -1',
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 8,
-                    marginTop: 10,
-                    paddingTop: 10,
-                    borderTop: '1px solid var(--border)',
-                    fontSize: 12,
-                    lineHeight: 1.5,
-                    color: 'var(--muted-fg)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={aupOk}
-                    onChange={(e) => setAupOk(e.target.checked)}
-                    style={{ marginTop: 3, accentColor: '#ef3340', flex: 'none' }}
-                  />
-                  <span>
-                    Saya menyetujui{' '}
-                    <a href="/dev/policies/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>
-                      Kebijakan Penggunaan (AUP) &amp; Penafian Hukum OpenIndo
-                    </a>
-                    , memahami larangan penipuan/phishing, judi online (judol), SARA, malware &amp; konten ilegal (<code>serverHold</code> segera), serta <strong>bertanggung jawab penuh secara hukum</strong> atas domain ini (pendaftaran terdata dalam log audit).
-                  </span>
-                </label>
-              )}
-            </div>
+          {result && !result.claimed && (
+            <DomainResult result={result} approval={approval}>
+              <button type="button" className="btn btn-primary btn-sm" disabled={!approval.canSubmit} onClick={approval.onClaim}>
+                {claiming
+                  ? t('Mendaftarkan...', 'Registering...')
+                  : Number(result.price_create_idr) > 0
+                    ? t('Checkout di indo.domains', 'Checkout on indo.domains')
+                    : !user || !ghStatus?.connected
+                      ? t('Login GitHub & Klaim Gratis →', 'Sign in with GitHub & claim →')
+                      : !ghStatus?.starred
+                        ? t('⭐ Star & Klaim Gratis →', '⭐ Star & claim free →')
+                        : t('Klaim Gratis →', 'Claim free →')}
+              </button>
+            </DomainResult>
           )}
 
-          {claimMsg && (
-            <div className={`dev-alert ${claimMsg.ok ? 'ok' : 'bad'}`} style={{ marginTop: 10 }}>
-              <div>{claimMsg.text}</div>
-              {claimMsg.ok && claimMsg.domain && (
-                <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <a
-                    className="btn btn-primary btn-sm"
-                    href={(() => {
-                      const p = new URLSearchParams({ domain: claimMsg.domain });
-                      if (handoffDns) {
-                        p.set('type', handoffDns.type);
-                        p.set('name', handoffDns.name);
-                        p.set('value', handoffDns.value);
-                      }
-                      return `/dashboard/?${p.toString()}`;
-                    })()}
-                  >
-                    {handoffDns ? `Pasang ${handoffDns.type} di Dashboard` : 'Kelola DNS di Dashboard'}
-                  </a>
-                  <a className="btn btn-outline btn-sm" href={`https://app.indo.domains/domains/manage/?name=${encodeURIComponent(claimMsg.domain)}`}>
-                    Buka di indo.domains
-                  </a>
-                  <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(claimMsg.domain)}`}>
-                    Cek WHOIS &amp; RDAP
-                  </a>
-                  <a
-                    className="btn btn-outline btn-sm"
-                    href="https://github.com/openindo/openindo.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    ★ Star di GitHub
-                  </a>
-                  <a
-                    className="btn btn-outline btn-sm"
-                    href={ghStatus?.login
-                      ? `https://tanpacoding.com/@${encodeURIComponent(ghStatus.login)}?utm_source=openindo&utm_medium=post_claim&utm_campaign=openindo_2027`
-                      : 'https://tanpacoding.com/?utm_source=openindo&utm_medium=post_claim&utm_campaign=openindo_2027'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    AI Coding Wrapped 2026 ↗
-                  </a>
-                  <a
-                    className="btn btn-outline btn-sm"
-                    href={`https://x.com/intent/tweet?text=${encodeURIComponent(`Baru klaim ${claimMsg.domain} gratis di OpenIndo (open-source developer registry Indonesia). Cek: https://${claimMsg.domain}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Bagikan ke X
-                  </a>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() => {
-                      const md = `[![Live on .indo.dev](https://img.shields.io/badge/live-.indo.dev-ef3340?style=flat-square)](https://github.com/openindo/openindo.com)`;
-                      navigator.clipboard?.writeText(md).then(() => {
-                        setBadgeCopied(true);
-                        setTimeout(() => setBadgeCopied(false), 1800);
-                      }).catch(() => {});
-                    }}
-                  >
-                    {badgeCopied ? 'Badge tersalin' : 'Salin Badge README'}
-                  </button>
-                </div>
-              )}
+          {result?.claimed && (
+            <div className="dev-alert ok" role="status">
+              <div>{t(`${result.domain} berhasil terdaftar ke akun kamu dan siap diatur DNS-nya di indo.domains.`, `${result.domain} is registered. You can now configure DNS.`)}</div>
+              <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <a
+                  className="btn btn-primary btn-sm"
+                  href={(() => {
+                    const p = new URLSearchParams({ domain: result.domain });
+                    if (handoffDns) {
+                      p.set('type', handoffDns.type);
+                      p.set('name', handoffDns.name);
+                      p.set('value', handoffDns.value);
+                    }
+                    return `/dashboard/?${p.toString()}`;
+                  })()}
+                >
+                  {handoffDns ? t(`Pasang ${handoffDns.type} di Dashboard`, `Set up ${handoffDns.type} in Dashboard`) : t('Kelola DNS di Dashboard', 'Manage DNS in Dashboard')}
+                </a>
+                <a className="btn btn-outline btn-sm" href={`https://app.indo.domains/domains/manage/?name=${encodeURIComponent(result.domain)}`}>
+                  {t('Buka di indo.domains', 'Open indo.domains')}
+                </a>
+                <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(result.domain)}`}>
+                  {t('Cek WHOIS & RDAP', 'Check WHOIS & RDAP')}
+                </a>
+                <a
+                  className="btn btn-outline btn-sm"
+                  href="https://github.com/openindo/openindo.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('★ Star di GitHub', '★ Star on GitHub')}
+                </a>
+                <a
+                  className="btn btn-outline btn-sm"
+                  href={ghStatus?.login
+                    ? `https://tanpacoding.com/@${encodeURIComponent(ghStatus.login)}?utm_source=openindo&utm_medium=post_claim&utm_campaign=openindo_2027`
+                    : 'https://tanpacoding.com/?utm_source=openindo&utm_medium=post_claim&utm_campaign=openindo_2027'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  AI Coding Wrapped 2026 ↗
+                </a>
+                <a
+                  className="btn btn-outline btn-sm"
+                  href={`https://x.com/intent/tweet?text=${encodeURIComponent(`Baru klaim ${result.domain} gratis di OpenIndo (open-source developer registry Indonesia). Cek: https://${result.domain}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('Bagikan ke X', 'Share on X')}
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => {
+                    const md = `[![Live on .indo.dev](https://img.shields.io/badge/live-.indo.dev-ef3340?style=flat-square)](https://github.com/openindo/openindo.com)`;
+                    navigator.clipboard?.writeText(md).then(() => {
+                      setBadgeCopied(true);
+                      setTimeout(() => setBadgeCopied(false), 1800);
+                    }).catch(() => {});
+                  }}
+                >
+                  {badgeCopied ? t('Badge tersalin', 'Badge copied') : t('Salin Badge README', 'Copy README badge')}
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -605,8 +447,8 @@ export default function IndoDevPortal() {
                       <tr key={row.key}>
                         <td><strong>{isEn ? row.labelEn : row.labelId}</strong></td>
                         <td className="mono">{row.contoh}</td>
-                        <td>{ket ? ket : (Number(row.reg) === 0 ? t('Gratis', 'Free') : rp(row.reg))}</td>
-                        <td>{ket ? '–' : (Number(row.ren) === 0 ? t('Gratis', 'Free') : rp(row.ren))}</td>
+                        <td>{ket ? ket : displayPrice(row.reg, isEn)}</td>
+                        <td>{ket ? '–' : displayPrice(row.ren, isEn)}</td>
                       </tr>
                     );
                   })}

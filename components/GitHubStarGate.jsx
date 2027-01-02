@@ -118,12 +118,13 @@ export function GitHubStarModal({
   const [checking, setChecking] = useState(false);
   const [waitingStar, setWaitingStar] = useState(false);
   const [errMsg, setErrMsg] = useState('');
-  const proceededRef = useRef(false);
+  // Each opening may finish once. Late replies from a closed dialog are ignored.
+  const attemptRef = useRef(null);
 
   const connected = Boolean(githubStatus?.connected && githubStatus?.login);
   const starred = Boolean(connected && githubStatus?.starred);
 
-  // Tambahkan &autostart=1 agar setelah OAuth balik langsung auto-lanjut tanpa klik ulang
+  // Kembali ke hasil pencarian yang sama setelah OAuth.
   const nextWithAuto = (() => {
     try {
       const u = new URL(nextPath || '/dev/', 'https://openindo.com');
@@ -138,16 +139,18 @@ export function GitHubStarModal({
   const googleThenGithubUrl = `https://auth.openindo.com/login/google?next=${encodeURIComponent(ghAuthUrl)}`;
 
   const verifyAndClaim = useCallback(async (silent = false) => {
-    if (proceededRef.current) return;
+    const attempt = attemptRef.current;
+    if (!attempt) return;
     if (!silent) {
       setChecking(true);
       setErrMsg('');
     }
     try {
       const fresh = await fetchGitHubStarStatus(true);
+      if (attempt !== attemptRef.current) return;
       if (fresh && onStatusChange) onStatusChange(fresh);
       if (fresh?.connected && fresh?.starred) {
-        proceededRef.current = true;
+        attemptRef.current = null;
         setWaitingStar(false);
         onProceed();
         return;
@@ -165,17 +168,20 @@ export function GitHubStarModal({
         }
       }
     } finally {
-      if (!silent) setChecking(false);
+      if (!silent && attempt === attemptRef.current) setChecking(false);
     }
   }, [onProceed, onStatusChange, t]);
 
+  const [starring, setStarring] = useState(false);
   useEffect(() => {
-    if (open) {
-      setErrMsg('');
-      setWaitingStar(false);
-      proceededRef.current = false;
-    }
-  }, [open]);
+    if (!open) return;
+    attemptRef.current = {};
+    setErrMsg('');
+    setWaitingStar(false);
+    setChecking(false);
+    setStarring(false);
+    return () => { attemptRef.current = null; };
+  }, [open, domain]);
 
   // Auto-detect Star saat user balik dari popup/tab GitHub (focus event + polling ringan tiap 3 detik)
   useEffect(() => {
@@ -191,11 +197,10 @@ export function GitHubStarModal({
     };
   }, [open, connected, starred, waitingStar, verifyAndClaim]);
 
-  const [starring, setStarring] = useState(false);
-
   async function oneClickStar(e) {
     e.preventDefault();
-    if (starring) return;
+    const attempt = attemptRef.current;
+    if (starring || !attempt) return;
     setErrMsg('');
     setStarring(true);
     try {
@@ -204,9 +209,10 @@ export function GitHubStarModal({
         credentials: 'include',
       });
       const d = await r.json().catch(() => ({}));
+      if (attempt !== attemptRef.current) return;
       if (r.ok && d?.ok && d?.starred) {
         if (onStatusChange) onStatusChange({ connected: true, login: d.login || githubStatus?.login, starred: true });
-        proceededRef.current = true;
+        attemptRef.current = null;
         setWaitingStar(false);
         onProceed();
         return;
@@ -214,9 +220,9 @@ export function GitHubStarModal({
       // Fallback jika token OAuth lama belum punya scope public_repo: buka popup GitHub + auto-detect
       openGitHubStarPopup(e);
     } catch {
-      openGitHubStarPopup(e);
+      if (attempt === attemptRef.current) openGitHubStarPopup(e);
     } finally {
-      setStarring(false);
+      if (attempt === attemptRef.current) setStarring(false);
     }
   }
 
@@ -238,10 +244,15 @@ export function GitHubStarModal({
     }
   }
 
+  function close() {
+    attemptRef.current = null;
+    onClose();
+  }
+
   if (!open) return null;
 
   return (
-    <div className="gh-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gh-star-modal-title" onClick={onClose}>
+    <div className="gh-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gh-star-modal-title" onClick={close}>
       <div className="gh-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="gh-modal-top">
           <span className="gh-modal-repo mono">
@@ -255,7 +266,7 @@ export function GitHubStarModal({
                 <span>{stars.toLocaleString('id-ID')}</span>
               </span>
             )}
-            <button type="button" className="gh-modal-close" onClick={onClose} aria-label="Tutup">×</button>
+            <button type="button" className="gh-modal-close" onClick={close} aria-label="Tutup">×</button>
           </div>
         </div>
 
@@ -284,13 +295,13 @@ export function GitHubStarModal({
         <p className="gh-modal-desc">
           {!user
             ? t(
-                'Login cepat sekali saja. Setelah login GitHub & klik ⭐ Star di repo OpenIndo, domain kamu langsung terdaftar otomatis.',
-                'Quick one-time sign in. After connecting GitHub & clicking ⭐ Star, your domain registers automatically.'
+                'Setelah masuk, periksa kembali nama domain dan setujui kebijakan untuk melanjutkan klaim.',
+                'After signing in, review your domain and accept the policy to continue your claim.'
               )
             : !connected
               ? t(
-                  'Sambungkan akun GitHub kamu. Jika kamu sudah Star repo openindo/openindo.com, domain langsung aktif tanpa langkah tambahan.',
-                  'Connect your GitHub account. If you already starred openindo/openindo.com, your domain activates immediately.'
+                  'Sambungkan akun GitHub kamu, lalu tinjau dan konfirmasi klaim saat kembali.',
+                  'Connect your GitHub account, then review and confirm your claim when you return.'
                 )
               : waitingStar
                 ? t(
@@ -325,7 +336,7 @@ export function GitHubStarModal({
               <button
                 type="button"
                 className="btn btn-primary gh-modal-btn"
-                disabled={starring}
+                disabled={starring || checking}
                 onClick={oneClickStar}
               >
                 <IkonGithub size={16} />
@@ -341,7 +352,7 @@ export function GitHubStarModal({
               <button
                 type="button"
                 className="btn btn-outline gh-modal-btn"
-                disabled={checking}
+                disabled={checking || starring}
                 onClick={() => verifyAndClaim(false)}
               >
                 {checking

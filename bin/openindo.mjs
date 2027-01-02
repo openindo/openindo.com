@@ -78,13 +78,24 @@ Links:
 }
 
 function normalizeDomain(raw) {
-  const clean = String(raw || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  const clean = String(raw || '').trim().toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .split(/[/?#]/, 1)[0]
+    .replace(/:\d+$/, '')
+    .replace(/\.$/, '');
   if (!clean) return '';
   return clean.includes('.') ? clean : `${clean}.indo.dev`;
 }
 
+function formatPrice(value) {
+  const price = typeof value === 'string' && value.trim() ? Number(value) : value;
+  if (!Number.isFinite(price) || price < 0) return 'Unavailable';
+  return price === 0 ? 'FREE' : `Rp ${price.toLocaleString('id-ID')}`;
+}
+
 function readYamlField(text, key) {
-  const m = new RegExp(`^${key}:\\s*(.+)$`, 'm').exec(text);
+  // Keep indented list items searchable without consuming the next top-level field.
+  const m = new RegExp(`^${key}:[ \\t]*(.*(?:\\r?\\n[ \\t]+.*)*)`, 'm').exec(text);
   return m ? m[1].trim().replace(/^["']|["']$/g, '') : '';
 }
 
@@ -104,6 +115,7 @@ function loadCatalog() {
         highlight: readYamlField(text, 'highlight'),
         summary: readYamlField(text, 'summary'),
         tags: readYamlField(text, 'tags'),
+        limits: readYamlField(text, 'limits'),
       });
     }
   }
@@ -125,7 +137,7 @@ async function cmdCheck(arg) {
   const slug = d.label || domain.replace(/\.indo\.dev$/, '');
   console.log(`Domain   : ${d.domain}`);
   console.log(`Status   : ${d.available ? 'AVAILABLE' : String(d.status || 'taken').toUpperCase()}`);
-  console.log(`Year 1   : ${Number(d.price_create_idr) === 0 ? 'FREE' : `Rp ${Number(d.price_create_idr).toLocaleString('id-ID')}`}`);
+  console.log(`Year 1   : ${formatPrice(d.price_create_idr)}`);
   if (d.available) {
     console.log(`Claim    : https://openindo.com/dev/?claim=${encodeURIComponent(slug)}`);
   } else {
@@ -185,7 +197,7 @@ function cmdFree(queryArgs) {
     process.exit(1);
   }
   const matches = q
-    ? items.filter((x) => `${x.category} ${x.name} ${x.highlight} ${x.summary} ${x.tags}`.toLowerCase().includes(q))
+    ? items.filter((x) => `${x.category} ${x.name} ${x.highlight} ${x.summary} ${x.tags} ${x.limits}`.toLowerCase().includes(q))
     : items;
 
   console.log(q ? `Found ${matches.length} free-tier services matching "${q}":\n` : `OpenIndo Free-Tier Catalog (${items.length} services):\n`);

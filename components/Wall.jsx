@@ -6,6 +6,7 @@ import { useBahasa } from './BahasaProvider';
 import Overlay from './Overlay';
 import PetaHidup from './PetaHidup';
 import { KOTA, rapikanKota } from '@/lib/kota.mjs';
+import { uniqueMembers } from '@/lib/wall-members.mjs';
 import './indodev.css';
 
 const USER = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/;
@@ -38,40 +39,48 @@ function Form({ buka, onTutup }) {
 
 // Anggota Starter Pack memilih tampil dengan nama + kota, tanpa pull request.
 function FormTampil({ buka, onTutup, onBerubah }) {
+  const { t } = useBahasa();
   const [st, setSt] = useState({ muat: true });
   const [f, setF] = useState({ nama: '', kota: '' });
   const [pesan, setPesan] = useState('');
   const [kirim, setKirim] = useState(false);
   useEffect(() => {
     if (!buka) return;
+    const controller = new AbortController();
     setPesan(''); setSt({ muat: true });
-    api('/api/openindo/dinding/saya').then((r) => {
+    api('/api/openindo/dinding/saya', { signal: controller.signal }).then((r) => {
+      if (controller.signal.aborted) return;
       if (r.status === 401) return setSt({ tamu: true });
-      if (!r.ok) return setSt({ galat: true });
+      if (!r.ok || r.anggota == null) return setSt({ galat: true });
       setSt({ anggota: r.anggota, nomor: r.nomor, tampil: r.tampil });
       setF({ nama: r.nama || '', kota: r.kota || '' });
+    }).catch(() => {
+      if (!controller.signal.aborted) setSt({ galat: true });
     });
+    return () => controller.abort();
   }, [buka]);
-  const simpan = async (e) => {
-    e.preventDefault(); setKirim(true); setPesan('');
-    const r = await api('/api/openindo/dinding/saya', { method: 'POST', body: JSON.stringify({ nama: f.nama, kota: f.kota }) });
+  const ubahTampilan = async (tampil) => {
+    setKirim(true); setPesan('');
+    const r = await api('/api/openindo/dinding/saya', tampil
+      ? { method: 'POST', body: JSON.stringify({ nama: f.nama, kota: f.kota }) }
+      : { method: 'DELETE' }).catch(() => null);
     setKirim(false);
-    if (!r.ok) return setPesan(r.message || 'Gagal menyimpan. Coba lagi');
-    setSt((x) => ({ ...x, tampil: true })); setPesan('Namamu sudah tampil di Dinding'); onBerubah();
-  };
-  const sembunyikan = async () => {
-    setKirim(true);
-    const r = await api('/api/openindo/dinding/saya', { method: 'DELETE' });
-    setKirim(false);
-    if (r.ok) { setSt((x) => ({ ...x, tampil: false })); setPesan('Namamu disembunyikan, kembali tampil sebagai inisial'); onBerubah(); }
+    if (!r?.ok) return setPesan(r?.message || (tampil
+      ? t('Gagal menyimpan. Coba lagi', 'Could not save your changes. Try again.')
+      : t('Gagal menyembunyikan nama. Coba lagi', 'Could not hide your name. Try again.')));
+    setSt((x) => ({ ...x, tampil }));
+    setPesan(tampil
+      ? t('Namamu sudah tampil di Dinding', 'Your name is now visible on the Wall.')
+      : t('Namamu disembunyikan, kembali tampil sebagai inisial', 'Your initials now appear in place of your name.'));
+    onBerubah();
   };
   const siap = f.nama.trim().length >= 2 && f.kota.trim().length >= 2;
   return (
     <Overlay buka={buka} onTutup={onTutup} labelId="dwTampilJudul">
-      <form className="dw-form" onSubmit={simpan}>
+      <form className="dw-form" onSubmit={(e) => { e.preventDefault(); if (siap && !kirim) ubahTampilan(true); }}>
         <h2 id="dwTampilJudul">Tampilkan namaku</h2>
         {st.muat && <p className="sub">Memeriksa akunmu</p>}
-        {st.galat && <p className="sub">Tidak bisa memeriksa akunmu sekarang. Coba lagi sebentar</p>}
+        {st.galat && <p className="sub" role="alert">{t('Tidak bisa memeriksa akunmu sekarang. Coba lagi sebentar', 'Could not load your account. Try again shortly.')}</p>}
         {st.tamu && (<>
           <p className="sub">Masuk dengan akun Google yang kamu pakai untuk Starter Pack</p>
           <a className="btn btn-primary" href={urlMasukGoogle('/wall/?tampil=1')}>Masuk dengan Google</a>
@@ -86,7 +95,7 @@ function FormTampil({ buka, onTutup, onBerubah }) {
           <label>Kota<input value={f.kota} onChange={(e) => setF({ ...f, kota: e.target.value })} maxLength={40} placeholder="Bandung" /></label>
           {pesan && <p className="dw-ket" role="status">{pesan}</p>}
           <button className="btn btn-primary" type="submit" disabled={!siap || kirim}>{st.tampil ? 'Simpan perubahan' : 'Tampilkan di Dinding'}</button>
-          {st.tampil && <button className="dw-reset dw-sembunyi" type="button" onClick={sembunyikan} disabled={kirim}>Sembunyikan namaku</button>}
+          {st.tampil && <button className="dw-reset dw-sembunyi" type="button" onClick={() => ubahTampilan(false)} disabled={kirim}>Sembunyikan namaku</button>}
         </>)}
       </form>
     </Overlay>
@@ -126,6 +135,7 @@ export default function Wall({ orang, kota }) {
   const [totalGithub, setTotalGithub] = useState(0);
   const [bukaTampil, setBukaTampil] = useState(false);
   const [explore, setExplore] = useState(null);
+  const [exploreFailed, setExploreFailed] = useState(false);
   // Kota anggota yang tidak mengisi kota sendiri, dihitung server dari IP masuk terakhir (cuma nama kota + jumlah).
   const [kotaIp, setKotaIp] = useState([]);
   const muatAnggota = () => fetch('/api/openindo/dinding', { cache: 'no-store' })
@@ -136,13 +146,19 @@ export default function Wall({ orang, kota }) {
       if (typeof j?.total_github === 'number') setTotalGithub(j.total_github);
     }).catch(() => {});
   useEffect(() => {
-    muatAnggota();
-    fetch('/api/openindo/explore', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.ok) setExplore(j); }).catch(() => {});
-    fetch('/peta-ip.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j?.kota)) setKotaIp(j.kota); }).catch(() => {});
-    const poll = setInterval(() => {
+    const refresh = () => {
       muatAnggota();
-      fetch('/api/openindo/explore', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.ok) setExplore(j); }).catch(() => {});
-    }, 15000);
+      fetch('/api/openindo/explore', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (!j?.ok || !Array.isArray(j.builders)) return setExploreFailed(true);
+          setExplore(j);
+          setExploreFailed(false);
+        }).catch(() => setExploreFailed(true));
+    };
+    refresh();
+    fetch('/peta-ip.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j?.kota)) setKotaIp(j.kota); }).catch(() => {});
+    const poll = setInterval(refresh, 15000);
     // Balik dari halaman masuk: buka formulir tampil langsung.
     if (new URLSearchParams(location.search).get('tampil') === '1') { setBukaTampil(true); history.replaceState(null, '', '/wall/'); }
     else if (location.hash === '#tambah') { setBuka(true); history.replaceState(null, '', '/wall/'); }
@@ -155,10 +171,10 @@ export default function Wall({ orang, kota }) {
   }, []);
   const tampil = useMemo(() => (pilih ? orang.filter((o) => o.kota === pilih) : orang), [orang, pilih]);
   // Kota anggota yang memilih tampil ikut peta dan peringkat, dirapikan dengan aturan yang sama dengan Dinding GitHub.
-  const anggotaKota = useMemo(() => anggota.map((a) => (a.kota ? { ...a, kotaRapi: rapikanKota(a.kota) } : a)), [anggota]);
+  const anggotaUnik = useMemo(() => uniqueMembers(orang, anggota), [orang, anggota]);
   const kotaSemua = useMemo(() => {
     const hit = new Map(kota.map((k) => [k.nama, k.n]));
-    for (const a of anggotaKota) if (a.kotaRapi) hit.set(a.kotaRapi, (hit.get(a.kotaRapi) || 0) + 1);
+    for (const a of anggotaUnik) if (a.kotaRapi) hit.set(a.kotaRapi, (hit.get(a.kotaRapi) || 0) + 1);
     const llIp = new Map();
     for (const k of kotaIp) {
       const nama = kotaTerdekat(k);
@@ -166,11 +182,8 @@ export default function Wall({ orang, kota }) {
       if (!KOTA[nama] && k.ll) llIp.set(nama, k.ll);
     }
     return [...hit].map(([nama, n]) => ({ nama, n, ll: KOTA[nama] || llIp.get(nama) || null })).sort((x, y) => y.n - x.n || x.nama.localeCompare(y.nama, 'id'));
-  }, [kota, anggotaKota, kotaIp]);
+  }, [kota, anggotaUnik, kotaIp]);
   // Dinding selalu terasa penuh: sisa petak kosong sampai kelipatan baris, minimal 3 baris.
-  // Anggota yang GitHub-nya sudah punya petak dari pull request Dinding tidak dibuat petak kedua.
-  const userPR = new Set(orang.map((o) => String(o.user).toLowerCase()));
-  const anggotaUnik = anggotaKota.filter((a) => !(a.gh && userPR.has(a.gh)));
   const petakAnggota = pilih ? anggotaUnik.filter((a) => a.kotaRapi === pilih) : anggotaUnik;
   const terisi = tampil.length + petakAnggota.length;
   const totalJoined = orang.length + anggotaUnik.length;
@@ -305,7 +318,7 @@ export default function Wall({ orang, kota }) {
                         <span className="exp-ratio-fill" style={{ width: `${liveRatio}%` }} />
                       </div>
                       <div className="exp-builder-domains">
-                        {b.domains.slice(0, 3).map((d) => (
+                        {(b.domains || []).slice(0, 3).map((d) => (
                           <a key={d.domain} href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className={`exp-dom-pill mono${d.is_live ? ' is-live' : ''}`}>
                             <span className={`exp-dot-sm${d.is_live ? ' is-live' : ''}`} aria-hidden="true" />
                             <span>{d.domain}</span>
@@ -316,7 +329,7 @@ export default function Wall({ orang, kota }) {
                   );
                 })}
               </div>
-            ) : (
+            ) : explore?.stats?.active_sites === 0 && Number.isFinite(explore.stats.total_domains) ? (
               <div className="exp-empty">
                 <div>
                   <strong>{t('Posisi Top #1 Builder masih kosong', 'The #1 Top Builder spot is open')}</strong>
@@ -329,6 +342,12 @@ export default function Wall({ orang, kota }) {
                 </div>
                 <a className="btn btn-primary btn-sm" href="/dashboard/">{t('Atur DNS di Dashboard', 'Configure DNS')}</a>
               </div>
+            ) : (
+              <p className="dw-meta" role="status">
+                {exploreFailed || explore
+                  ? t('Peringkat belum tersedia. Kami akan mencoba lagi.', 'Rankings are unavailable. We’ll retry automatically.')
+                  : t('Memuat peringkat...', 'Loading rankings...')}
+              </p>
             )}
           </section>
         </>

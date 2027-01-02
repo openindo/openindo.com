@@ -9,12 +9,25 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const CLI = path.join(ROOT, 'bin', 'openindo.mjs');
 
-function runCli(args) {
-  return execFileSync(process.execPath, [CLI, ...args], {
+function runCli(args, nodeArgs = []) {
+  return execFileSync(process.execPath, [...nodeArgs, CLI, ...args], {
     cwd: ROOT,
     encoding: 'utf8',
     timeout: 10000,
   });
+}
+
+function runLookup(command, input, expectedUrl, response) {
+  // Run the real entry point while keeping every registry lookup offline.
+  const body = typeof response === 'string' ? response : JSON.stringify(response);
+  return runCli([command, input], ['--input-type=module', '--eval', `
+    import assert from 'node:assert/strict';
+    globalThis.fetch = async (url) => {
+      assert.equal(url, ${JSON.stringify(expectedUrl)});
+      return new Response(${JSON.stringify(body)});
+    };
+    await import('./bin/openindo.mjs');
+  `]);
 }
 
 test('CLI --help prints usage and subcommands', () => {
@@ -29,6 +42,35 @@ test('CLI free postgres returns verified database entries', () => {
   const out = runCli(['free', 'postgres']);
   assert.match(out, /Found \d+ free-tier services matching "postgres"/);
   assert.match(out, /Neon/i);
+});
+
+test('CLI free searches quotas beyond the first limit, including quoted values', () => {
+  assert.match(runCli(['free', '100', 'CU-jam']), /\[database\] Neon/);
+  assert.match(runCli(['free', 'whisper-large-v3']), /\[ai\] Groq/);
+});
+
+test('CLI lookups strip ports, query strings, fragments and DNS root dots', () => {
+  const domain = 'project.indo.dev';
+  const input = 'https://Project.indo.dev.:8443?ref=dev#home';
+  const result = { ok: true, domain, available: true, price_create_idr: 0 };
+  const out = runLookup('check', input, `https://registry.openindo.com/api/check?name=${domain}`, result);
+  assert.match(out, /Year 1\s+: FREE/);
+  assert.match(out, /claim=project/);
+  const whois = runLookup('whois', 'Project.indo.dev#home', `https://whois.indo.dev/${domain}`, domain);
+  const rdap = runLookup('rdap', 'Project.indo.dev.', `https://rdap.indo.dev/domain/${domain}`, { domain });
+  assert.equal(whois, domain);
+  assert.deepEqual(JSON.parse(rdap), { domain });
+});
+
+test('CLI check distinguishes missing pricing from free and paid offers', () => {
+  const url = 'https://registry.openindo.com/api/check?name=12345.indo.dev';
+  const result = { ok: true, domain: '12345.indo.dev', available: true };
+  for (const price of [null, undefined, '', 'invalid']) {
+    const out = runLookup('check', '12345', url, { ...result, price_create_idr: price });
+    assert.match(out, /Year 1\s+: Unavailable/);
+  }
+  assert.match(runLookup('check', '12345', url, { ...result, price_create_idr: '0' }), /Year 1\s+: FREE/);
+  assert.match(runLookup('check', '12345', url, { ...result, price_create_idr: 25000 }), /Year 1\s+: Rp 25\.000/);
 });
 
 test('CLI preset vercel returns apex CNAME and verification TXT', () => {
