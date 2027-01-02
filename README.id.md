@@ -62,22 +62,22 @@
 ### Direktori `.indo.dev` Terbaru (Auto-Sync)
 
 <!-- DOMAINS_SYNC:START -->
-**4.258** domain `.indo.dev` terdaftar · **442** situs aktif · **1.373** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
+**4.512** domain `.indo.dev` terdaftar · **484** situs aktif · **1.457** builder (otomatis disinkronkan bot dari [openindo.com/explore](https://openindo.com/explore/)).
 
 | Domain Terbaru | Status | Builder | Terdaftar |
 | :--- | :---: | :--- | :---: |
-| [`singkap.indo.dev`](https://singkap.indo.dev) | ⚪ Parked | [@nadhifhirba](https://github.com/nadhifhirba) | 2027-01-02 |
-| [`aliases.indo.dev`](https://aliases.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
-| [`vindra.indo.dev`](https://vindra.indo.dev) | ⚪ Parked | [@vindra999](https://github.com/vindra999) | 2027-01-02 |
-| [`tulus.indo.dev`](https://tulus.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
-| [`karyamu.indo.dev`](https://karyamu.indo.dev) | ⚪ Parked | [@ojanzul](https://github.com/ojanzul) | 2027-01-02 |
-| [`jejer.indo.dev`](https://jejer.indo.dev) | ⚪ Parked | [@nadhifhirba](https://github.com/nadhifhirba) | 2027-01-02 |
-| [`kepodeh.indo.dev`](https://kepodeh.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
-| [`anjay.indo.dev`](https://anjay.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
-| [`anjir.indo.dev`](https://anjir.indo.dev) | ⚪ Parked | [@onveri](https://github.com/onveri) | 2027-01-02 |
-| [`stranger.indo.dev`](https://stranger.indo.dev) | ⚪ Parked | [@eduzd](https://github.com/eduzd) | 2027-01-02 |
+| [`tanti.indo.dev`](https://tanti.indo.dev) | ⚪ Parked | [@shroomgaze](https://github.com/shroomgaze) | 2027-01-02 |
+| [`otwin.indo.dev`](https://otwin.indo.dev) | ⚪ Parked | [@tripplehorns](https://github.com/tripplehorns) | 2027-01-02 |
+| [`otewe.indo.dev`](https://otewe.indo.dev) | ⚪ Parked | [@tripplehorns](https://github.com/tripplehorns) | 2027-01-02 |
+| [`cowvenant.indo.dev`](https://cowvenant.indo.dev) | ⚪ Parked | [@shadydaeler](https://github.com/shadydaeler) | 2027-01-02 |
+| [`maspanji.indo.dev`](https://maspanji.indo.dev) | ⚪ Parked | [@panjiram](https://github.com/panjiram) | 2027-01-02 |
+| [`baiwor.indo.dev`](https://baiwor.indo.dev) | ⚪ Parked | [@gnajiw](https://github.com/gnajiw) | 2027-01-02 |
+| [`presli.indo.dev`](https://presli.indo.dev) | ⚪ Parked | [@morningst4r25](https://github.com/morningst4r25) | 2027-01-02 |
+| [`nalarind.indo.dev`](https://nalarind.indo.dev) | ⚪ Parked | [@morningst4r25](https://github.com/morningst4r25) | 2027-01-02 |
+| [`tripple.indo.dev`](https://tripple.indo.dev) | 🟢 Live | [@tripplehorns](https://github.com/tripplehorns) | 2027-01-02 |
+| [`kontool.indo.dev`](https://kontool.indo.dev) | ⚪ Parked | [@agngithub](https://github.com/agngithub) | 2027-01-02 |
 
-👉 **[Lihat semua 4.258 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
+👉 **[Lihat semua 4.512 domain di DOMAINS.md](DOMAINS.md)** · **[JSON](domains/index.json)** · **[Explore Realtime](https://openindo.com/explore/)**
 <!-- DOMAINS_SYNC:END -->
 
 ## Terhubung ke AI Coding Agents (MCP, `llms.txt` & `skills.md`)

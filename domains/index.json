@@ -1,118 +1,2150 @@
 {
   "stats": {
-    "total_domains": 4258,
-    "active_sites": 442,
-    "total_builders": 1373,
-    "active_builders": 120
+    "total_domains": 4512,
+    "active_sites": 484,
+    "total_builders": 1457,
+    "active_builders": 131
   },
   "top_builders": [
     {
       "rank": 1,
+      "handle": "qisthidev",
+      "github": "qisthidev",
+      "active_sites": 6,
+      "total_domains": 10
+    },
+    {
+      "rank": 2,
       "handle": "munnakrx",
       "github": "munnakrx",
       "active_sites": 4,
       "total_domains": 4
     },
     {
-      "rank": 2,
+      "rank": 3,
+      "handle": "kabaruday",
+      "github": "kabaruday",
+      "active_sites": 3,
+      "total_domains": 5
+    },
+    {
+      "rank": 4,
+      "handle": "imammahmuda1804",
+      "github": "imammahmuda1804",
+      "active_sites": 3,
+      "total_domains": 5
+    },
+    {
+      "rank": 5,
       "handle": "skalingga",
       "github": "skalingga",
       "active_sites": 3,
       "total_domains": 3
     },
     {
-      "rank": 3,
+      "rank": 6,
       "handle": "zidannaaf",
       "github": "zidannaaf",
       "active_sites": 3,
       "total_domains": 3
     },
     {
-      "rank": 4,
+      "rank": 7,
       "handle": "abduldjalildjayali",
       "github": "abduldjalildjayali",
       "active_sites": 3,
       "total_domains": 3
     },
     {
-      "rank": 5,
-      "handle": "qisthidev",
-      "github": "qisthidev",
+      "rank": 8,
+      "handle": "hilmansw",
+      "github": "hilmansw",
       "active_sites": 2,
-      "total_domains": 7
+      "total_domains": 22
     },
     {
-      "rank": 6,
+      "rank": 9,
       "handle": "burik-afk",
       "github": "burik-afk",
       "active_sites": 2,
       "total_domains": 5
     },
     {
-      "rank": 7,
+      "rank": 10,
       "handle": "jailaamat28",
       "github": "jailaamat28",
       "active_sites": 2,
       "total_domains": 5
     },
     {
-      "rank": 8,
+      "rank": 11,
+      "handle": "galangsw27",
+      "github": "galangsw27",
+      "active_sites": 2,
+      "total_domains": 5
+    },
+    {
+      "rank": 12,
       "handle": "whiteek9",
       "github": "whiteek9",
       "active_sites": 2,
       "total_domains": 3
     },
     {
-      "rank": 9,
+      "rank": 13,
       "handle": "iklanproperti",
       "github": "iklanproperti",
       "active_sites": 2,
       "total_domains": 3
     },
     {
-      "rank": 10,
+      "rank": 14,
       "handle": "ghufrnainun",
       "github": "ghufrnainun",
       "active_sites": 2,
       "total_domains": 3
     },
     {
-      "rank": 11,
+      "rank": 15,
       "handle": "6wbjs5dx46",
       "github": null,
-      "active_sites": 2,
-      "total_domains": 2
-    },
-    {
-      "rank": 12,
-      "handle": "equalitybro",
-      "github": "equalitybro",
-      "active_sites": 2,
-      "total_domains": 2
-    },
-    {
-      "rank": 13,
-      "handle": "artfudpro",
-      "github": "artfudpro",
-      "active_sites": 2,
-      "total_domains": 2
-    },
-    {
-      "rank": 14,
-      "handle": "fuadfm1",
-      "github": "fuadfm1",
-      "active_sites": 2,
-      "total_domains": 2
-    },
-    {
-      "rank": 15,
-      "handle": "xhiaxle",
-      "github": "xhiaxle",
       "active_sites": 2,
       "total_domains": 2
     }
   ],
   "domains": [
+    {
+      "domain": "tanti.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@shroomgaze",
+      "github": "shroomgaze"
+    },
+    {
+      "domain": "otwin.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@tripplehorns",
+      "github": "tripplehorns"
+    },
+    {
+      "domain": "otewe.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@tripplehorns",
+      "github": "tripplehorns"
+    },
+    {
+      "domain": "cowvenant.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@shadydaeler",
+      "github": "shadydaeler"
+    },
+    {
+      "domain": "maspanji.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@panjiram",
+      "github": "panjiram"
+    },
+    {
+      "domain": "baiwor.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@gnajiw",
+      "github": "gnajiw"
+    },
+    {
+      "domain": "presli.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@morningst4r25",
+      "github": "morningst4r25"
+    },
+    {
+      "domain": "nalarind.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@morningst4r25",
+      "github": "morningst4r25"
+    },
+    {
+      "domain": "tripple.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@tripplehorns",
+      "github": "tripplehorns"
+    },
+    {
+      "domain": "kontool.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@agngithub",
+      "github": "agngithub"
+    },
+    {
+      "domain": "pingwave.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@pwvid",
+      "github": "pwvid"
+    },
+    {
+      "domain": "riyyu.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@riyyu",
+      "github": "riyyu"
+    },
+    {
+      "domain": "imtiaz.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@imtiazcyou",
+      "github": "imtiazcyou"
+    },
+    {
+      "domain": "shroomgaze.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@shroomgaze",
+      "github": "shroomgaze"
+    },
+    {
+      "domain": "shahed.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@mahmudshahedprogozone-web",
+      "github": "mahmudshahedprogozone-web"
+    },
+    {
+      "domain": "ktech.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@anhkhoa44",
+      "github": "anhkhoa44"
+    },
+    {
+      "domain": "bunnymove.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@vibrainstudioofficial",
+      "github": "vibrainstudioofficial"
+    },
+    {
+      "domain": "linoleumlabs.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@shroomgaze",
+      "github": "shroomgaze"
+    },
+    {
+      "domain": "mohalfan.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@stysbr",
+      "github": "stysbr"
+    },
+    {
+      "domain": "blockchain.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@avenbreaks",
+      "github": "avenbreaks"
+    },
+    {
+      "domain": "cekal.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@iniivan13",
+      "github": "iniivan13"
+    },
+    {
+      "domain": "siber.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@iniivan13",
+      "github": "iniivan13"
+    },
+    {
+      "domain": "yunan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@semloha",
+      "github": "semloha"
+    },
+    {
+      "domain": "falah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ffllhh",
+      "github": "ffllhh"
+    },
+    {
+      "domain": "whitehat.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@alistairzein-lang",
+      "github": "alistairzein-lang"
+    },
+    {
+      "domain": "angga.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@botyw",
+      "github": "botyw"
+    },
+    {
+      "domain": "catbit.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@snnn-011",
+      "github": "snnn-011"
+    },
+    {
+      "domain": "ardiansyah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@lochnest",
+      "github": "lochnest"
+    },
+    {
+      "domain": "iamyour.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@gauravaswani321",
+      "github": "gauravaswani321"
+    },
+    {
+      "domain": "bango29.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@tistaharahap",
+      "github": "tistaharahap"
+    },
+    {
+      "domain": "bynaro.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@salmanalfaridzi12",
+      "github": "salmanalfaridzi12"
+    },
+    {
+      "domain": "kompresfoto.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@qisthidev",
+      "github": "qisthidev"
+    },
+    {
+      "domain": "redaapp.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "aksarajawa.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@qisthidev",
+      "github": "qisthidev"
+    },
+    {
+      "domain": "skids.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@betmenxsec",
+      "github": "betmenxsec"
+    },
+    {
+      "domain": "shelftest.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "hilmansinggihwicaksana.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "hilmansinggih.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "hilmansinggihw.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "mamakos.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "ripped.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@betmenxsec",
+      "github": "betmenxsec"
+    },
+    {
+      "domain": "timdeveloper.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@timdeveloper25",
+      "github": "timdeveloper25"
+    },
+    {
+      "domain": "papakos.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "mamikos.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "tista.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@tistaharahap",
+      "github": "tistaharahap"
+    },
+    {
+      "domain": "yashlabs.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@yashlabs354-beep",
+      "github": "yashlabs354-beep"
+    },
+    {
+      "domain": "moonton.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@rizkyfilian",
+      "github": "rizkyfilian"
+    },
+    {
+      "domain": "e-presensi.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@tuba-it-solution",
+      "github": "tuba-it-solution"
+    },
+    {
+      "domain": "primbon.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "flamechamp.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@flamechamp",
+      "github": "flamechamp"
+    },
+    {
+      "domain": "otaku.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@supralabs",
+      "github": "supralabs"
+    },
+    {
+      "domain": "sbjnet.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@betmenxsec",
+      "github": "betmenxsec"
+    },
+    {
+      "domain": "weton.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "nganu.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@binaratmaja",
+      "github": "binaratmaja"
+    },
+    {
+      "domain": "lillp.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@philiphutahaean",
+      "github": "philiphutahaean"
+    },
+    {
+      "domain": "seminar.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "snowyz.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@algeeeeeeeeee",
+      "github": "algeeeeeeeeee"
+    },
+    {
+      "domain": "binar.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@binaratmaja",
+      "github": "binaratmaja"
+    },
+    {
+      "domain": "dataexpert.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "warungmakan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "aiexpert.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "umkmtools.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "suratmenyurat.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "denny.indo.dev",
+      "status": "live",
+      "mode": "ns",
+      "registered_at": "2027-01-02",
+      "owner": "@danudenny",
+      "github": "danudenny"
+    },
+    {
+      "domain": "devlopojan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@fauzan171",
+      "github": "fauzan171"
+    },
+    {
+      "domain": "skillsharing.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "jastipmate.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "hyperdelivery.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "betmenxsec.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@betmenxsec",
+      "github": "betmenxsec"
+    },
+    {
+      "domain": "bursasampah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "trans.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@supralabs",
+      "github": "supralabs"
+    },
+    {
+      "domain": "climuseum.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "betmen.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@betmenxsec",
+      "github": "betmenxsec"
+    },
+    {
+      "domain": "translate.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@supralabs",
+      "github": "supralabs"
+    },
+    {
+      "domain": "bengkeltangan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "saranginti.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "kayuarang.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "larper.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@imammahmuda1804",
+      "github": "imammahmuda1804"
+    },
+    {
+      "domain": "arcajawa.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "geerr.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hduasoempat-crypto",
+      "github": "hduasoempat-crypto"
+    },
+    {
+      "domain": "apdindonesia.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "portoimammahmuda.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@imammahmuda1804",
+      "github": "imammahmuda1804"
+    },
+    {
+      "domain": "pitapose.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@imammahmuda1804",
+      "github": "imammahmuda1804"
+    },
+    {
+      "domain": "canvan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@skylay100",
+      "github": "skylay100"
+    },
+    {
+      "domain": "imammahmuda.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@imammahmuda1804",
+      "github": "imammahmuda1804"
+    },
+    {
+      "domain": "imamm.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@imammahmuda1804",
+      "github": "imammahmuda1804"
+    },
+    {
+      "domain": "ianperd.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ianz56",
+      "github": "ianz56"
+    },
+    {
+      "domain": "simulator.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@supralabs",
+      "github": "supralabs"
+    },
+    {
+      "domain": "disco.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "multigen.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@sketchnoobdeveloper",
+      "github": "sketchnoobdeveloper"
+    },
+    {
+      "domain": "madina.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "makkah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "khalidalsaud.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "khalidsaud.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "khalid.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "luxuryksa.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "petakumpet.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@galangsw27",
+      "github": "galangsw27"
+    },
+    {
+      "domain": "luxury.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "jeddah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "sharjah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "ajman.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "calicut.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "malabar.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "malabari.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "malayali.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "mallu.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "kerala.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "asefan.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@asefan",
+      "github": "asefan"
+    },
+    {
+      "domain": "dubai.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "asefanardi.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@asefan",
+      "github": "asefan"
+    },
+    {
+      "domain": "piedpiper.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "kingezriel.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@arcahyadi",
+      "github": "arcahyadi"
+    },
+    {
+      "domain": "myspace.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "orkut.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "rockstar.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "titcoin.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "letsbonk.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "pumpfun.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "spvris.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@swastupuri",
+      "github": "swastupuri"
+    },
+    {
+      "domain": "jhonny.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "swaas.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@swastupuri",
+      "github": "swastupuri"
+    },
+    {
+      "domain": "nauri.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "biryani.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "horny.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "nokia.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "pakemas.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "terraverse.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@tegar-izo",
+      "github": "tegar-izo"
+    },
+    {
+      "domain": "banjoemas.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "creampie.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "arisu.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@daffafairouz",
+      "github": "daffafairouz"
+    },
+    {
+      "domain": "veros.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@verosmuhamed",
+      "github": "verosmuhamed"
+    },
+    {
+      "domain": "dildo.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "budapest.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "alsaud.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "muhammed.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "salman.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "imago.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ib-qi",
+      "github": "ib-qi"
+    },
+    {
+      "domain": "facebbok.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "jazzz.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "deemah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "sunnyleone.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "miakhalifa.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "rasarab.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@rasarab",
+      "github": "rasarab"
+    },
+    {
+      "domain": "andypn.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@andynurhatta",
+      "github": "andynurhatta"
+    },
+    {
+      "domain": "saudi.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "muhwid.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@programmermager",
+      "github": "programmermager"
+    },
+    {
+      "domain": "personage.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "jasper.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "skybuildz.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@skyzynssx",
+      "github": "skyzynssx"
+    },
+    {
+      "domain": "fiyaz.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@allmightykitties",
+      "github": "allmightykitties"
+    },
+    {
+      "domain": "vireo.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@firdan16",
+      "github": "firdan16"
+    },
+    {
+      "domain": "sententia.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@anonguy",
+      "github": "anonguy"
+    },
+    {
+      "domain": "allaboutwilliam.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@william72425",
+      "github": "william72425"
+    },
+    {
+      "domain": "anggafk.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@anggafk",
+      "github": "anggafk"
+    },
+    {
+      "domain": "buset.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ardiansyah6282y-blip",
+      "github": "ardiansyah6282y-blip"
+    },
+    {
+      "domain": "mmallkar.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@william72425",
+      "github": "william72425"
+    },
+    {
+      "domain": "portizen.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@gredychristian",
+      "github": "gredychristian"
+    },
+    {
+      "domain": "summon.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@h20ray",
+      "github": "h20ray"
+    },
+    {
+      "domain": "lumetra.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@abadranray",
+      "github": "abadranray"
+    },
+    {
+      "domain": "bunny.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@rollingdice",
+      "github": "rollingdice"
+    },
+    {
+      "domain": "bnxnn.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@drewz3r",
+      "github": "drewz3r"
+    },
+    {
+      "domain": "justincase.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@abadranray",
+      "github": "abadranray"
+    },
+    {
+      "domain": "agentfone.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@maftuuh1922",
+      "github": "maftuuh1922"
+    },
+    {
+      "domain": "xlocal.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@h20ray",
+      "github": "h20ray"
+    },
+    {
+      "domain": "seven.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@h20ray",
+      "github": "h20ray"
+    },
+    {
+      "domain": "guyee.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@drewz3r",
+      "github": "drewz3r"
+    },
+    {
+      "domain": "thantzintoe.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@william72425",
+      "github": "william72425"
+    },
+    {
+      "domain": "beenkeed.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@abadranray",
+      "github": "abadranray"
+    },
+    {
+      "domain": "nexupid.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@khusnan21",
+      "github": "khusnan21"
+    },
+    {
+      "domain": "justeenncase.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@abadranray",
+      "github": "abadranray"
+    },
+    {
+      "domain": "komoditas.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@datadaring",
+      "github": "datadaring"
+    },
+    {
+      "domain": "digigonj.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@sketchnoobdeveloper",
+      "github": "sketchnoobdeveloper"
+    },
+    {
+      "domain": "nzido.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@drewz3r",
+      "github": "drewz3r"
+    },
+    {
+      "domain": "trashure.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "ojoltools.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "ariqrizaldi.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ariqrizaldi",
+      "github": "ariqrizaldi"
+    },
+    {
+      "domain": "warungdigital.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@alanmaldeva-afk",
+      "github": "alanmaldeva-afk"
+    },
+    {
+      "domain": "kostai.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "carikos.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "kreator.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@kabaruday",
+      "github": "kabaruday"
+    },
+    {
+      "domain": "sketchnoobdeveloper.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@sketchnoobdeveloper",
+      "github": "sketchnoobdeveloper"
+    },
+    {
+      "domain": "besoklibur.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "harisn.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nooobss",
+      "github": "nooobss"
+    },
+    {
+      "domain": "kurasi.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "kuraarchive.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "william.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@silvkn1",
+      "github": "silvkn1"
+    },
+    {
+      "domain": "iamzkmwvv.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@zkmwvv-ops",
+      "github": "zkmwvv-ops"
+    },
+    {
+      "domain": "mlempet.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "mlemfood.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "legiudang.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "alamsyah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@muhammad-nur-alamsyah-anwar",
+      "github": "muhammad-nur-alamsyah-anwar"
+    },
+    {
+      "domain": "instaverse.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@abadranray",
+      "github": "abadranray"
+    },
+    {
+      "domain": "legishrimp.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "sorryiam.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@zkmwvv-ops",
+      "github": "zkmwvv-ops"
+    },
+    {
+      "domain": "nmarket.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@zkmwvv-ops",
+      "github": "zkmwvv-ops"
+    },
+    {
+      "domain": "adnan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@eikarna",
+      "github": "eikarna"
+    },
+    {
+      "domain": "swagath.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@swagatharun9353-glitch",
+      "github": "swagatharun9353-glitch"
+    },
+    {
+      "domain": "nlabstech.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@zkmwvv-ops",
+      "github": "zkmwvv-ops"
+    },
+    {
+      "domain": "akbar.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@mukhlisakb",
+      "github": "mukhlisakb"
+    },
+    {
+      "domain": "leukosit.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@mukhlisakb",
+      "github": "mukhlisakb"
+    },
+    {
+      "domain": "lamaran.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@qisthidev",
+      "github": "qisthidev"
+    },
+    {
+      "domain": "peraturan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@soeranto",
+      "github": "soeranto"
+    },
+    {
+      "domain": "nproject.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@zkmwvv-ops",
+      "github": "zkmwvv-ops"
+    },
+    {
+      "domain": "ngapak.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@zachguffron",
+      "github": "zachguffron"
+    },
+    {
+      "domain": "nfoundation.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@zkmwvv-ops",
+      "github": "zkmwvv-ops"
+    },
+    {
+      "domain": "kontrak.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "radius.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "setoran.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "n0xxxx.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@zkmwvv-ops",
+      "github": "zkmwvv-ops"
+    },
+    {
+      "domain": "bloody.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@mukhlisakb",
+      "github": "mukhlisakb"
+    },
+    {
+      "domain": "firmansjk.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@firmansjk",
+      "github": "firmansjk"
+    },
+    {
+      "domain": "timbang.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "tokoku.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@api-official",
+      "github": "api-official"
+    },
+    {
+      "domain": "betah.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "ronda.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "shuffle.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "notaloka.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@erlanggaht",
+      "github": "erlanggaht"
+    },
+    {
+      "domain": "sorotsikap.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@hilmansw",
+      "github": "hilmansw"
+    },
+    {
+      "domain": "colokkan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "lampiran.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "lorong.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "paragraf.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "paragraph.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "daftarkan.indo.dev",
+      "status": "live",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ardiansyah6282y-blip",
+      "github": "ardiansyah6282y-blip"
+    },
+    {
+      "domain": "tanggalan.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "display.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "mouse.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "keyboard.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "erwinfad.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@erwinfad",
+      "github": "erwinfad"
+    },
+    {
+      "domain": "serverly.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ardiansyah6282y-blip",
+      "github": "ardiansyah6282y-blip"
+    },
+    {
+      "domain": "dvorak.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "peron.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "sertifikat.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "ceritadata.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@syahrulhamdani",
+      "github": "syahrulhamdani"
+    },
+    {
+      "domain": "mesra.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "ovola.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "hellcat.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@butmut",
+      "github": "butmut"
+    },
+    {
+      "domain": "kategori.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "euioa.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "oiuea.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "kilau.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "sukanyauang.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@restlesshozy",
+      "github": "restlesshozy"
+    },
+    {
+      "domain": "hihihi.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "hehehe.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "sukanyahorror.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@restlesshozy",
+      "github": "restlesshozy"
+    },
+    {
+      "domain": "heheh.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@onveri",
+      "github": "onveri"
+    },
+    {
+      "domain": "shamdani.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@syahrulhamdani",
+      "github": "syahrulhamdani"
+    },
+    {
+      "domain": "peaxel.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ryangaplek",
+      "github": "ryangaplek"
+    },
+    {
+      "domain": "febrian.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@febrianrahmana",
+      "github": "febrianrahmana"
+    },
+    {
+      "domain": "doitapp.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@sulthonkk",
+      "github": "sulthonkk"
+    },
+    {
+      "domain": "serai.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@mdrv",
+      "github": "mdrv"
+    },
+    {
+      "domain": "kenthel.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@nadhifhirba",
+      "github": "nadhifhirba"
+    },
+    {
+      "domain": "dotpeaxel.indo.dev",
+      "status": "parked",
+      "mode": "hosted",
+      "registered_at": "2027-01-02",
+      "owner": "@ryangaplek",
+      "github": "ryangaplek"
+    },
+    {
+      "domain": "hoods.indo.dev",
+      "status": "live",
+      "mode": "ns",
+      "registered_at": "2027-01-02",
+      "owner": "@dev0pixel",
+      "github": "dev0pixel"
+    },
     {
       "domain": "singkap.indo.dev",
       "status": "parked",
@@ -131,7 +2163,7 @@
     },
     {
       "domain": "vindra.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@vindra999",
@@ -147,7 +2179,7 @@
     },
     {
       "domain": "karyamu.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@ojanzul",
@@ -659,7 +2691,7 @@
     },
     {
       "domain": "chukku.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@foxcornlab",
@@ -1403,7 +3435,7 @@
     },
     {
       "domain": "kiospintar.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@kabaruday",
@@ -2995,7 +5027,7 @@
     },
     {
       "domain": "alokita.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@ariefrahmansyah",
@@ -3235,7 +5267,7 @@
     },
     {
       "domain": "geospasial.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@dmxsan",
@@ -3259,7 +5291,7 @@
     },
     {
       "domain": "sunny.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@schkj",
@@ -3483,7 +5515,7 @@
     },
     {
       "domain": "ariefrahmansyah.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@ariefrahmansyah",
@@ -3619,7 +5651,7 @@
     },
     {
       "domain": "kecerdasan.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@qisthidev",
@@ -3651,7 +5683,7 @@
     },
     {
       "domain": "words.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@onveri",
@@ -4347,7 +6379,7 @@
     },
     {
       "domain": "zulkifli.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@daidzein",
@@ -5851,7 +7883,7 @@
     },
     {
       "domain": "fauqi.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@pokymon",
@@ -6051,7 +8083,7 @@
     },
     {
       "domain": "hiihu.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-02",
       "owner": "@dimasdaffa",
@@ -10227,7 +12259,7 @@
     },
     {
       "domain": "studio3d.indo.dev",
-      "status": "live",
+      "status": "parked",
       "mode": "hosted",
       "registered_at": "2027-01-01",
       "owner": "@api-official",
@@ -10268,7 +12300,7 @@
     {
       "domain": "ngajiin.indo.dev",
       "status": "live",
-      "mode": "hosted",
+      "mode": "ns",
       "registered_at": "2027-01-01",
       "owner": "@nandar2921",
       "github": "nandar2921"
@@ -19347,7 +21379,7 @@
     },
     {
       "domain": "kemed.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-01",
       "owner": "@api-official",
@@ -20435,7 +22467,7 @@
     },
     {
       "domain": "beefina.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-01",
       "owner": "@mereukegroupbr-lang",
@@ -20579,7 +22611,7 @@
     },
     {
       "domain": "dfansyah.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-01",
       "owner": "@dfansyah",
@@ -20827,7 +22859,7 @@
     },
     {
       "domain": "yazzpanel.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-01",
       "owner": "@arizabbkan-design",
@@ -26731,7 +28763,7 @@
     },
     {
       "domain": "minhhoangit.indo.dev",
-      "status": "parked",
+      "status": "live",
       "mode": "hosted",
       "registered_at": "2027-01-01",
       "owner": "@minhhoangit8k",
