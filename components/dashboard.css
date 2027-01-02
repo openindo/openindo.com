@@ -319,7 +319,7 @@
 
 @media (max-width: 680px) {
   .oid-topbar-right .rs-btn-chrome,
-  .oid-crumb > :not(a) {
+  .oid-crumb > :not(:first-child) {
     display: none;
   }
 }
@@ -593,6 +593,7 @@
 
 /* Domain Control Drawer (3 tabs: DNS Records, Nameservers, Pengaturan) */
 .oid-drawer {
+  container-type: inline-size;
   margin-top: 20px;
   padding: 24px;
   border-radius: 22px;
@@ -649,7 +650,10 @@
 }
 
 .oid-preset-btn {
-  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
@@ -658,6 +662,11 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+}
+.oid-preset-ico {
+  border-radius: 4px;
+  object-fit: contain;
+  flex: none;
 }
 
 .oid-preset-btn:hover {
@@ -1653,7 +1662,6 @@
 
 .oid-dom-workspace .oid-drawer {
   margin-top: 0;
-  container-type: inline-size;
 }
 
 .oid-dom-item {
@@ -1692,24 +1700,98 @@
 
 .oid-quick-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 12px;
 }
 
 .oid-quick-card {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 10px 12px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
   border-radius: 12px;
   border: 1px solid var(--line-2);
   background: var(--n-well);
   color: var(--fg);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.14s ease, transform 0.12s ease;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.oid-quick-card:hover {
+  border-color: rgba(239, 51, 64, 0.55);
+  transform: translateY(-1px);
+}
+.oid-quick-card.is-open {
+  border-color: #ef3340;
+  background: rgba(239, 51, 64, 0.08);
+  box-shadow: 0 0 0 2px rgba(239, 51, 64, 0.18);
+}
+.oid-quick-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  padding: 4px;
+}
+.oid-quick-logo.is-lg {
+  width: 36px;
+  height: 36px;
+}
+.oid-quick-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.oid-quick-vps-ico {
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+}
+.oid-quick-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oid-connect-box {
+  border-radius: 14px;
+  border: 1px solid rgba(239, 51, 64, 0.35);
+  background: var(--n-well);
+  padding: 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.oid-connect-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.oid-connect-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .oid-quick-card:hover {
@@ -1768,6 +1850,33 @@
   border: 1px solid var(--line);
 }
 
+.oid-manage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.oid-switcher-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oid-switcher-lbl {
+  font-size: 12px;
+  color: var(--muted-fg);
+}
+
+.oid-switcher {
+  height: 36px;
+  min-width: 200px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
 @media (max-width: 1039px) {
   .oid-dom-workspace {
     grid-template-columns: minmax(0, 1fr);
@@ -1778,11 +1887,13 @@
   }
 }
 
-/* The editor can also be narrow beside the desktop domain list. */
-@container (max-width: 620px) {
+@container (max-width: 760px) {
   .oid-quick-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@container (max-width: 620px) {
   .oid-dns-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1799,6 +1910,12 @@
     grid-area: 1 / 3;
   }
   .oid-rec-edit-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 360px) {
+  .oid-quick-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
