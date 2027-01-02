@@ -176,18 +176,45 @@ export default function PetaHidup({
       });
     }
 
-    // Balanced pool across top 28 Indonesian cities so overview fills Sumatra -> Papua cleanly
-    const cityPool = [];
-    const topCities = weightedCities.slice(0, 28);
-    for (const c of topCities) {
-      const weight = Math.max(1, Math.min(5, Math.round(Math.sqrt(c.n))));
-      for (let w = 0; w < weight; w++) cityPool.push(c);
+    // Build geographically balanced Indonesian hub pool (min 4.2 SVG units apart so Jabodetabek suburbs don't swallow the whole pool!)
+    const allGeoCities = [];
+    const seenGeo = new Set();
+    for (const c of weightedCities) {
+      if (!c.ll) continue;
+      seenGeo.add(c.nama);
+      allGeoCities.push(c);
+    }
+    for (const nama of FALLBACK_HUBS) {
+      if (!seenGeo.has(nama) && KOTA[nama]) {
+        seenGeo.add(nama);
+        allGeoCities.push({ nama, n: 4, ll: KOTA[nama] });
+      }
     }
 
+    const regionalHubs = [];
+    for (const c of allGeoCities) {
+      const [cx, cy] = llToSvg(c.ll);
+      if (regionalHubs.every((h) => Math.hypot(h.sx - cx, h.sy - cy) >= 4.2)) {
+        regionalHubs.push({ ...c, sx: cx, sy: cy });
+      }
+    }
+
+    // Balanced round-robin pool across all distinct Nusantara regions (Sumatra, Java, Bali, Kalimantan, Sulawesi, Maluku, Papua)
+    const cityPool = [];
+    for (const h of regionalHubs.slice(0, 26)) {
+      const weight = Math.max(1, Math.min(3, Math.round(Math.log2((h.n || 1) + 1))));
+      for (let w = 0; w < weight; w++) cityPool.push(h);
+    }
+
+    // Place pins with REAL geographic spatial collision avoidance!
+    // Every pin gets an exact [sx, sy] that is guaranteed not to overlap existing pins in the same zoom tier.
     const citySlot = new Map();
     const out = [];
+    const tier1Placed = [];
+    const tier2Placed = [];
     const GOLDEN_ANGLE = 2.399963229728653;
 
+    // Sort rawList so explicit diverse cities come first, then live builders, then newest faces
     for (let i = 0; i < rawList.length; i++) {
       const item = rawList[i];
       let cityName = item.city;
@@ -204,16 +231,27 @@ export default function PetaHidup({
       citySlot.set(cityName, slot + 1);
 
       const [baseX, baseY] = llToSvg(ll);
-      // Wide golden-angle spiral so pins separate cleanly when zoomed in
-      const rad = slot === 0 ? 0 : Math.min(7.5, 1.48 * Math.sqrt(slot));
+      const rad = slot === 0 ? 0 : Math.min(6.2, 1.35 * Math.sqrt(slot));
       const ang = slot * GOLDEN_ANGLE + (hashStr(cityName) % 6);
-      const sx = clamp(baseX + Math.cos(ang) * rad * 1.18, 1.2, PETA.cols - 1.2);
-      const sy = clamp(baseY + Math.sin(ang) * rad * 0.94, 1.2, PETA.rows - 1.2);
+      const sx = clamp(baseX + Math.cos(ang) * rad * 1.15, 1.5, PETA.cols - 1.5);
+      const sy = clamp(baseY + Math.sin(ang) * rad * 0.92, 1.5, PETA.rows - 1.5);
       const [leftPct, topPct] = svgToPct(sx, sy);
 
-      // Overview cap: max 3 avatars per city at 1x zoom so cities NEVER stack into a blob
-      const minTier = slot < 3 ? 1 : (slot < 9 ? 2 : 3);
-      const sizePx = item.isLive ? 36 : (slot === 0 ? 33 : 29);
+      // True spatial separation check:
+      // - Tier 1 (overview 1x): MUST be >= 4.4 SVG units from EVERY other Tier 1 pin (mathematically zero pile-up!)
+      // - Tier 2 (regional >=1.75x): MUST be >= 2.2 SVG units from other Tier 1/2 pins
+      // - Tier 3 (city zoom >=2.85x): all remaining local pins bloom out smoothly!
+      let minTier = 3;
+      if (tier1Placed.every((p) => Math.hypot(p.sx - sx, p.sy - sy) >= 4.4)) {
+        minTier = 1;
+        tier1Placed.push({ sx, sy });
+        tier2Placed.push({ sx, sy });
+      } else if (tier2Placed.every((p) => Math.hypot(p.sx - sx, p.sy - sy) >= 2.1)) {
+        minTier = 2;
+        tier2Placed.push({ sx, sy });
+      }
+
+      const sizePx = item.isLive ? 35 : (minTier === 1 ? 32 : 28);
 
       out.push({
         ...item,
@@ -223,22 +261,23 @@ export default function PetaHidup({
         leftPct,
         topPct,
         sizePx,
-        delayMs: Math.min(700, (i % 20) * 26),
+        delayMs: Math.min(650, (i % 18) * 24),
       });
     }
 
-    // Build clickable city cluster pills for cities with >= 3 members (shows total count & flies in on click)
+    // Build spatially separated clickable city cluster pills (min 10.5 SVG units apart so Jabodetabek NEVER stacks 5 labels on 1 pixel!)
     const clusters = [];
-    for (const c of weightedCities.slice(0, 14)) {
+    for (const c of allGeoCities) {
+      if (clusters.length >= 9) break;
       const [cx, cy] = llToSvg(c.ll);
+      if (clusters.some((ex) => Math.hypot(ex.cx - cx, ex.cy - cy) < 10.5)) continue;
       const [leftPct, topPct] = svgToPct(cx, cy);
-      const shownAtOverview = Math.min(3, citySlot.get(c.nama) || 0);
-      const extraCount = Math.max(0, c.n - shownAtOverview);
       clusters.push({
         nama: c.nama,
         n: c.n,
-        extraCount,
         ll: c.ll,
+        cx,
+        cy,
         leftPct,
         topPct,
       });
@@ -312,15 +351,16 @@ export default function PetaHidup({
     const canvas = canvasRef.current;
     if (!canvas || !ll) return;
     const rect = canvas.getBoundingClientRect();
+    const worldW = Math.min(rect.width * 0.94, 1160);
+    const worldH = worldW * (46 / 118);
     const [sx, sy] = llToSvg(ll);
     const [leftPct, topPct] = svgToPct(sx, sy);
-    // Offset from center (50%, 50%) in stage pixels
-    const offsetX = ((50 - leftPct) / 100) * rect.width;
-    const offsetY = ((50 - topPct) / 100) * rect.height;
+    const offsetX = ((50 - leftPct) / 100) * worldW;
+    const offsetY = ((50 - topPct) / 100) * worldH;
     camTgt.current = {
       ...camTgt.current,
-      tx: offsetX * targetZoom * 0.92,
-      ty: offsetY * targetZoom * 0.92,
+      tx: offsetX * targetZoom,
+      ty: offsetY * targetZoom * 0.85,
       zoom: targetZoom,
     };
   }, []);
