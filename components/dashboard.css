@@ -1760,8 +1760,6 @@
   flex-direction: column;
   gap: 8px;
 }
-  transition: border-color 0.14s ease, transform 0.12s ease;
-}
 
 .oid-quick-card:hover {
   border-color: #ef3340;
