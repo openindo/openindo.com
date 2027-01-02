@@ -20,6 +20,38 @@ const REGISTRY_API = 'https://registry.openindo.com';
 const CHIPS = ['proyek', 'studio', 'karya', 'warung', 'pelita'];
 const rp = (n) => (Number(n) === 0 ? 'Gratis' : 'Rp ' + Number(n).toLocaleString('id-ID'));
 
+const VALID_TABS = new Set(['overview', 'domains', 'register', 'starterpack', 'agent']);
+
+function parseDashboardRoute(pathname = '/dashboard/', search = '') {
+  const cleanPath = String(pathname || '/dashboard/').replace(/\/+$/, '');
+  const qs = new URLSearchParams(search || '');
+  const domMatch = cleanPath.match(/^\/dashboard\/domains\/([^/]+)$/);
+  if (domMatch) {
+    let slug = '';
+    try { slug = decodeURIComponent(domMatch[1]).trim().toLowerCase(); } catch { slug = domMatch[1].trim().toLowerCase(); }
+    return { tab: 'domains', domainSlug: slug, legacyQuery: false };
+  }
+  const tabMatch = cleanPath.match(/^\/dashboard\/(domains|register|starterpack|agent)$/);
+  if (tabMatch) {
+    return { tab: tabMatch[1], domainSlug: '', legacyQuery: false };
+  }
+  const open = (qs.get('open') || qs.get('domain') || '').trim().toLowerCase();
+  if (open) return { tab: 'domains', domainSlug: open, legacyQuery: true };
+  const qTab = (qs.get('tab') || '').trim().toLowerCase();
+  if (qTab && VALID_TABS.has(qTab)) return { tab: qTab, domainSlug: '', legacyQuery: true };
+  return { tab: 'overview', domainSlug: '', legacyQuery: false };
+}
+
+function buildDashboardPath(tab, domainSlug = '', extraSearch = '') {
+  let base = '/dashboard/';
+  if (tab === 'domains' && domainSlug) {
+    base = `/dashboard/domains/${encodeURIComponent(domainSlug.toLowerCase())}/`;
+  } else if (tab && tab !== 'overview' && VALID_TABS.has(tab)) {
+    base = `/dashboard/${tab}/`;
+  }
+  return extraSearch ? `${base}${extraSearch.startsWith('?') ? extraSearch : `?${extraSearch}`}` : base;
+}
+
 const QUICK_CONNECT = [
   {
     id: 'vercel',
@@ -202,11 +234,14 @@ const IC = {
   panel: <><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></>,
 };
 
-function DomainControlDrawer({ dom, onRefresh, onNotice }) {
+function DomainControlDrawer({ dom, initialDns = null, onRefresh, onNotice }) {
   const [sub, setSub] = useState('dns');
-  const [records, setRecords] = useState([]);
-  const [recLoading, setRecLoading] = useState(false);
-  const [delegasiKita, setDelegasiKita] = useState(true);
+  const [records, setRecords] = useState(() => (Array.isArray(initialDns?.records) ? initialDns.records : []));
+  const [recLoading, setRecLoading] = useState(() => !initialDns);
+  const [recErr, setRecErr] = useState('');
+  const [delegasiKita, setDelegasiKita] = useState(() => (initialDns ? initialDns.delegasi_ke_kita !== false : true));
+  const reqSeqRef = useRef(0);
+  const hydratedRef = useRef(Boolean(initialDns));
 
   const [recType, setRecType] = useState('CNAME');
   const [recName, setRecName] = useState('@');
@@ -266,20 +301,33 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
   const activePreset = useMemo(() => QUICK_CONNECT.find((q) => q.id === activePresetId) || null, [activePresetId]);
 
   const loadDns = useCallback(async () => {
+    const seq = ++reqSeqRef.current;
     setRecLoading(true);
+    setRecErr('');
     try {
       const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns`);
+      if (seq !== reqSeqRef.current) return;
       if (r.ok) {
         setRecords(r.records || []);
         setDelegasiKita(r.delegasi_ke_kita !== false);
+      } else {
+        setRecErr(r.message || r.error || 'Gagal memuat record DNS. Coba muat ulang.');
       }
     } finally {
-      setRecLoading(false);
+      if (seq === reqSeqRef.current) setRecLoading(false);
     }
   }, [dom.domain_name]);
 
   useEffect(() => {
-    loadDns();
+    if (hydratedRef.current && initialDns) {
+      hydratedRef.current = false;
+      setRecords(initialDns.records || []);
+      setDelegasiKita(initialDns.delegasi_ke_kita !== false);
+      setRecLoading(false);
+      setRecErr('');
+    } else {
+      loadDns();
+    }
     setDohData(null);
     setLockVal(!!dom.transfer_lock);
     setActivePresetId('');
@@ -751,6 +799,11 @@ function DomainControlDrawer({ dom, onRefresh, onNotice }) {
           <div className="oid-rec-list">
             {recLoading ? (
               <div className="oid-empty">Memuat record DNS...</div>
+            ) : recErr ? (
+              <div className="oid-empty" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                <span style={{ color: '#ef4444' }}>{recErr}</span>
+                <button type="button" className="btn btn-outline btn-sm" onClick={loadDns}>Muat ulang DNS</button>
+              </div>
             ) : !records.length ? (
               <div className="oid-empty">Domain masih parkir. Klik salah satu tombol 1-klik di atas (Vercel, GitHub Pages, Netlify) atau tambah record manual untuk menghidupkan situsmu.</div>
             ) : (
@@ -943,16 +996,20 @@ export default function OpenIndoDashboard() {
   const { isEn, t } = useBahasa();
   const [packData, setPackData] = useState(null);
   const [domains, setDomains] = useState([]);
+  const [domainsLoaded, setDomainsLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [syncingManual, setSyncingManual] = useState(false);
   const [tab, setTab] = useState('overview'); // overview | domains | register | starterpack | agent
   const [collapsed, setCollapsed] = useState(false);
   const [mobOpen, setMobOpen] = useState(false);
   const [selectedName, setSelectedName] = useState('');
+  const [directDom, setDirectDom] = useState(null);
+  const [directDns, setDirectDns] = useState(null);
+  const [directLoading, setDirectLoading] = useState(false);
+  const [directMissing, setDirectMissing] = useState(false);
   const [filterTld, setFilterTld] = useState('all'); // all | indodev | other
   const [filterQ, setFilterQ] = useState('');
   const [notice, setNotice] = useState(null);
-  const drawerRef = useRef(null);
 
   // State tab Daftar Baru (.indo.dev)
   const [regInput, setRegInput] = useState('');
@@ -964,16 +1021,113 @@ export default function OpenIndoDashboard() {
   const [ghStatus, setGhStatus] = useState(null);
 
   const me = packData?.me || null;
+  const directSeqRef = useRef(0);
 
-  const loadAll = useCallback(async ({ manual = false, silent = false } = {}) => {
-    const started = Date.now();
+  const goRoute = useCallback((nextTab, nextSlug = '', { replace = false, preserveHandoff = false } = {}) => {
+    const cleanTab = VALID_TABS.has(nextTab) ? nextTab : 'overview';
+    const cleanSlug = cleanTab === 'domains' ? String(nextSlug || '').trim().toLowerCase() : '';
+    let extra = '';
+    if (preserveHandoff && typeof window !== 'undefined') {
+      const cur = new URLSearchParams(window.location.search);
+      const keep = new URLSearchParams();
+      for (const k of ['type', 'name', 'value']) {
+        if (cur.get(k)) keep.set(k, cur.get(k));
+      }
+      if (keep.toString()) extra = `?${keep.toString()}`;
+    }
+    const url = buildDashboardPath(cleanTab, cleanSlug, extra);
+    if (typeof window !== 'undefined') {
+      const curFull = window.location.pathname + window.location.search;
+      if (curFull !== url) {
+        try { window.history[replace ? 'replaceState' : 'pushState']({ tab: cleanTab, domainSlug: cleanSlug }, '', url); } catch {}
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    setTab(cleanTab);
+    setSelectedName(cleanSlug);
+    if (!cleanSlug) {
+      setDirectDom(null);
+      setDirectDns(null);
+      setDirectMissing(false);
+    }
+  }, []);
+
+  const loadSingleDomain = useCallback(async (slug) => {
+    if (!slug) return;
+    const seq = ++directSeqRef.current;
+    setDirectLoading(true);
+    setDirectMissing(false);
+    try {
+      const bust = `?_=${Date.now()}`;
+      const [domRes, dnsRes] = await Promise.all([
+        api(`/api/domains/${encodeURIComponent(slug)}?fast=1&_=${Date.now()}`),
+        api(`/api/domains/${encodeURIComponent(slug)}/dns${bust}`),
+      ]);
+      if (seq !== directSeqRef.current) return;
+      if (domRes.ok && domRes.domain) {
+        setDirectDom(domRes.domain);
+        setDirectDns(dnsRes.ok ? { records: dnsRes.records || [], delegasi_ke_kita: dnsRes.delegasi_ke_kita !== false } : null);
+        setDirectMissing(false);
+      } else if (domRes.status === 404) {
+        setDirectDom(null);
+        setDirectDns(null);
+        setDirectMissing(true);
+      }
+    } finally {
+      if (seq === directSeqRef.current) setDirectLoading(false);
+    }
+  }, []);
+
+  const loadAll = useCallback(async ({ manual = false, silent = false, fastSlug = '' } = {}) => {
     if (manual) setSyncingManual(true);
     else if (!silent) setLoading(true);
     try {
       const bust = `?_=${Date.now()}`;
-      const [p, meRes] = await Promise.all([
+      // Jalur cepat saat buka langsung /dashboard/domains/<slug>/:
+      // Fetch sesi + detail domain + DNS secara paralel tanpa tunggu /api/pack atau daftar semua domain.
+      if (fastSlug && !manual) {
+        const [meRes, domRes, dnsRes] = await Promise.all([
+          api(`/api/openindo/me${bust}`),
+          api(`/api/domains/${encodeURIComponent(fastSlug)}?fast=1&_=${Date.now()}`),
+          api(`/api/domains/${encodeURIComponent(fastSlug)}/dns${bust}`),
+        ]);
+        const resolvedMe = meRes?.ok && meRes?.user ? {
+          nama: meRes.user.nama || meRes.user.name || null,
+          email: meRes.user.email || '',
+          foto: meRes.user.foto || meRes.user.avatar_url || null,
+          google: true,
+          ref: meRes.user.ref || null,
+          domain: { sisa_slot: 0, sampai: null },
+        } : null;
+        if (resolvedMe) {
+          setPackData((prev) => ({ ...(prev || {}), me: resolvedMe }));
+          if (domRes.ok && domRes.domain) {
+            setDirectDom(domRes.domain);
+            setDirectDns(dnsRes.ok ? { records: dnsRes.records || [], delegasi_ke_kita: dnsRes.delegasi_ke_kita !== false } : null);
+            setDirectMissing(false);
+          } else if (domRes.status === 404) {
+            setDirectDom(null);
+            setDirectDns(null);
+            setDirectMissing(true);
+          }
+          setLoading(false);
+          // Hidrasi daftar domain & pack di latar belakang tanpa memblokir layar
+          Promise.all([api(`/api/pack/${PACK}${bust}`), api(`/api/domains${bust}`)]).then(([p, d]) => {
+            if (p?.ok || p?.me) setPackData((prev) => ({ ...(prev || {}), ...p, me: p?.me || resolvedMe }));
+            if (Array.isArray(d?.domains)) {
+              setDomains(d.domains);
+              setDomainsLoaded(true);
+            }
+          });
+          fetchGitHubStarStatus(false).then((st) => { if (st) setGhStatus(st); });
+          return [];
+        }
+      }
+
+      const [p, meRes, dRes] = await Promise.all([
         api(`/api/pack/${PACK}${bust}`),
         api(`/api/openindo/me${bust}`),
+        api(`/api/domains${bust}`),
       ]);
       const resolvedMe = p?.me || (meRes?.ok && meRes?.user ? {
         nama: meRes.user.nama || meRes.user.name || null,
@@ -987,17 +1141,13 @@ export default function OpenIndoDashboard() {
       setPackData(mergedPack);
       let list = [];
       if (resolvedMe) {
-        const d = await api(`/api/domains${bust}`);
-        list = Array.isArray(d?.domains) ? d.domains : [];
+        list = Array.isArray(dRes?.domains) ? dRes.domains : [];
         setDomains(list);
+        setDomainsLoaded(true);
         fetchGitHubStarStatus(false).then((st) => { if (st) setGhStatus(st); });
       } else {
         setDomains([]);
-      }
-      if (!silent) {
-        const minMs = manual ? 900 : 450;
-        const sisa = minMs - (Date.now() - started);
-        if (sisa > 0) await new Promise((res) => setTimeout(res, sisa));
+        setDomainsLoaded(true);
       }
       return list;
     } finally {
@@ -1007,22 +1157,48 @@ export default function OpenIndoDashboard() {
   }, []);
 
   useEffect(() => {
+    let initialSlug = '';
     try {
       setCollapsed(localStorage.getItem('oi_dash_collapsed') === '1');
-      const qs = new URLSearchParams(window.location.search);
-      const t = qs.get('tab');
-      const open = qs.get('open') || qs.get('domain');
-      if (t && ['overview', 'domains', 'register', 'starterpack', 'agent'].includes(t)) setTab(t);
-      if (open) {
-        setTab('domains');
-        setSelectedName(open.toLowerCase());
+      const parsed = parseDashboardRoute(window.location.pathname, window.location.search);
+      setTab(parsed.tab);
+      setSelectedName(parsed.domainSlug);
+      initialSlug = parsed.domainSlug;
+      if (parsed.legacyQuery) {
+        goRoute(parsed.tab, parsed.domainSlug, { replace: true, preserveHandoff: true });
       }
     } catch {}
-    loadAll();
+    loadAll({ fastSlug: initialSlug });
+
+    const onPopState = () => {
+      const parsed = parseDashboardRoute(window.location.pathname, window.location.search);
+      setTab(parsed.tab);
+      setSelectedName(parsed.domainSlug);
+      if (parsed.tab === 'domains' && parsed.domainSlug) {
+        setDirectDns(null);
+      }
+    };
     const onPageShow = (e) => { if (e.persisted) loadAll({ silent: true }); };
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('pageshow', onPageShow);
-    return () => window.removeEventListener('pageshow', onPageShow);
-  }, [loadAll]);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, [loadAll, goRoute]);
+
+  useEffect(() => {
+    if (tab !== 'domains' || !selectedName || !me) return;
+    const inList = domains.find((d) => d.domain_name.toLowerCase() === selectedName.toLowerCase());
+    if (inList) {
+      setDirectDom(inList);
+      setDirectMissing(false);
+      return;
+    }
+    if (!directDom || directDom.domain_name.toLowerCase() !== selectedName.toLowerCase()) {
+      loadSingleDomain(selectedName);
+    }
+  }, [tab, selectedName, me, domains, directDom, loadSingleDomain]);
 
   function toggleCollapse() {
     const next = !collapsed;
@@ -1085,9 +1261,8 @@ export default function OpenIndoDashboard() {
         const target = regResult.domain;
         setRegResult(null);
         setRegInput('');
-        await loadAll();
-        setSelectedName(target);
-        setTab('domains');
+        await loadAll({ silent: true });
+        goRoute('domains', target);
       }
     } finally {
       setClaiming(false);
@@ -1111,13 +1286,12 @@ export default function OpenIndoDashboard() {
   }, [domains, filterTld, filterQ]);
 
   const selectedDom = useMemo(() => {
-    if (!domains.length) return null;
-    if (selectedName) {
-      const exact = domains.find((d) => d.domain_name.toLowerCase() === selectedName.toLowerCase());
-      if (exact) return exact;
-    }
-    return filteredDoms[0] || domains[0];
-  }, [domains, filteredDoms, selectedName]);
+    if (!selectedName) return null;
+    const exact = domains.find((d) => d.domain_name.toLowerCase() === selectedName.toLowerCase());
+    if (exact) return exact;
+    if (directDom && directDom.domain_name.toLowerCase() === selectedName.toLowerCase()) return directDom;
+    return null;
+  }, [domains, directDom, selectedName]);
 
   const [clockInfo, setClockInfo] = useState({ hr: 9, dateText: '' });
   useEffect(() => {
@@ -1148,7 +1322,8 @@ export default function OpenIndoDashboard() {
 
   // Mode Belum Login: ramah, rapi, dengan jembatan visual OpenIndo <-> indo.domains
   if (!loading && !me) {
-    const loginGoogle = () => { location.href = urlMasukGoogle('/dashboard/'); };
+    const nextPath = typeof window !== 'undefined' ? (window.location.pathname + window.location.search) : '/dashboard/';
+    const loginGoogle = () => { location.href = urlMasukGoogle(nextPath); };
     return (
       <div style={{ minHeight: '100vh', background: 'var(--n-canvas)', padding: '24px 16px 64px' }}>
         <div style={{ maxWidth: 1040, margin: '0 auto 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
@@ -1179,7 +1354,7 @@ export default function OpenIndoDashboard() {
               <IkonGoogle size={16} />
               {t('Masuk dengan Google', 'Sign in with Google')}
             </button>
-            <a className="rs-btn" href={urlMasukIndo('/dashboard/')}>
+            <a className="rs-btn" href={urlMasukIndo(nextPath)}>
               {t('Masuk akun indo.domains', 'Sign in with indo.domains')}
             </a>
           </div>
@@ -1238,7 +1413,7 @@ export default function OpenIndoDashboard() {
                 title={collapsed ? item.label : undefined}
                 className={`oid-nav-item${tab === item.id ? ' active' : ''}`}
                 onClick={() => {
-                  setTab(item.id);
+                  goRoute(item.id);
                   if (closeMob) setMobOpen(false);
                 }}
               >
@@ -1307,14 +1482,28 @@ export default function OpenIndoDashboard() {
             <div className="oid-crumb">
               <a href="/" style={{ textDecoration: 'none' }}>OpenIndo</a>
               <span>/</span>
-              <b>{tabTitle}</b>
+              {tab === 'domains' && selectedName ? (
+                <>
+                  <a
+                    href="/dashboard/domains/"
+                    style={{ textDecoration: 'none', color: 'var(--muted-fg)' }}
+                    onClick={(e) => { e.preventDefault(); goRoute('domains'); }}
+                  >
+                    {t('Domain Saya', 'My Domains')}
+                  </a>
+                  <span>/</span>
+                  <b className="mono">{selectedName}</b>
+                </>
+              ) : (
+                <b>{tabTitle}</b>
+              )}
             </div>
           </div>
           <div className="oid-topbar-right">
             <button type="button" className="btn btn-outline btn-sm" disabled={loading || syncingManual} onClick={() => loadAll({ manual: true })} title={t('Sinkronkan ulang domain dari indo.domains', 'Re-sync domains from indo.domains')}>
               {syncingManual ? t('Menyinkronkan...', 'Syncing...') : t('Sinkronkan', 'Sync')}
             </button>
-            <button type="button" className="rs-btn-chrome rs-btn-sm" onClick={() => setTab('register')}>
+            <button type="button" className="rs-btn-chrome rs-btn-sm" onClick={() => goRoute('register')}>
               {t('+ Daftar .indo.dev', '+ Register .indo.dev')}
             </button>
             <a className="btn btn-outline btn-sm" href="/#starter-pack">Starter Pack</a>
@@ -1358,20 +1547,32 @@ export default function OpenIndoDashboard() {
                 domains={domains}
                 sisaStarterPack={sisaStarterPack}
                 expiringCount={expiringDoms.length}
-                onNavigate={setTab}
+                onNavigate={(next) => goRoute(next)}
                 onSync={() => loadAll({ manual: true })}
               />
 
               <div className="oid-sec">
                 <div className="oid-sec-head">
                   <h2>{t('Domain terbaru kamu', 'Your recent domains')}</h2>
-                  <button type="button" className="oid-sec-link" onClick={() => setTab('domains')}>{t('Lihat semua domain ->', 'View all domains ->')}</button>
+                  <a
+                    href="/dashboard/domains/"
+                    className="oid-sec-link"
+                    onClick={(e) => { e.preventDefault(); goRoute('domains'); }}
+                  >
+                    {t('Lihat semua domain ->', 'View all domains ->')}
+                  </a>
                 </div>
                 <div className="oid-table-card">
                   {!domains.length ? (
                     <div className="oid-empty">
                       {t('Belum ada domain di akun kamu.', 'No domains in your account yet.')}{' '}
-                      <button type="button" className="oid-sec-link" onClick={() => setTab('register')}>{t('Daftarkan .indo.dev pertamamu ->', 'Register your first .indo.dev ->')}</button>
+                      <a
+                        href="/dashboard/register/"
+                        className="oid-sec-link"
+                        onClick={(e) => { e.preventDefault(); goRoute('register'); }}
+                      >
+                        {t('Daftarkan .indo.dev pertamamu ->', 'Register your first .indo.dev ->')}
+                      </a>
                     </div>
                   ) : (
                     domains.slice(0, 8).map((d) => {
@@ -1379,10 +1580,22 @@ export default function OpenIndoDashboard() {
                       const dl = daysLeft(d.expires_at);
                       const soon = dl !== null && dl <= 30;
                       const live = isDomainLive(d);
+                      const domHref = buildDashboardPath('domains', d.domain_name);
                       return (
                         <div className="oid-dom-row" key={d.id}>
                           <div>
-                            <div className="oid-dom-name">{d.domain_name}</div>
+                            <a
+                              href={domHref}
+                              className="oid-dom-name"
+                              style={{ textDecoration: 'none', color: 'inherit' }}
+                              onClick={(e) => {
+                                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                e.preventDefault();
+                                goRoute('domains', d.domain_name);
+                              }}
+                            >
+                              {d.domain_name}
+                            </a>
                             <div className="oid-dom-sub">{d.jumlah_record || 0} {t('record DNS', 'DNS records')}</div>
                           </div>
                           <div className="oid-dom-exp">
@@ -1399,13 +1612,17 @@ export default function OpenIndoDashboard() {
                             </span>
                           </div>
                           <div>
-                            <button
-                              type="button"
+                            <a
+                              href={domHref}
                               className={`btn btn-sm ${live ? 'btn-outline' : 'btn-primary'}`}
-                              onClick={() => { setSelectedName(d.domain_name); setTab('domains'); }}
+                              onClick={(e) => {
+                                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                e.preventDefault();
+                                goRoute('domains', d.domain_name);
+                              }}
                             >
                               {live ? t('Kelola DNS', 'Manage DNS') : t('Hubungkan Situs', 'Connect Site')}
-                            </button>
+                            </a>
                           </div>
                         </div>
                       );
@@ -1414,18 +1631,89 @@ export default function OpenIndoDashboard() {
                 </div>
               </div>
             </>
+          ) : tab === 'domains' && selectedName ? (
+            <>
+              <div className="oid-manage-topbar">
+                <a
+                  href="/dashboard/domains/"
+                  className="btn btn-outline btn-sm"
+                  onClick={(e) => { e.preventDefault(); goRoute('domains'); }}
+                >
+                  ← {t('Semua Domain', 'All Domains')}
+                </a>
+                {domains.length > 1 && (
+                  <label className="oid-switcher-wrap">
+                    <span className="oid-switcher-lbl">{t('Pindah domain', 'Switch domain')}</span>
+                    <select
+                      className="oid-select oid-switcher"
+                      value={selectedName}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (v) {
+                          setDirectDns(null);
+                          goRoute('domains', v);
+                        }
+                      }}
+                    >
+                      {domains.map((d) => (
+                        <option key={d.id} value={d.domain_name.toLowerCase()}>
+                          {d.domain_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+
+              {directLoading && !selectedDom ? (
+                <div className="oid-table-card">
+                  <div className="oid-empty">{t('Memuat detail domain...', 'Loading domain details...')}</div>
+                </div>
+              ) : directMissing && !selectedDom ? (
+                <div className="oid-table-card">
+                  <div className="oid-empty" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                    <div>
+                      {t('Domain', 'Domain')} <b className="mono">{selectedName}</b> {t('tidak ditemukan di akun ini.', 'was not found in this account.')}
+                    </div>
+                    <a
+                      href="/dashboard/domains/"
+                      className="btn btn-primary btn-sm"
+                      onClick={(e) => { e.preventDefault(); goRoute('domains'); }}
+                    >
+                      {t('Kembali ke Daftar Domain', 'Back to My Domains')}
+                    </a>
+                  </div>
+                </div>
+              ) : selectedDom ? (
+                <DomainControlDrawer
+                  key={selectedDom.domain_name}
+                  dom={selectedDom}
+                  initialDns={directDns}
+                  onRefresh={() => loadAll({ silent: true })}
+                  onNotice={setNotice}
+                />
+              ) : (
+                <div className="oid-table-card">
+                  <div className="oid-empty">{t('Memuat domain...', 'Loading domain...')}</div>
+                </div>
+              )}
+            </>
           ) : tab === 'domains' ? (
             <>
               <div className="oid-sec-head" style={{ marginBottom: 18 }}>
                 <div>
                   <h1 style={{ margin: 0, fontSize: 28, letterSpacing: '-0.03em' }}>{t('Domain Saya', 'My Domains')}</h1>
                   <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--muted-fg)' }}>
-                    {t('Pilih domain di bawah untuk menghubungkan website, mengatur DNS, nameserver kustom, dan kunci transfer.', 'Select a domain below to connect websites, update DNS records, set custom nameservers, or manage transfer lock.')}
+                    {t('Pilih domain untuk membuka halaman kelola DNS, preset 1-klik, nameserver kustom, dan kunci transfer.', 'Select a domain to open its dedicated DNS, 1-click presets, custom nameservers, and transfer lock page.')}
                   </p>
                 </div>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('register')}>
+                <a
+                  href="/dashboard/register/"
+                  className="btn btn-primary btn-sm"
+                  onClick={(e) => { e.preventDefault(); goRoute('register'); }}
+                >
                   {t('+ Daftar .indo.dev', '+ Register .indo.dev')}
-                </button>
+                </a>
               </div>
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
@@ -1436,57 +1724,79 @@ export default function OpenIndoDashboard() {
                 </div>
                 <input
                   className="oid-input"
-                  style={{ maxWidth: 260, height: 42 }}
+                  style={{ maxWidth: 280, height: 42 }}
                   value={filterQ}
                   onChange={(e) => setFilterQ(e.target.value)}
-                  placeholder={t('Filter nama domain...', 'Filter domain names...')}
-                  aria-label={t('Filter nama domain', 'Filter domain names')}
+                  placeholder={t('Cari nama domain...', 'Filter domain names...')}
+                  aria-label={t('Cari nama domain', 'Filter domain names')}
                 />
               </div>
 
-              <div className="oid-dom-workspace">
-                <div className="oid-dom-list-pane">
-                  {!filteredDoms.length ? (
-                    <div className="oid-empty">{t('Tidak ada domain yang cocok. Coba daftarkan nama .indo.dev baru.', 'No matching domains found. Try registering a new .indo.dev name.')}</div>
-                  ) : (
-                    filteredDoms.map((d) => {
-                      const isSel = selectedDom?.domain_name === d.domain_name;
-                      const live = isDomainLive(d);
-                      return (
-                        <button
-                          type="button"
-                          className={`oid-dom-item${isSel ? ' is-selected' : ''}`}
-                          key={d.id}
-                          onClick={() => {
-                            setSelectedName(d.domain_name);
-                            if (window.innerWidth < 1040) {
-                              setTimeout(() => drawerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-                            }
-                          }}
-                        >
-                          <div style={{ minWidth: 0, textAlign: 'left' }}>
-                            <div className="oid-dom-name" style={{ fontSize: 14 }}>{d.domain_name}</div>
-                            <div className="oid-dom-sub">{d.jumlah_record || 0} {t('record', 'records')} · {fmtDate(d.expires_at)}</div>
+              <div className="oid-table-card">
+                {!domainsLoaded ? (
+                  <div className="oid-empty">{t('Memuat daftar domain...', 'Loading domains...')}</div>
+                ) : !filteredDoms.length ? (
+                  <div className="oid-empty">
+                    {t('Tidak ada domain yang cocok. Coba daftarkan nama .indo.dev baru.', 'No matching domains found. Try registering a new .indo.dev name.')}
+                  </div>
+                ) : (
+                  filteredDoms.map((d) => {
+                    const live = isDomainLive(d);
+                    const pct = lifePercent(d.registered_at, d.expires_at);
+                    const dl = daysLeft(d.expires_at);
+                    const soon = dl !== null && dl <= 30;
+                    const domHref = buildDashboardPath('domains', d.domain_name);
+                    return (
+                      <div className="oid-dom-row" key={d.id}>
+                        <div style={{ minWidth: 0 }}>
+                          <a
+                            href={domHref}
+                            className="oid-dom-name"
+                            style={{ textDecoration: 'none', color: 'inherit' }}
+                            onClick={(e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              setDirectDns(null);
+                              goRoute('domains', d.domain_name);
+                            }}
+                          >
+                            {d.domain_name}
+                          </a>
+                          <div className="oid-dom-sub">
+                            {d.jumlah_record || 0} {t('record DNS', 'DNS records')} · {t('Berlaku s.d.', 'Expires')} {fmtDate(d.expires_at)}
                           </div>
-                          <span className={`oid-status-pill ${live ? 'ok' : 'parked'}`} style={{ flexShrink: 0 }}>
-                            {live ? t('Live', 'Live') : t('Parkir', 'Parked')}
+                        </div>
+                        <div className="oid-dom-exp">
+                          <div className="mono" style={{ fontSize: 12 }}>{fmtDate(d.expires_at)}</div>
+                          {pct !== null && (
+                            <div className={`oid-life-bar${soon ? ' is-soon' : ''}`}>
+                              <span style={{ width: `${pct.toFixed(0)}%` }} />
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <span className={`oid-status-pill ${live ? 'ok' : 'parked'}`}>
+                            {live ? t('Situs Live', 'Live Site') : t('Parkir', 'Parked')}
                           </span>
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
-
-                <div ref={drawerRef} style={{ minWidth: 0 }}>
-                  {selectedDom && (
-                    <DomainControlDrawer
-                      key={selectedDom.domain_name}
-                      dom={selectedDom}
-                      onRefresh={loadAll}
-                      onNotice={setNotice}
-                    />
-                  )}
-                </div>
+                        </div>
+                        <div>
+                          <a
+                            href={domHref}
+                            className={`btn btn-sm ${live ? 'btn-outline' : 'btn-primary'}`}
+                            onClick={(e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              setDirectDns(null);
+                              goRoute('domains', d.domain_name);
+                            }}
+                          >
+                            {live ? t('Kelola DNS →', 'Manage DNS →') : t('Hubungkan →', 'Connect →')}
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </>
           ) : tab === 'register' ? (

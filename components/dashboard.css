@@ -1817,6 +1817,33 @@
   border: 1px solid var(--line);
 }
 
+.oid-manage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.oid-switcher-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oid-switcher-lbl {
+  font-size: 12px;
+  color: var(--muted-fg);
+}
+
+.oid-switcher {
+  height: 36px;
+  min-width: 200px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
 @media (max-width: 1039px) {
   .oid-dom-workspace {
     grid-template-columns: minmax(0, 1fr);
