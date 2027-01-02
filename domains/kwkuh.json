@@ -1,0 +1,10 @@
+{
+  "description": "OpenIndo developer profile and tools",
+  "repo": "https://github.com/openindo/openindo.com",
+  "owner": {
+    "username": "kwkuh"
+  },
+  "record": {
+    "CNAME": "kwkuh.pages.dev"
+  }
+}
