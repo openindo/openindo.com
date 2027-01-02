@@ -56,7 +56,7 @@ const slotPartner = (perks) => {
   return [<KartuPartner key="partner-wide" lebar />];
 };
 
-function KartuGithub({ buka = false }) {
+function KartuGithub({ buka = false, services }) {
   const { t } = useBahasa();
   return (
     <div className="kartu-github">
@@ -68,7 +68,7 @@ function KartuGithub({ buka = false }) {
       </p>
       <ul>
         <li><a href="/wall/">{t('Masuk Dinding Developer', 'Join the Developer Wall')}</a>{buka ? <b>+5</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
-        <li><a href="/free/">{t('Tambah layanan ke katalog (259+)', 'Add a service to the catalog (259+)')}</a>{buka ? <b>+2</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
+        <li><a href="/free/">{t(`Tambah layanan ke katalog (${services}+)`, `Add a service to the catalog (${services}+)`)}</a>{buka ? <b>+2</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
         <li><a href="/open-source/">{t('Tambah repo open source Indonesia (64+)', 'Submit an Indonesian open-source repo (64+)')}</a>{buka ? <b>+1</b> : <span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>-&gt;</span>}</li>
         <li><a href="https://www.threads.com/search?q=indo.domains&serp_type=default" target="_blank" rel="noopener noreferrer">{t('Lihat ratusan post "indo.domains" di Threads', 'Browse hundreds of "indo.domains" posts on Threads')}</a><span className="mono" style={{ fontSize: 12, color: 'var(--muted-fg)' }}>↗</span></li>
       </ul>
@@ -239,7 +239,7 @@ function ArsipVol1({ me, onKembali }) {
   );
 }
 
-export default function StarterPack({ children }) {
+export default function StarterPack({ children, catalog }) {
   const { isEn, t } = useBahasa();
   const [data, setData] = useState(null);
   const [gagal, setGagal] = useState(false);
@@ -424,7 +424,7 @@ export default function StarterPack({ children }) {
 
       <main>
         {/* 1. Hero .indo.dev + Pixel-LED Emblem + Search Dock + 3-Card Trio ala a-i.sh */}
-        <IndoDevHeroSearch me={me} />
+        <IndoDevHeroSearch me={me} catalog={catalog} />
 
         {/* 1b. Ringkasan cepat domain tersinkron saat sudah masuk (Starter Pack tetap di bawah!) */}
         {me && (
@@ -534,7 +534,7 @@ export default function StarterPack({ children }) {
                     <a className="btn btn-outline btn-sm" href="/card/">{t('Kartu Anggota', 'Member Card')}</a>
                   </div>
                 </div>
-                <KartuGithub buka={buka} />
+                <KartuGithub buka={buka} services={catalog.services} />
               </section>
             )}
 
@@ -545,7 +545,7 @@ export default function StarterPack({ children }) {
                 <TrackerPerk versi={`${me.domain?.sisa_slot ?? ''}:${me.domain?.terpakai ?? ''}`} onKlaim={() => perkDomain && klaim(perkDomain)} />
                 <section className="tambah-jatah" id="bagikan" aria-label="Bagikan">
                   <KartuBagikan me={me} onBonus={muat} />
-                  <KartuGithub buka />
+                  <KartuGithub buka services={catalog.services} />
                 </section>
               </div>
             )}

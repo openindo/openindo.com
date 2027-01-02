@@ -3,6 +3,7 @@ import { BahasaProvider } from '@/components/BahasaProvider';
 import StarterPack from '@/components/StarterPack';
 import FlashSale from '@/components/FlashSale';
 import HomeFaq from '@/components/HomeFaq';
+import { catalogCounts } from '@/lib/catalog.mjs';
 
 export const metadata = {
   title: 'OpenIndo · .indo.dev Domains & Indonesian Developer Starter Pack',
@@ -14,7 +15,7 @@ export default function EnglishHomePage() {
     <BahasaProvider forcedLang="en">
       <LogoSymbol />
       <FlashSale />
-      <StarterPack>
+      <StarterPack catalog={catalogCounts()}>
         <HomeFaq />
       </StarterPack>
     </BahasaProvider>

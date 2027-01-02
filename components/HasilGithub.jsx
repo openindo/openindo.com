@@ -22,7 +22,7 @@ export default function HasilGithub() {
   const [q, setQ] = useState(null);
   useEffect(() => { setQ(Object.fromEntries(new URLSearchParams(window.location.search))); }, []);
   if (!q) return null;
-  if (q.hasil === 'ok' && /^[a-z0-9-]{1,39}$/.test(q.login || '')) {
+  if (q.hasil === 'ok' && /^[a-z0-9-]{1,39}$/i.test(q.login || '')) {
     const n = Number(q.bonus);
     return (
       <section className="pf-ajak gh-hasil">
@@ -31,7 +31,7 @@ export default function HasilGithub() {
           <p>{n > 0 ? `Profilmu sudah terverifikasi dan kamu dapat bonus ${n} domain gratis. Pilih domainnya di Starter Pack` : `Profilmu sudah terverifikasi. ${BONUS[q.bonus] || ''}`}</p>
         </div>
         <div className="gh-aksi">
-          <a className="btn btn-primary" href={`/@${q.login}/`}>Lihat profilku</a>
+          <a className="btn btn-primary" href={`/@${q.login.toLowerCase()}/`}>Lihat profilku</a>
           {n > 0 && <a className="btn btn-outline" href="/">Pilih domain</a>}
         </div>
       </section>

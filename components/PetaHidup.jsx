@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { mapProfiles } from '@/lib/wall-members.mjs';
 import PETA from '@/lib/peta-titik.json';
 import { KOTA } from '@/lib/kota.mjs';
 import { useBahasa } from './BahasaProvider';
@@ -89,14 +90,6 @@ function timeAgo(ms, isEn) {
   return isEn ? `${days}d ago` : `${days} hari lalu`;
 }
 
-// Balanced Indonesian hubs covering Sumatra -> Papua
-const FALLBACK_HUBS = [
-  'Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang', 'Medan',
-  'Makassar', 'Denpasar', 'Malang', 'Palembang', 'Balikpapan', 'Batam',
-  'Pekanbaru', 'Manado', 'Samarinda', 'Pontianak', 'Banjarmasin', 'Padang',
-  'Bandar Lampung', 'Solo', 'Ambon', 'Jayapura', 'Sorong', 'Kupang', 'Mataram',
-];
-
 // Default 3D Globe view: centered on Indonesia (117.5°E, -2.5°S), zoomed nicely to showcase the archipelago
 const DEFAULT_GLOBE = { lon: 117.5, lat: -2.5, zoom: 1.95 };
 
@@ -119,7 +112,7 @@ export default function PetaHidup({
   const [dragging, setDragging] = useState(false);
   const [hoverCursor, setHoverCursor] = useState(false);
 
-  const stageRef = useRef(null);
+  const popoverRef = useRef(null);
   const canvasRef = useRef(null);
   const camCur = useRef({ ...DEFAULT_GLOBE });
   const camTgt = useRef({ ...DEFAULT_GLOBE });
@@ -139,130 +132,22 @@ export default function PetaHidup({
   pilihKotaRef.current = pilihKota;
   radarOnRef.current = radarOn;
 
-  // Map github login -> builder domain info
-  const builderByGh = useMemo(() => {
-    const m = new Map();
-    for (const b of (explore?.builders || [])) {
-      if (b?.github_login) m.set(String(b.github_login).toLowerCase(), b);
-    }
-    return m;
-  }, [explore]);
+  // Only cities the globe can actually reach belong in the fly-to controls.
+  const mapCities = useMemo(() => kotaSemua.filter(({ ll }) =>
+    Array.isArray(ll) && ll.length === 2 && ll.every(Number.isFinite)
+    && ll[0] >= -11.2 && ll[0] <= 6.2 && ll[1] >= 94.8 && ll[1] <= 141.2
+  ), [kotaSemua]);
 
-  // Weighted cities with valid [lat, lon]
-  const weightedCities = useMemo(() => {
-    const valid = kotaSemua.filter((k) => k.ll && Array.isArray(k.ll));
-    if (valid.length >= 6) return valid;
-    return FALLBACK_HUBS.filter((n) => KOTA[n]).map((nama, i) => ({
-      nama,
-      n: Math.max(1, 20 - i),
-      ll: KOTA[nama],
-    }));
-  }, [kotaSemua]);
-
-  // Build pins with real [lat, lon] + 3D unit vector + regional anti-stacking distribution
-  const { pins, cityClusters, arcs } = useMemo(() => {
-    const maxPins = 150;
-    const seen = new Set();
-    const rawList = [];
-
-    for (const o of orang) {
-      const gh = String(o.user || '').toLowerCase();
-      if (!gh || seen.has(gh)) continue;
-      seen.add(gh);
-      const b = builderByGh.get(gh);
-      rawList.push({
-        id: `gh:${gh}`,
-        name: o.nama || gh,
-        handle: `@${gh}`,
-        gh,
-        avatar: o.foto ? `/avatars/${o.user}.png` : null,
-        initials: (o.nama || gh).slice(0, 2).toUpperCase(),
-        city: o.kota || 'Jakarta',
-        ll: KOTA[o.kota] || null,
-        profileUrl: `/@${gh}/`,
-        domains: b?.domains || [],
-        isLive: Boolean(b?.active_sites > 0),
-        sejak: null,
-      });
-    }
-
-    const withPhoto = anggota.filter((a) => a.gh && a.gh_foto);
-    const ranked = [...withPhoto].sort((a, b) => {
-      const ba = builderByGh.get(String(a.gh).toLowerCase());
-      const bb = builderByGh.get(String(b.gh).toLowerCase());
-      const la = ba?.active_sites > 0 ? 2 : 0;
-      const lb = bb?.active_sites > 0 ? 2 : 0;
-      const ca = a.kotaRapi ? 1 : 0;
-      const cb = b.kotaRapi ? 1 : 0;
-      return (lb + cb) - (la + ca) || (Number(b.sejak || 0) - Number(a.sejak || 0));
+  const { filteredPins, cityClusters, arcs } = useMemo(() => {
+    const profiles = mapProfiles({
+      orang, anggota, cities: mapCities, builders: explore?.builders, onlyLive, limit: 150,
     });
-
-    for (const a of ranked) {
-      if (rawList.length >= maxPins) break;
-      const gh = String(a.gh).toLowerCase();
-      if (seen.has(gh)) continue;
-      seen.add(gh);
-      const b = builderByGh.get(gh);
-      const city = a.kotaRapi || null;
-      rawList.push({
-        id: `gh:${gh}`,
-        name: a.nama || a.panggilan || gh,
-        handle: `@${gh}`,
-        gh,
-        avatar: `${a.gh_foto}${a.gh_foto.includes('?') ? '&' : '?'}s=80`,
-        initials: a.inisial || gh.slice(0, 2).toUpperCase(),
-        city,
-        ll: city ? (KOTA[city] || null) : null,
-        profileUrl: `/@${gh}/`,
-        domains: b?.domains || [],
-        isLive: Boolean(b?.active_sites > 0),
-        sejak: a.sejak || null,
-      });
-    }
-
-    // Build spatially separated hub pool (min 2.2 degrees apart so Jabodetabek doesn't dominate)
-    const allCities = [];
-    const seenCity = new Set();
-    for (const c of weightedCities) {
-      if (!c.ll) continue;
-      seenCity.add(c.nama);
-      allCities.push(c);
-    }
-    for (const nama of FALLBACK_HUBS) {
-      if (!seenCity.has(nama) && KOTA[nama]) {
-        seenCity.add(nama);
-        allCities.push({ nama, n: 3, ll: KOTA[nama] });
-      }
-    }
-
-    const regionalHubs = [];
-    for (const c of allCities) {
-      if (regionalHubs.every((h) => Math.hypot(h.ll[0] - c.ll[0], h.ll[1] - c.ll[1]) >= 2.2)) {
-        regionalHubs.push(c);
-      }
-    }
-
-    const cityPool = [];
-    for (const h of regionalHubs.slice(0, 26)) {
-      const w = Math.max(1, Math.min(3, Math.round(Math.log2((h.n || 1) + 1))));
-      for (let k = 0; k < w; k++) cityPool.push(h);
-    }
-
     const citySlot = new Map();
     const out = [];
     const GOLDEN_ANGLE = 2.399963229728653;
 
-    for (let i = 0; i < rawList.length; i++) {
-      const item = rawList[i];
-      let cityName = item.city;
-      let ll = item.ll;
-      if (!ll && cityPool.length > 0) {
-        const picked = cityPool[hashStr(item.id) % cityPool.length];
-        cityName = picked.nama;
-        ll = picked.ll;
-      }
-      if (!ll) continue;
-
+    for (const item of profiles) {
+      const { city: cityName, ll } = item;
       const slot = citySlot.get(cityName) || 0;
       citySlot.set(cityName, slot + 1);
 
@@ -274,7 +159,6 @@ export default function PetaHidup({
 
       out.push({
         ...item,
-        city: cityName,
         lat,
         lon,
         vec: llToVec3(lat, lon),
@@ -284,7 +168,7 @@ export default function PetaHidup({
 
     // Spatially separated city cluster pills (min 4.8 degrees apart across Indonesia)
     const clusters = [];
-    for (const c of allCities) {
+    for (const c of mapCities) {
       if (clusters.length >= 10) break;
       if (clusters.some((ex) => Math.hypot(ex.ll[0] - c.ll[0], ex.ll[1] - c.ll[1]) < 4.8)) continue;
       clusters.push({
@@ -324,13 +208,8 @@ export default function PetaHidup({
       arcList.push(pts);
     }
 
-    return { pins: out, cityClusters: clusters, arcs: arcList };
-  }, [orang, anggota, weightedCities, builderByGh]);
-
-  const filteredPins = useMemo(
-    () => (onlyLive ? pins.filter((p) => p.isLive) : pins),
-    [pins, onlyLive]
-  );
+    return { filteredPins: out, cityClusters: clusters, arcs: arcList };
+  }, [orang, anggota, mapCities, explore, onlyLive]);
 
   // Preload avatar images lazily into cache map (drawn directly onto canvas with zero CORS taint)
   useEffect(() => {
@@ -361,14 +240,15 @@ export default function PetaHidup({
     camTgt.current = { ...DEFAULT_GLOBE };
   }, []);
 
+  // Feed refreshes must not reset a manually rotated or zoomed globe.
+  const [targetLat, targetLon] = mapCities.find((c) => c.nama === pilihKota)?.ll || [];
   useEffect(() => {
     if (!pilihKota) {
       resetGlobe();
       return;
     }
-    const found = weightedCities.find((c) => c.nama === pilihKota) || (KOTA[pilihKota] ? { ll: KOTA[pilihKota] } : null);
-    if (found?.ll) flyToCity(found.ll, 4.15);
-  }, [pilihKota, weightedCities, flyToCity, resetGlobe]);
+    if (targetLat != null && targetLon != null) flyToCity([targetLat, targetLon], 4.15);
+  }, [pilihKota, targetLat, targetLon, flyToCity, resetGlobe]);
 
   const adjustZoom = (factor) => {
     camTgt.current = {
@@ -582,6 +462,7 @@ export default function PetaHidup({
       for (let i = 0; i < drawnPins.length; i++) {
         const { pin, sx, sy, r, dim } = drawnPins[i];
         const isSel = pin.id === selId;
+        if (isSel) popoverRef.current?.classList.toggle('on-left', sx > width / 2);
         const isHov = pin.id === hovId;
         const isRadar = radarOnRef.current && !selId && i === radarIdx;
 
@@ -809,9 +690,20 @@ export default function PetaHidup({
   };
 
   const selectedPin = useMemo(
-    () => pins.find((p) => p.id === selectedId) || null,
-    [pins, selectedId]
+    () => filteredPins.find((p) => p.id === selectedId) || null,
+    [filteredPins, selectedId]
   );
+
+  useEffect(() => {
+    if (!selectedId) return;
+    if (!selectedPin) {
+      setSelectedId(null);
+      return;
+    }
+    const close = (e) => { if (e.key === 'Escape') setSelectedId(null); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [selectedId, selectedPin]);
 
   // Compact live ticker at bottom
   const feedItems = useMemo(() => {
@@ -823,7 +715,7 @@ export default function PetaHidup({
       items.push({
         key: `dom:${d.domain}`,
         user: gh ? `@${gh}` : (d.owner?.handle || 'builder'),
-        profileUrl: gh ? `/@${gh}/` : '/wall/',
+        profileUrl: d.owner?.profile_url || (gh ? `/@${gh}/` : '/wall/'),
         avatar: member?.gh_foto ? `${member.gh_foto}${member.gh_foto.includes('?') ? '&' : '?'}s=64` : null,
         action: d.is_live ? t('menayangkan', 'launched') : t('mengklaim', 'claimed'),
         pill: d.domain,
@@ -884,9 +776,9 @@ export default function PetaHidup({
             onClick={() => { onPilihKota?.(null); setSelectedId(null); resetGlobe(); }}
           >
             <span>🇮🇩 {t('Indonesia', 'Indonesia')}</span>
-            <span className="ws-cnt">({kotaSemua.length})</span>
+            <span className="ws-cnt">({mapCities.length})</span>
           </button>
-          {kotaSemua.slice(0, 7).map((k) => (
+          {mapCities.slice(0, 7).map((k) => (
             <button
               key={k.nama}
               type="button"
@@ -905,47 +797,48 @@ export default function PetaHidup({
       </div>
 
       {/* 2. Ultra-Light 60fps Canvas 3D Globe (Focused on Indonesia) */}
-      <div
-        ref={stageRef}
-        className={`ws-canvas${dragging ? ' is-dragging' : ''}${hoverCursor ? ' is-pointer' : ''}`}
-      >
-        <canvas
-          ref={canvasRef}
-          className="ws-globe-canvas"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onDoubleClick={() => adjustZoom(1.45)}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={() => { pinchRef.current = null; }}
-        />
+      <div className="ws-globe-wrap">
+        <div
+          className={`ws-canvas${dragging ? ' is-dragging' : ''}${hoverCursor ? ' is-pointer' : ''}`}
+        >
+          <canvas
+            ref={canvasRef}
+            className="ws-globe-canvas"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onDoubleClick={() => adjustZoom(1.45)}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={() => { pinchRef.current = null; }}
+          />
 
-        {/* Bottom-Left Gesture Hint */}
-        <div className="ws-hint mono" aria-hidden="true">
-          {t('Putar globe: drag · Zoom: scroll / cubit · Klik foto untuk profil', 'Rotate globe: drag · Zoom: scroll / pinch · Click avatar for profile')}
-        </div>
+          {/* Bottom-Left Gesture Hint */}
+          <div className="ws-hint mono" aria-hidden="true">
+            {t('Putar globe: drag · Zoom: scroll / cubit · Klik foto untuk profil', 'Rotate globe: drag · Zoom: scroll / pinch · Click avatar for profile')}
+          </div>
 
-        {/* Bottom-Right Floating Zoom & Reset HUD */}
-        <div className="ws-hud" role="toolbar" aria-label={t('Kontrol globe 3D', '3D globe controls')}>
-          <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1.38)} aria-label="Zoom in" title="Zoom in">+</button>
-          <span className="ws-hud-zoom mono">{zoomLabel}</span>
-          <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1 / 1.38)} aria-label="Zoom out" title="Zoom out">−</button>
-          <span className="ws-hud-sep" aria-hidden="true" />
-          <button
-            type="button"
-            className="ws-hud-btn ws-hud-txt"
-            onClick={() => { onPilihKota?.(null); setSelectedId(null); resetGlobe(); }}
-            title={t('Reset tampilan Indonesia', 'Reset Indonesia view')}
-          >
-            Reset
-          </button>
+          {/* Bottom-Right Floating Zoom & Reset HUD */}
+          <div className="ws-hud" role="toolbar" aria-label={t('Kontrol globe 3D', '3D globe controls')}>
+            <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1.38)} aria-label="Zoom in" title="Zoom in">+</button>
+            <span className="ws-hud-zoom mono">{zoomLabel}</span>
+            <button type="button" className="ws-hud-btn" onClick={() => adjustZoom(1 / 1.38)} aria-label="Zoom out" title="Zoom out">−</button>
+            <span className="ws-hud-sep" aria-hidden="true" />
+            <button
+              type="button"
+              className="ws-hud-btn ws-hud-txt"
+              onClick={() => { onPilihKota?.(null); setSelectedId(null); resetGlobe(); }}
+              title={t('Reset tampilan Indonesia', 'Reset Indonesia view')}
+            >
+              Reset
+            </button>
+          </div>
         </div>
 
         {/* Floating Developer Telemetry Card */}
         {selectedPin && (
-          <div className="ws-popover" role="dialog" aria-label={selectedPin.name}>
+          <div ref={popoverRef} className="ws-popover" role="dialog" aria-label={selectedPin.name}>
             <div className="ws-pop-head">
               <div className="ws-pop-ava">
                 {selectedPin.avatar ? <img src={selectedPin.avatar} alt="" /> : <span>{selectedPin.initials}</span>}

@@ -24,18 +24,19 @@ jobs:
         with:
           node-version: 20
 
-      - name: Sync public .indo.dev directory
+      - name: Sync public .indo.dev directory and transparency log
         run: node scripts/sync-domains.mjs
 
       - name: Commit and push if changed
         run: |
-          if git diff --quiet domains/index.json DOMAINS.md README.md README.id.md; then
-            echo "No domain changes to commit."
+          git add -- domains/index.json DOMAINS.md README.md README.id.md \
+            policies/blocklist.json policies/BLOCKLIST_AND_TRANSPARENCY.md
+          if git diff --cached --quiet; then
+            echo "No directory or transparency changes to commit."
             exit 0
           fi
           TOTAL=$(node -e "console.log(JSON.parse(require('fs').readFileSync('domains/index.json','utf8')).stats.total_domains)")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add domains/index.json DOMAINS.md README.md README.id.md
-          git commit -m "chore(domains): sync .indo.dev directory (${TOTAL} domains)"
+          git commit -m "chore(domains): sync .indo.dev directory and transparency log (${TOTAL} domains)"
           git push

@@ -9,16 +9,16 @@ import OpenIndoAgentCard from './OpenIndoAgentCard';
 import { GitHubStarModal, fetchGitHubStarStatus } from './GitHubStarGate';
 import SyncBridge from './SyncBridge';
 import OpenIndoTopologyCanvas from './OpenIndoTopologyCanvas';
-import { navigasiUtm } from '@/lib/site';
+import { applyPreset, mxPriority, selectedDomain } from '@/lib/dashboard-domains.mjs';
+import { displayPrice, domainLabel } from '@/lib/indo-dev.mjs';
+import { DomainResult, useDomainClaim } from './IndoDevSearch';
 import { PACK, api, urlMasukGoogle, urlMasukIndo } from '@/lib/api';
 import { translatePerk } from '@/lib/i18n';
 import { utm } from '@/lib/site';
 import './dashboard.css';
 import './indodev.css';
 
-const REGISTRY_API = 'https://registry.openindo.com';
 const CHIPS = ['proyek', 'studio', 'karya', 'warung', 'pelita'];
-const rp = (n) => (Number(n) === 0 ? 'Gratis' : 'Rp ' + Number(n).toLocaleString('id-ID'));
 
 const VALID_TABS = new Set(['overview', 'domains', 'register', 'starterpack', 'agent']);
 const SUB_TO_SLUG = { dns: 'dns', ns: 'nameservers', settings: 'settings' };
@@ -240,10 +240,12 @@ const IC = {
   shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" /><path d="m9 12 2 2 4-4" /></>,
   card: <><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /></>,
   menu: <><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="18" y2="18" /></>,
+  sync: <><path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6" /></>,
   panel: <><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></>,
 };
 
 function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns = null, onRefresh, onNotice }) {
+  const { t } = useBahasa();
   const sub = activeSub || 'dns';
   const setSub = (next) => { if (onChangeSub) onChangeSub(next); };
   const [records, setRecords] = useState(() => (Array.isArray(initialDns?.records) ? initialDns.records : []));
@@ -275,7 +277,7 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
   useEffect(() => {
     try {
       const qs = new URLSearchParams(window.location.search);
-      const qDom = (qs.get('domain') || qs.get('open') || '').trim().toLowerCase();
+      const qDom = parseDashboardRoute(window.location.pathname, window.location.search).domainSlug;
       const qType = (qs.get('type') || '').trim().toUpperCase();
       const qName = (qs.get('name') || '@').trim();
       const qVal = (qs.get('value') || '').trim();
@@ -317,8 +319,8 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
     try {
       const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns`);
       if (seq !== reqSeqRef.current) return;
-      if (r.ok) {
-        setRecords(r.records || []);
+      if (r.ok && Array.isArray(r.records)) {
+        setRecords(r.records);
         setDelegasiKita(r.delegasi_ke_kita !== false);
       } else {
         setRecErr(r.message || r.error || 'Gagal memuat record DNS. Coba muat ulang.');
@@ -358,7 +360,7 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
 
   async function submitQuickConnect(e) {
     e.preventDefault();
-    if (!activePreset) return;
+    if (!activePreset || recLoading || recErr || quickBusy) return;
     const q = activePreset;
     const targetClean = cleanHostInput(presetTarget);
     const toCreate = [];
@@ -413,39 +415,35 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
               n.value.toLowerCase() === String(oldRec.value || oldRec.content || '').trim().toLowerCase()
           );
           if (!stillWanted) {
-            await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns/${encodeURIComponent(oldRec.id)}`, { method: 'DELETE' });
+            const removed = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns/${encodeURIComponent(oldRec.id)}`, { method: 'DELETE' });
+            if (!removed.ok) {
+              onNotice({ ok: false, text: removed.message || t('Record lama gagal dihapus.', 'Could not remove the conflicting record.') });
+              await loadDns();
+              return;
+            }
           }
         }
       }
 
-      let okCount = 0;
-      let lastErr = '';
-      for (const rec of toCreate) {
-        const exists = records.some(
-          (x) =>
-            String(x.type).toUpperCase() === rec.type &&
-            String(x.name || '@').toLowerCase() === rec.name.toLowerCase() &&
-            String(x.value || x.content || '').trim().toLowerCase() === rec.value.toLowerCase()
-        );
-        if (exists) { okCount++; continue; }
-        const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns`, {
+      const { ready, complete, error } = await applyPreset(records, toCreate, (record) =>
+        api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns`, {
           method: 'POST',
-          body: JSON.stringify(rec),
-        });
-        if (r.ok) okCount++;
-        else lastErr = r.message || r.error || 'Gagal menyimpan record.';
-      }
-      if (okCount > 0) {
-        onNotice({
-          ok: true,
-          text: `${q.label} tersambung (${okCount} record) ke ${dom.domain_name}! Situs siap dibuka dalam beberapa detik.`,
-        });
-        setActivePresetId('');
-        await loadDns();
-        onRefresh({ silent: true });
-      } else {
-        onNotice({ ok: false, text: lastErr || `Gagal menyambungkan ${q.label}.` });
-      }
+          body: JSON.stringify(record),
+        })
+      );
+      const count = `${ready}/${toCreate.length}`;
+      onNotice({
+        ok: complete,
+        text: complete
+          ? t(`${q.label} berhasil dipasang (${count} record) untuk ${dom.domain_name}.`, `${q.label} configured for ${dom.domain_name} (${count} records).`)
+          : t(`${q.label} belum lengkap untuk ${dom.domain_name} (${count} record). ${error || 'Periksa record lalu coba lagi.'}`,
+              `${q.label} is incomplete for ${dom.domain_name} (${count} records). ${error || 'Check the records and retry.'}`),
+      });
+      if (complete) setActivePresetId('');
+      await loadDns();
+      await onRefresh({ silent: true });
+    } catch {
+      onNotice({ ok: false, text: t('Daftar domain gagal dimuat ulang. Coba sinkronkan lagi.', 'Could not reload domains. Try syncing again.') });
     } finally {
       setQuickBusy('');
     }
@@ -462,7 +460,10 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
         value: recVal.trim(),
         ttl: Number(recTtl) || 300,
       };
-      if (recType === 'MX') body.priority = Number(recPrio) || 10;
+      if (recType === 'MX') {
+        body.priority = mxPriority(recPrio);
+        if (body.priority === null) return onNotice({ ok: false, text: t('Prioritas MX harus berupa bilangan bulat 0 sampai 65535.', 'MX priority must be an integer from 0 to 65535.') });
+      }
       const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns`, {
         method: 'POST',
         body: JSON.stringify(body),
@@ -499,7 +500,10 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
         value: editVal.trim(),
         ttl: Number(editTtl) || 300,
       };
-      if (rec.type === 'MX') body.priority = Number(editPrio) || 10;
+      if (rec.type === 'MX') {
+        body.priority = mxPriority(editPrio);
+        if (body.priority === null) return onNotice({ ok: false, text: t('Prioritas MX harus berupa bilangan bulat 0 sampai 65535.', 'MX priority must be an integer from 0 to 65535.') });
+      }
       const r = await api(`/api/domains/${encodeURIComponent(dom.domain_name)}/dns/${encodeURIComponent(rec.id)}`, {
         method: 'PUT',
         body: JSON.stringify(body),
@@ -596,7 +600,7 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <span className="oid-dom-name" style={{ fontSize: 20 }}>{dom.domain_name}</span>
             <span className={`oid-status-pill ${liveNow ? 'ok' : 'parked'}`}>
-              {liveNow ? 'Situs Live' : 'Parkir · Belum diarahkan'}
+              {recErr ? t('Status tidak tersedia', 'Status unavailable') : liveNow ? 'Situs Live' : 'Parkir · Belum diarahkan'}
             </span>
           </div>
           <div className="oid-dom-sub">
@@ -680,7 +684,7 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
                   key={q.id}
                   type="button"
                   className={`oid-quick-card${isOpen ? ' is-open' : ''}`}
-                  disabled={quickBusy === q.id}
+                  disabled={!!quickBusy || recLoading || !!recErr}
                   onClick={() => selectQuickPreset(q)}
                 >
                   <span className="oid-quick-logo">
@@ -743,7 +747,7 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
                   />
                 )}
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <button type="submit" className="btn btn-primary btn-sm" style={{ height: 38 }} disabled={quickBusy === activePreset.id}>
+                  <button type="submit" className="btn btn-primary btn-sm" style={{ height: 38 }} disabled={!!quickBusy || recLoading || !!recErr}>
                     {quickBusy === activePreset.id ? 'Menyambungkan...' : `⚡ Sambungkan ke ${activePreset.label}`}
                   </button>
                   <button type="button" className="btn btn-outline btn-sm" style={{ height: 38 }} onClick={() => setActivePresetId('')}>
@@ -825,7 +829,7 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
             {recLoading ? (
               <div className="oid-empty">Memuat record DNS...</div>
             ) : recErr ? (
-              <div className="oid-empty" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <div className="oid-empty" role="alert" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
                 <span style={{ color: '#ef4444' }}>{recErr}</span>
                 <button type="button" className="btn btn-outline btn-sm" onClick={loadDns}>Muat ulang DNS</button>
               </div>
@@ -856,11 +860,11 @@ function DomainControlDrawer({ dom, activeSub = 'dns', onChangeSub, initialDns =
                   <div className="oid-rec-row" key={rec.id}>
                     <span className="oid-rec-type">{rec.type}</span>
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{rec.name || '@'}</span>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text-2)' }}>
+                    <span className="oid-rec-value" style={{ overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text-2)' }}>
                       {rec.priority != null && rec.type === 'MX' ? `${rec.priority} ` : ''}{rec.value || rec.content}
                     </span>
                     <span className="oid-rec-ttl" style={{ color: 'var(--muted-fg)' }}>{rec.ttl || 300}s</span>
-                    <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                    <div className="oid-rec-actions" style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => startEdit(rec)}>
                         Edit
                       </button>
@@ -1039,11 +1043,6 @@ export default function OpenIndoDashboard() {
 
   // State tab Daftar Baru (.indo.dev) + Bulk Check & Bulk Register
   const [registerMode, setRegisterMode] = useState('single'); // single | bulk
-  const [regInput, setRegInput] = useState('');
-  const [regBusy, setRegBusy] = useState(false);
-  const [regResult, setRegResult] = useState(null);
-  const [regErr, setRegErr] = useState('');
-  const [claiming, setClaiming] = useState(false);
   const [bulkInput, setBulkInput] = useState('');
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkResults, setBulkResults] = useState([]);
@@ -1052,10 +1051,14 @@ export default function OpenIndoDashboard() {
   const [bulkRegBusy, setBulkRegBusy] = useState(false);
   const [bulkSummary, setBulkSummary] = useState(null);
   const [bulkElig, setBulkElig] = useState(null);
-  const [starGateOpen, setStarGateOpen] = useState(false);
+  const [bulkGateOpen, setBulkGateOpen] = useState(false);
   const [ghStatus, setGhStatus] = useState(null);
-
   const me = packData?.me || null;
+  const {
+    input: regInput, setInput: setRegInput, check: cekIndoDev, loading: regBusy,
+    result: regResult, err: regErr, claiming, approval, gateProps,
+  } = useDomainClaim({ user: me, ghStatus, setGhStatus, medium: 'dashboard', onSuccess: showRegistered, confirmCheckout: false });
+
   const directSeqRef = useRef(0);
 
   const goRoute = useCallback((nextTab, nextSlug = '', { replace = false, preserveHandoff = false, sub = 'dns', mode = 'single' } = {}) => {
@@ -1067,18 +1070,19 @@ export default function OpenIndoDashboard() {
     if (preserveHandoff && typeof window !== 'undefined') {
       const cur = new URLSearchParams(window.location.search);
       const keep = new URLSearchParams();
-      for (const k of ['type', 'name', 'value']) {
+      for (const k of cleanTab === 'register' ? ['claim'] : ['type', 'name', 'value']) {
         if (cur.get(k)) keep.set(k, cur.get(k));
       }
       if (keep.toString()) extra = `?${keep.toString()}`;
     }
     const url = buildDashboardPath(cleanTab, cleanSlug, extra, cleanSub, cleanMode);
     if (typeof window !== 'undefined') {
+      const current = parseDashboardRoute(window.location.pathname, window.location.search);
       const curFull = window.location.pathname + window.location.search;
       if (curFull !== url) {
         try { window.history[replace ? 'replaceState' : 'pushState']({ tab: cleanTab, domainSlug: cleanSlug, domainSub: cleanSub, registerMode: cleanMode }, '', url); } catch {}
       }
-      if (cleanSlug !== selectedName || cleanTab !== tab) {
+      if (cleanSlug !== current.domainSlug || cleanTab !== current.tab) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
@@ -1087,11 +1091,13 @@ export default function OpenIndoDashboard() {
     setDomainSub(cleanSub);
     setRegisterMode(cleanMode);
     if (!cleanSlug) {
+      directSeqRef.current++;
+      setDirectLoading(false);
       setDirectDom(null);
       setDirectDns(null);
       setDirectMissing(false);
     }
-  }, [selectedName, tab]);
+  }, []);
 
   const loadSingleDomain = useCallback(async (slug) => {
     if (!slug) return;
@@ -1107,7 +1113,7 @@ export default function OpenIndoDashboard() {
       if (seq !== directSeqRef.current) return;
       if (domRes.ok && domRes.domain) {
         setDirectDom(domRes.domain);
-        setDirectDns(dnsRes.ok ? { records: dnsRes.records || [], delegasi_ke_kita: dnsRes.delegasi_ke_kita !== false } : null);
+        setDirectDns(dnsRes.ok && Array.isArray(dnsRes.records) ? { domain: domRes.domain.domain_name.toLowerCase(), records: dnsRes.records, delegasi_ke_kita: dnsRes.delegasi_ke_kita !== false } : null);
         setDirectMissing(false);
       } else if (domRes.status === 404) {
         setDirectDom(null);
@@ -1144,7 +1150,7 @@ export default function OpenIndoDashboard() {
           setPackData((prev) => ({ ...(prev || {}), me: resolvedMe }));
           if (domRes.ok && domRes.domain) {
             setDirectDom(domRes.domain);
-            setDirectDns(dnsRes.ok ? { records: dnsRes.records || [], delegasi_ke_kita: dnsRes.delegasi_ke_kita !== false } : null);
+            setDirectDns(dnsRes.ok && Array.isArray(dnsRes.records) ? { domain: domRes.domain.domain_name.toLowerCase(), records: dnsRes.records, delegasi_ke_kita: dnsRes.delegasi_ke_kita !== false } : null);
             setDirectMissing(false);
           } else if (domRes.status === 404) {
             setDirectDom(null);
@@ -1207,6 +1213,8 @@ export default function OpenIndoDashboard() {
       setDomainSub(parsed.domainSub || 'dns');
       setRegisterMode(parsed.registerMode || 'single');
       initialSlug = parsed.domainSlug;
+      const claim = new URLSearchParams(window.location.search).get('claim');
+      if (parsed.tab === 'register' && parsed.registerMode !== 'bulk' && claim) cekIndoDev(claim);
       if (parsed.legacyQuery || (parsed.tab === 'domains' && parsed.domainSlug && !/\/(dns|nameservers|settings)\/?$/.test(window.location.pathname))) {
         goRoute(parsed.tab, parsed.domainSlug, { replace: true, preserveHandoff: true, sub: parsed.domainSub || 'dns', mode: parsed.registerMode || 'single' });
       }
@@ -1256,62 +1264,13 @@ export default function OpenIndoDashboard() {
     window.location.href = '/';
   }
 
-  async function cekIndoDev(rawVal) {
-    const clean = String(rawVal ?? regInput).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/\.indo\.dev$/, '');
-    if (!clean) return;
-    setRegBusy(true);
-    setRegErr('');
-    try {
-      const r = await fetch(`${REGISTRY_API}/api/check?name=${encodeURIComponent(clean + '.indo.dev')}`, { cache: 'no-store' });
-      const d = await r.json();
-      if (!r.ok || !d.ok) {
-        setRegResult(null);
-        setRegErr(d.error || 'Format nama tidak sah. Pakai huruf kecil, angka, dan tanda hubung (minimal 5 karakter).');
-      } else {
-        setRegResult(d);
-      }
-    } catch {
-      setRegResult(null);
-      setRegErr('Layanan pengecekan sedang tidak terjangkau. Coba lagi sebentar.');
-    } finally {
-      setRegBusy(false);
-    }
-  }
-
-  async function daftarIndoDev(skipGate = false) {
-    if (!regResult?.domain) return;
-    if (Number(regResult.price_create_idr) > 0) {
-      navigasiUtm(`https://app.indo.domains/search/?q=${encodeURIComponent(regResult.domain)}`, { medium: 'dashboard', content: 'indo-domains' });
-      return;
-    }
-    if (!skipGate && (!ghStatus?.connected || !ghStatus?.starred)) {
-      setStarGateOpen(true);
-      return;
-    }
-    setClaiming(true);
-    try {
-      const r = await api('/api/domains/register', {
-        method: 'POST',
-        body: JSON.stringify({ domain_name: regResult.domain, duration_years: 1 }),
-      });
-      if (!r.ok) {
-        if (r.error === 'wajib_github' || r.error === 'wajib_star_github') {
-          setGhStatus(r.error === 'wajib_star_github' ? { connected: true, login: r.github_login, starred: false } : { connected: false, login: null, starred: false });
-          setStarGateOpen(true);
-          return;
-        }
-        setNotice({ ok: false, text: r.message || r.error || 'Pendaftaran belum bisa diproses.' });
-      } else {
-        setNotice({ ok: true, text: `${regResult.domain} berhasil didaftarkan! Sekarang kamu bisa langsung atur DNS-nya di sini.` });
-        const target = regResult.domain;
-        setRegResult(null);
-        setRegInput('');
-        await loadAll({ silent: true });
-        goRoute('domains', target);
-      }
-    } finally {
-      setClaiming(false);
-    }
+  function showRegistered(domain) {
+    setNotice({ ok: true, text: t(`${domain} berhasil didaftarkan.`, `${domain} is registered.`) });
+    setRegInput('');
+    setFilterTld('all');
+    setFilterQ('');
+    goRoute('domains', domain);
+    loadAll({ silent: true });
   }
 
   useEffect(() => {
@@ -1326,8 +1285,8 @@ export default function OpenIndoDashboard() {
     const out = [];
     const seen = new Set();
     for (const item of raw) {
-      const clean = item.replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/\.indo\.dev$/, '').replace(/[^a-z0-9-]/g, '');
-      if (!clean) continue;
+      const clean = domainLabel(item);
+      if (!/^[a-z0-9-]+$/.test(clean)) continue;
       const fqdn = `${clean}.indo.dev`;
       if (!seen.has(fqdn)) {
         seen.add(fqdn);
@@ -1338,12 +1297,19 @@ export default function OpenIndoDashboard() {
     return out;
   }, [bulkInput]);
 
+  function resetBulkResults(value) {
+    setBulkInput(value);
+    setBulkResults([]);
+    setBulkSelected([]);
+    setBulkSummary(null);
+    setBulkErr('');
+  }
+
   async function runBulkCheck(e) {
     if (e) e.preventDefault();
-    if (!parsedBulkNames.length) return;
+    if (!parsedBulkNames.length || bulkBusy || bulkRegBusy) return;
+    resetBulkResults(bulkInput);
     setBulkBusy(true);
-    setBulkErr('');
-    setBulkSummary(null);
     try {
       const r = await api('/api/domains/bulk-check', {
         method: 'POST',
@@ -1352,7 +1318,7 @@ export default function OpenIndoDashboard() {
       if (!r.ok) {
         setBulkErr(r.message || r.error || 'Gagal memeriksa domain massal.');
       } else {
-        const list = Array.isArray(r.results) ? r.results : [];
+        const list = Array.isArray(r.results) ? r.results.filter((row) => parsedBulkNames.includes(row?.domain)) : [];
         setBulkResults(list);
         setBulkSelected(list.filter((x) => x.free_eligible).slice(0, 20).map((x) => x.domain));
       }
@@ -1362,9 +1328,9 @@ export default function OpenIndoDashboard() {
   }
 
   async function runBulkRegister(skipGate = false) {
-    if (!bulkSelected.length) return;
+    if (!bulkSelected.length || bulkRegBusy || bulkBusy || tab !== 'register' || registerMode !== 'bulk') return;
     if (!skipGate && (!ghStatus?.connected || !ghStatus?.starred)) {
-      setStarGateOpen(true);
+      setBulkGateOpen(true);
       return;
     }
     setBulkRegBusy(true);
@@ -1377,7 +1343,7 @@ export default function OpenIndoDashboard() {
       if (!r.ok) {
         if (r.error === 'wajib_github' || r.error === 'wajib_star_github') {
           setGhStatus(r.error === 'wajib_star_github' ? { connected: true, login: r.github_login, starred: false } : { connected: false, login: null, starred: false });
-          setStarGateOpen(true);
+          setBulkGateOpen(true);
           return;
         }
         if (r.error === 'bulk_min_developed_domains') {
@@ -1424,7 +1390,7 @@ export default function OpenIndoDashboard() {
 
   const selectedDom = useMemo(() => {
     if (!selectedName) return null;
-    const exact = domains.find((d) => d.domain_name.toLowerCase() === selectedName.toLowerCase());
+    const exact = selectedDomain(domains, selectedName);
     if (exact) return exact;
     if (directDom && directDom.domain_name.toLowerCase() === selectedName.toLowerCase()) return directDom;
     return null;
@@ -1574,8 +1540,8 @@ export default function OpenIndoDashboard() {
   const initial = ((me?.nama || me?.email || '?')[0] || '?').toUpperCase();
 
   return (
-    <div className="oid-shell" data-collapsed={collapsed ? '1' : '0'}>
-      <aside className="oid-sidebar">
+    <div className="oid-shell">
+      <aside className="oid-sidebar" data-collapsed={collapsed ? '1' : '0'}>
         <div className="oid-side-head">
           <a className="oid-brand-link" href="/" aria-label="OpenIndo">
             <Logo className="logo-svg" label="" />
@@ -1613,7 +1579,7 @@ export default function OpenIndoDashboard() {
       <div className="oid-col">
         <header className="oid-topbar">
           <div className="oid-topbar-left">
-            <button type="button" className="oid-icon-btn oid-mob-menu-btn" onClick={() => setMobOpen(true)} aria-label="Buka menu">
+            <button type="button" className="oid-icon-btn oid-mob-menu-btn" onClick={() => setMobOpen(true)} aria-label={t('Buka menu', 'Open menu')} aria-expanded={mobOpen}>
               <Ikon d={IC.menu} />
             </button>
             <div className="oid-crumb">
@@ -1637,8 +1603,9 @@ export default function OpenIndoDashboard() {
             </div>
           </div>
           <div className="oid-topbar-right">
-            <button type="button" className="btn btn-outline btn-sm" disabled={loading || syncingManual} onClick={() => loadAll({ manual: true })} title={t('Sinkronkan ulang domain dari indo.domains', 'Re-sync domains from indo.domains')}>
-              {syncingManual ? t('Menyinkronkan...', 'Syncing...') : t('Sinkronkan', 'Sync')}
+            <button type="button" className="btn btn-outline btn-sm oid-sync-btn" aria-label={t('Sinkronkan', 'Sync')} disabled={loading || syncingManual} onClick={() => loadAll({ manual: true })} title={t('Sinkronkan ulang domain dari indo.domains', 'Re-sync domains from indo.domains')}>
+              <Ikon d={IC.sync} />
+              <span>{syncingManual ? t('Menyinkronkan...', 'Syncing...') : t('Sinkronkan', 'Sync')}</span>
             </button>
             <button type="button" className="rs-btn-chrome rs-btn-sm" onClick={() => goRoute('register')}>
               {t('+ Daftar .indo.dev', '+ Register .indo.dev')}
@@ -1651,7 +1618,7 @@ export default function OpenIndoDashboard() {
 
         <div className="oid-content">
           {notice && (
-            <div className={`dev-alert ${notice.ok ? 'ok' : 'bad'}`} style={{ maxWidth: '100%', marginTop: 0, marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div role="status" className={`dev-alert ${notice.ok ? 'ok' : 'bad'}`} style={{ maxWidth: '100%', marginTop: 0, marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
               <span>{notice.text}</span>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setNotice(null)}>Tutup</button>
             </div>
@@ -1827,7 +1794,7 @@ export default function OpenIndoDashboard() {
                   dom={selectedDom}
                   activeSub={domainSub}
                   onChangeSub={(nextSub) => goRoute('domains', selectedDom.domain_name, { sub: nextSub })}
-                  initialDns={directDns}
+                  initialDns={directDns?.domain === selectedName ? directDns : null}
                   onRefresh={() => loadAll({ silent: true })}
                   onNotice={setNotice}
                 />
@@ -2039,7 +2006,8 @@ export default function OpenIndoDashboard() {
                         className="oid-textarea"
                         rows={5}
                         value={bulkInput}
-                        onChange={(e) => setBulkInput(e.target.value)}
+                        disabled={bulkBusy || bulkRegBusy || bulkGateOpen}
+                        onChange={(e) => resetBulkResults(e.target.value)}
                         placeholder={'proyekku\nstudiokarya.indo.dev\naplikasiweb\ndashboardku'}
                         spellCheck={false}
                       />
@@ -2049,11 +2017,11 @@ export default function OpenIndoDashboard() {
                         </span>
                         <div style={{ display: 'flex', gap: 8 }}>
                           {bulkInput && (
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => { setBulkInput(''); setBulkResults([]); setBulkSelected([]); setBulkSummary(null); setBulkErr(''); }}>
+                            <button type="button" className="btn btn-outline btn-sm" disabled={bulkBusy || bulkRegBusy || bulkGateOpen} onClick={() => resetBulkResults('')}>
                               {t('Bersihkan', 'Clear')}
                             </button>
                           )}
-                          <button type="submit" className="btn btn-primary btn-sm" disabled={bulkBusy || !parsedBulkNames.length}>
+                          <button type="submit" className="btn btn-primary btn-sm" disabled={bulkBusy || bulkRegBusy || bulkGateOpen || !parsedBulkNames.length}>
                             {bulkBusy ? t('Memeriksa massal...', 'Checking...') : t(`Cek Massal (${parsedBulkNames.length})`, `Bulk Check (${parsedBulkNames.length})`)}
                           </button>
                         </div>
@@ -2103,6 +2071,7 @@ export default function OpenIndoDashboard() {
                               <button
                                 type="button"
                                 className="btn btn-outline btn-sm"
+                                disabled={bulkRegBusy || bulkGateOpen}
                                 onClick={() => setBulkSelected(bulkSelected.length === Math.min(20, freeAvail.length) ? [] : freeAvail.slice(0, 20).map((x) => x.domain))}
                               >
                                 {bulkSelected.length === Math.min(20, freeAvail.length) ? t('Batal pilih semua', 'Deselect all') : t('Pilih semua gratis', 'Select all free')}
@@ -2111,7 +2080,7 @@ export default function OpenIndoDashboard() {
                             <button
                               type="button"
                               className="btn btn-primary btn-sm"
-                              disabled={!canBulkReg || bulkRegBusy || !bulkSelected.length}
+                              disabled={!canBulkReg || bulkRegBusy || bulkGateOpen || !bulkSelected.length}
                               title={!canBulkReg ? `Butuh minimal ${minReq} domain aktif/dikembangkan (${devCount}/${minReq})` : undefined}
                               onClick={() => runBulkRegister(false)}
                             >
@@ -2131,7 +2100,7 @@ export default function OpenIndoDashboard() {
                               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                                 <input
                                   type="checkbox"
-                                  disabled={!row.free_eligible}
+                                  disabled={!row.free_eligible || bulkRegBusy || bulkGateOpen}
                                   checked={checked}
                                   onChange={() => {
                                     setBulkSelected((prev) =>
@@ -2153,7 +2122,7 @@ export default function OpenIndoDashboard() {
                                     : row.free_eligible
                                       ? t('Tersedia · Gratis', 'Available · Free')
                                       : row.available
-                                        ? rp(row.price_create_idr)
+                                        ? displayPrice(row.price_create_idr, isEn)
                                         : row.status === 'active'
                                           ? t('Terdaftar', 'Registered')
                                           : t('Tidak tersedia', 'Unavailable')}
@@ -2198,6 +2167,7 @@ export default function OpenIndoDashboard() {
                   <input
                     className="hero-search-input"
                     value={regInput}
+                    disabled={approval.disabled}
                     onChange={(e) => setRegInput(e.target.value)}
                     placeholder={t('namaproyek', 'yourproject')}
                     aria-label={t('Cari nama domain .indo.dev', 'Search .indo.dev domain name')}
@@ -2208,7 +2178,7 @@ export default function OpenIndoDashboard() {
                     <span className="hero-ext-prod">.indo.dev</span>
                     <span className="hero-ext-pill">{t('Gratis 5+ huruf', 'Free 5+ chars')}</span>
                   </span>
-                  <button type="submit" className="btn btn-primary hero-search-btn" disabled={regBusy || !regInput.trim()}>
+                  <button type="submit" className="btn btn-primary hero-search-btn" disabled={approval.disabled || regBusy || !regInput.trim()}>
                     {regBusy ? t('Memeriksa...', 'Checking...') : t('Cek domain', 'Check domain')}
                   </button>
                 </form>
@@ -2217,7 +2187,7 @@ export default function OpenIndoDashboard() {
                   <div className="hero-search-chips">
                     <span className="hero-rail-label">{t('Coba', 'Try')}</span>
                     {CHIPS.map((c) => (
-                      <button key={c} type="button" className="hero-chip" onClick={() => { setRegInput(c); cekIndoDev(c); }}>
+                      <button key={c} type="button" className="hero-chip" disabled={approval.disabled} onClick={() => cekIndoDev(c)}>
                         {c}<span className="hero-chip-ext">.indo.dev</span>
                       </button>
                     ))}
@@ -2227,34 +2197,11 @@ export default function OpenIndoDashboard() {
                 {regErr && <div className="dev-alert bad" style={{ marginTop: 10 }}>{regErr}</div>}
 
                 {regResult && (
-                  <div className={`hero-dock-result ${regResult.available ? 'ok' : 'bad'}`}>
-                    <div>
-                      <p className="dev-res-domain">
-                        {regResult.domain}
-                        <span className={`dev-res-badge ${regResult.available ? 'ok' : (regResult.status === 'active' ? 'bad' : 'warn')}`}>
-                          {regResult.available ? t('Tersedia', 'Available') : regResult.status === 'active' ? t('Terdaftar', 'Registered') : regResult.status === 'reserved' ? t('Dicadangkan', 'Reserved') : t('Dibatasi', 'Restricted')}
-                        </span>
-                      </p>
-                      <p className="dev-res-meta">
-                        {regResult.available
-                          ? isEn
-                            ? `${Number(regResult.price_create_idr) === 0 ? 'Free' : rp(regResult.price_create_idr)} / first year · Renewal ${Number(regResult.price_renew_idr) === 0 ? 'Free' : rp(regResult.price_renew_idr)}/yr`
-                            : `${rp(regResult.price_create_idr)} / tahun pertama · Perpanjangan ${rp(regResult.price_renew_idr)}/tahun`
-                          : regResult.notes}
-                      </p>
-                    </div>
-                    <div className="dev-res-actions">
-                      {regResult.available ? (
-                        <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={() => daftarIndoDev(false)}>
-                          {claiming ? t('Mendaftarkan...', 'Registering...') : Number(regResult.price_create_idr) === 0 ? t('Klaim gratis sekarang', 'Claim free now') : t('Checkout di indo.domains', 'Checkout on indo.domains')}
-                        </button>
-                      ) : (
-                        <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(regResult.domain)}`}>
-                          {t('Lihat WHOIS & RDAP', 'View WHOIS & RDAP')}
-                        </a>
-                      )}
-                    </div>
-                  </div>
+                  <DomainResult result={regResult} approval={approval}>
+                    <button type="button" className="btn btn-primary btn-sm" disabled={!approval.canSubmit} onClick={approval.onClaim}>
+                      {claiming ? t('Mendaftarkan...', 'Registering...') : Number(regResult.price_create_idr) === 0 ? t('Klaim gratis sekarang', 'Claim free now') : t('Checkout di indo.domains', 'Checkout on indo.domains')}
+                    </button>
+                  </DomainResult>
                 )}
               </div>
               )}
@@ -2327,25 +2274,38 @@ export default function OpenIndoDashboard() {
           <div className="oid-mob-drawer-panel">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <Logo className="logo-svg" label="" />
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => setMobOpen(false)}>Tutup</button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setMobOpen(false)}>{t('Tutup', 'Close')}</button>
             </div>
             {renderNav(true)}
+            <div className="oid-side-foot">
+              <a className="btn btn-outline btn-sm" href="/#starter-pack">{t('Buka Starter Pack', 'Open Starter Pack')}</a>
+              <button type="button" className="btn btn-outline btn-sm" onClick={logout}>{t('Keluar', 'Sign out')}</button>
+            </div>
           </div>
         </div>
       )}
-      <GitHubStarModal
-        open={starGateOpen}
-        domain={regResult?.domain || ''}
-        user={me}
-        githubStatus={ghStatus}
-        nextPath="/dashboard/?tab=register"
-        onStatusChange={(st) => setGhStatus(st)}
-        onClose={() => setStarGateOpen(false)}
-        onProceed={() => {
-          setStarGateOpen(false);
-          daftarIndoDev(true);
-        }}
-      />
+      {bulkGateOpen ? (
+        <GitHubStarModal
+          key="bulk"
+          open
+          domain={bulkSelected.length === 1 ? bulkSelected[0] : t(`${bulkSelected.length} domain .indo.dev`, `${bulkSelected.length} .indo.dev domains`)}
+          user={me}
+          githubStatus={ghStatus}
+          nextPath="/dashboard/register/bulk/"
+          onStatusChange={setGhStatus}
+          onClose={() => setBulkGateOpen(false)}
+          onProceed={() => {
+            setBulkGateOpen(false);
+            runBulkRegister(true);
+          }}
+        />
+      ) : (
+        <GitHubStarModal
+          key="single"
+          {...gateProps}
+          nextPath={`/dashboard/?tab=register&claim=${encodeURIComponent(regResult?.label || '')}`}
+        />
+      )}
     </div>
   );
 }

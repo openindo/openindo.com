@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { OpenIndoEmblem } from './OpenIndoCanvases';
 import { useBahasa } from './BahasaProvider';
+import { DomainResult, useDomainSearch } from './IndoDevSearch';
 import { navigasiUtm } from '@/lib/site';
 import './indodev.css';
 
-const REGISTRY_API = 'https://registry.openindo.com';
 const CHIPS = ['proyek', 'studio', 'karya', 'warung', 'pelita'];
 const SLIDE_MS = 8000;
 
@@ -84,23 +84,16 @@ function IkonKanan() {
   );
 }
 
-export default function IndoDevHeroSearch({ me }) {
+export default function IndoDevHeroSearch({ me, catalog }) {
   const { isEn, t } = useBahasa();
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
   const touchStartX = useRef(null);
 
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [err, setErr] = useState('');
-  const [claiming, setClaiming] = useState(false);
-  const [claimMsg, setClaimMsg] = useState(null);
+  const { input, setInput, check, loading, result, err } = useDomainSearch();
 
-  const rp = (n) => (Number(n) === 0 ? t('Gratis', 'Free') : 'Rp ' + Number(n).toLocaleString(isEn ? 'en-US' : 'id-ID'));
-
-  const isInteractingWithDomain = slideIdx === 0 && (inputFocused || input.trim().length > 0 || !!result || loading || claiming);
+  const isInteractingWithDomain = slideIdx === 0 && (inputFocused || input.trim().length > 0 || !!result || loading);
   const autoPaused = paused || isInteractingWithDomain;
 
   const keSlide = useCallback((idx) => {
@@ -115,40 +108,7 @@ export default function IndoDevHeroSearch({ me }) {
     return () => clearInterval(timer);
   }, [autoPaused, slideIdx]);
 
-  async function cekNama(raw) {
-    const clean = String(raw ?? input)
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, '')
-      .replace(/\/.*$/, '')
-      .replace(/\.indo\.dev$/, '');
-    if (!clean) return;
-    setLoading(true);
-    setErr('');
-    setClaimMsg(null);
-    try {
-      const r = await fetch(`${REGISTRY_API}/api/check?name=${encodeURIComponent(clean + '.indo.dev')}`, { cache: 'no-store' });
-      const d = await r.json();
-      if (!r.ok || !d.ok) {
-        setResult(null);
-        setErr(d.error || t('Format nama tidak sah. Pakai huruf kecil, angka, dan tanda hubung.', 'Invalid name format. Use lowercase letters, numbers, and hyphens.'));
-      } else {
-        setResult(d);
-      }
-    } catch {
-      setResult(null);
-      setErr(t('Layanan pengecekan sedang tidak terjangkau. Coba beberapa saat lagi.', 'Lookup service is temporarily unreachable. Please try again shortly.'));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function pilihChip(nama) {
-    setInput(nama);
-    cekNama(nama);
-  }
-
-  async function daftar() {
+  function daftar() {
     if (!result?.domain) return;
     if (Number(result.price_create_idr) > 0) {
       if (!me) {
@@ -166,7 +126,7 @@ export default function IndoDevHeroSearch({ me }) {
   const slideTabs = [
     { id: 'indodev', label: '.indo.dev' },
     { id: 'partners', label: 'Starter Pack' },
-    { id: 'catalog', label: t('259+ Free Tier', '259+ Free Tiers') },
+    { id: 'catalog', label: t(`${catalog.services}+ Free Tier`, `${catalog.services}+ Free Tiers`) },
     { id: 'community', label: t('Komunitas', 'Community') },
   ];
 
@@ -302,7 +262,7 @@ export default function IndoDevHeroSearch({ me }) {
           <>
             <a className="rs-pill" href="/free/">
               <span className="rs-pill-badge">KATALOG</span>
-              <span>{t('255 layanan di 20 kategori · diperbarui terbuka', '255 services across 20 categories · open directory')}</span>
+              <span>{t(`${catalog.services} layanan di ${catalog.categories} kategori · diperbarui terbuka`, `${catalog.services} services across ${catalog.categories} categories · open directory`)}</span>
             </a>
             <h1>
               <span className="lp-pre">{t('Free tier & kredit developer', 'Free tiers & developer credits')}</span>
@@ -374,7 +334,7 @@ export default function IndoDevHeroSearch({ me }) {
       {/* Dock bawah kontekstual sesuai slide aktif */}
       {activeId === 'indodev' && (
         <div className="hero-search-dock">
-          <form className="hero-search-surface" onSubmit={(e) => { e.preventDefault(); cekNama(input); }}>
+          <form className="hero-search-surface" onSubmit={(e) => { e.preventDefault(); check(input); }}>
             <span className="hero-search-icon"><IkonCari /></span>
             <input
               className="hero-search-input"
@@ -405,7 +365,7 @@ export default function IndoDevHeroSearch({ me }) {
                   key={c}
                   type="button"
                   className={`hero-chip${result?.label === c ? ' is-active' : ''}`}
-                  onClick={() => pilihChip(c)}
+                  onClick={() => check(c)}
                 >
                   {c}<span className="hero-chip-ext">.indo.dev</span>
                 </button>
@@ -432,60 +392,12 @@ export default function IndoDevHeroSearch({ me }) {
           {err && <div className="dev-alert bad" style={{ marginTop: 10 }}>{err}</div>}
 
           {result && (
-            <div className={`hero-dock-result ${result.available ? 'ok' : 'bad'}`}>
-              <div>
-                <p className="dev-res-domain">
-                  {result.domain}
-                  <span className={`dev-res-badge ${result.available ? 'ok' : (result.status === 'active' ? 'bad' : 'warn')}`}>
-                    {result.available
-                      ? t('Tersedia', 'Available')
-                      : result.status === 'active'
-                        ? t('Terdaftar', 'Registered')
-                        : result.status === 'reserved'
-                          ? t('Dicadangkan', 'Reserved')
-                          : t('Dibatasi', 'Restricted')}
-                  </span>
-                </p>
-                <p className="dev-res-meta">
-                  {result.available
-                    ? isEn
-                      ? `${rp(result.price_create_idr)} / first year · Renewal ${rp(result.price_renew_idr)}/yr`
-                      : `${rp(result.price_create_idr)} / tahun pertama · Perpanjangan ${rp(result.price_renew_idr)}/tahun`
-                    : result.notes}
-                </p>
-              </div>
-              <div className="dev-res-actions">
-                {result.available ? (
-                  <button type="button" className="btn btn-primary btn-sm" disabled={claiming} onClick={daftar}>
-                    {claiming
-                      ? t('Mendaftarkan...', 'Registering...')
-                      : me
-                        ? (Number(result.price_create_idr) === 0 ? t('Klaim gratis', 'Claim free') : t('Checkout di indo.domains', 'Checkout on indo.domains'))
-                        : t('Masuk & daftarkan', 'Sign in & register')}
-                  </button>
-                ) : (
-                  <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(result.domain)}`}>
-                    {t('Lihat WHOIS & RDAP', 'View WHOIS & RDAP')}
-                  </a>
-                )}
-              </div>
-            </div>
-          )}
-
-          {claimMsg && (
-            <div className={`dev-alert ${claimMsg.ok ? 'ok' : 'bad'}`} style={{ marginTop: 10 }}>
-              <div>{claimMsg.text}</div>
-              {claimMsg.ok && claimMsg.domain && (
-                <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <a className="btn btn-primary btn-sm" href={`/dashboard/?open=${encodeURIComponent(claimMsg.domain)}`}>
-                    {t('Kelola DNS di Dashboard OpenIndo', 'Manage DNS in OpenIndo Dashboard')}
-                  </a>
-                  <a className="btn btn-outline btn-sm" href={`/dev/whois/?d=${encodeURIComponent(claimMsg.domain)}`}>
-                    {t('Cek WHOIS & RDAP', 'Check WHOIS & RDAP')}
-                  </a>
-                </div>
-              )}
-            </div>
+            <DomainResult result={result}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={daftar}>
+                {!me ? t('Masuk & daftarkan', 'Sign in & register')
+                  : Number(result.price_create_idr) === 0 ? t('Klaim gratis', 'Claim free') : t('Checkout di indo.domains', 'Checkout on indo.domains')}
+              </button>
+            </DomainResult>
           )}
         </div>
       )}
@@ -532,7 +444,7 @@ export default function IndoDevHeroSearch({ me }) {
           <div className="hero-search-rail">
             <div className="hero-search-chips">
               <span className="hero-rail-label">{t('Terbuka', 'Open')}</span>
-              <a className="hero-chip" href="/free/">{t('Jelajahi 20 kategori lengkap', 'Browse all 20 categories')}</a>
+              <a className="hero-chip" href="/free/">{t(`Jelajahi ${catalog.categories} kategori lengkap`, `Browse all ${catalog.categories} categories`)}</a>
               <a className="hero-chip" href="/open-source/">{t('Proyek Open Source Indonesia', 'Indonesian Open Source Projects')}</a>
             </div>
             <div className="hero-rail-links">

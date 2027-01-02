@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const API_URL = process.env.OPENINDO_EXPLORE_URL || 'https://openindo.com/api/openindo/explore';
+const TRANSPARENCY_URL = process.env.OPENINDO_TRANSPARENCY_URL || 'https://openindo.com/api/openindo/transparency';
 const ROOT = process.cwd();
 const OUT_JSON = path.join(ROOT, 'domains', 'index.json');
 const OUT_MD = path.join(ROOT, 'DOMAINS.md');
@@ -38,42 +39,85 @@ function replaceBlock(filePath, startTag, endTag, inner) {
   return false;
 }
 
-async function main() {
-  const res = await fetch(API_URL, {
-    headers: { Accept: 'application/json', 'User-Agent': 'OpenIndo-Domains-Sync/1.0' },
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!res.ok) throw new Error(`Explore API HTTP ${res.status}`);
-  const data = await res.json();
-  if (!data?.ok || !Array.isArray(data.domains)) {
-    throw new Error('Unexpected explore payload');
+function readCounts(stats, keys) {
+  const counts = {};
+  for (const key of keys) {
+    const raw = stats?.[key];
+    const value = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw;
+    if (!Number.isSafeInteger(value) || value < 0) throw new Error(`Invalid count: ${key}`);
+    counts[key] = value;
   }
+  return counts;
+}
 
-  const stats = {
-    total_domains: Number(data.stats?.total_domains || data.domains.length),
-    active_sites: Number(data.stats?.active_sites || 0),
-    total_builders: Number(data.stats?.total_builders || 0),
-    active_builders: Number(data.stats?.active_builders || 0),
+function parseDirectory(data) {
+  const { domains, builders } = data;
+  const stats = readCounts(data.stats, ['total_domains', 'active_sites', 'total_builders', 'active_builders']);
+  if (!Array.isArray(domains) || domains.length !== stats.total_domains
+      || !domains.every((d) => typeof d?.domain === 'string' && d.domain.endsWith('.indo.dev'))
+      || !Array.isArray(builders)) {
+    throw new Error('Incomplete directory');
+  }
+  return { stats, domains, builders };
+}
+
+function parseTransparency(data) {
+  const { blocked_patterns, forbidden_exact, takedowns } = data;
+  const stats = readCounts(data.stats, [
+    'reserved_labels', 'forbidden_exact_labels', 'blocked_pattern_rules',
+    'total_protected_rules', 'total_takedowns', 'total_aup_consents_logged',
+  ]);
+  const validList = (list, count) => Array.isArray(list) && list.length === count
+    && list.every((item) => typeof item === 'string' && item.length > 0);
+  if (!validList(blocked_patterns, stats.blocked_pattern_rules)
+      || !validList(forbidden_exact, stats.forbidden_exact_labels)
+      || !Array.isArray(takedowns) || takedowns.length !== stats.total_takedowns
+      || !takedowns.every((t) => typeof t?.domain === 'string' && t.domain.length > 0)) {
+    throw new Error('Incomplete transparency log');
+  }
+  return {
+    policy_version: data.policy_version || '1.1',
+    stats, blocked_patterns, forbidden_exact,
+    takedowns: takedowns.map(({ domain, status, reason, date }) => ({ domain, status, reason, date })),
   };
+}
+
+// A failed feed must leave its last complete snapshot in place without blocking the other feed.
+async function fetchFeed(name, url, parse) {
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json', 'User-Agent': 'OpenIndo-Domains-Sync/1.0' },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data?.ok) throw new Error('Invalid payload');
+    return parse(data);
+  } catch (err) {
+    console.warn(`[sync-domains] ${name} sync skipped:`, err.message);
+    return null;
+  }
+}
+
+function writeDirectory(data) {
+  const { stats } = data;
 
   // Public-only normalized domain entries (newest first)
-  const domains = data.domains
-    .filter((d) => d?.domain && String(d.domain).endsWith('.indo.dev'))
-    .map((d) => {
-      const gh = d.owner?.github_login ? String(d.owner.github_login).trim() : null;
-      const handle = gh || (d.owner?.handle ? String(d.owner.handle).trim() : null);
-      return {
-        domain: String(d.domain).toLowerCase(),
-        status: d.is_live ? 'live' : 'parked',
-        mode: d.mode === 'ns' ? 'ns' : 'hosted',
-        registered_at: fmtDate(d.registered_at),
-        owner: handle ? `@${handle.replace(/^@/, '')}` : null,
-        github: gh || null,
-      };
-    });
+  const domains = data.domains.map((d) => {
+    const gh = d.owner?.github_login ? String(d.owner.github_login).trim() : null;
+    const handle = gh || (d.owner?.handle ? String(d.owner.handle).trim() : null);
+    return {
+      domain: String(d.domain).toLowerCase(),
+      status: d.is_live ? 'live' : 'parked',
+      mode: d.mode === 'ns' ? 'ns' : 'hosted',
+      registered_at: fmtDate(d.registered_at),
+      owner: handle ? `@${handle.replace(/^@/, '')}` : null,
+      github: gh || null,
+    };
+  });
 
   // Top builders with active sites
-  const topBuilders = (Array.isArray(data.builders) ? data.builders : [])
+  const topBuilders = data.builders
     .filter((b) => Number(b?.active_sites || 0) > 0)
     .slice(0, 15)
     .map((b, i) => ({
@@ -170,37 +214,22 @@ ${latestEnRows}
   replaceBlock(README_EN, '<!-- DOMAINS_SYNC:START -->', '<!-- DOMAINS_SYNC:END -->', enBlock);
   replaceBlock(README_ID, '<!-- DOMAINS_SYNC:START -->', '<!-- DOMAINS_SYNC:END -->', idBlock);
 
-  // 4. Auto-sync public Blocklist & Moderation Transparency Log (Zero PII, UU PDP compliant)
-  try {
-    const trUrl = process.env.OPENINDO_TRANSPARENCY_URL || 'https://openindo.com/api/openindo/transparency';
-    const trRes = await fetch(trUrl, {
-      headers: { Accept: 'application/json', 'User-Agent': 'OpenIndo-Domains-Sync/1.0' },
-      signal: AbortSignal.timeout(20000),
-    });
-    if (trRes.ok) {
-      const tr = await trRes.json();
-      if (tr?.ok && tr.stats) {
-        const outBlockJson = path.join(ROOT, 'policies', 'blocklist.json');
-        const outBlockMd = path.join(ROOT, 'policies', 'BLOCKLIST_AND_TRANSPARENCY.md');
-        fs.mkdirSync(path.dirname(outBlockJson), { recursive: true });
+  console.log(`Synced ${domains.length} .indo.dev domains (${stats.active_sites} live sites, ${stats.total_builders} builders).`);
+}
 
-        const cleanJson = {
-          policy_version: tr.policy_version || '1.1',
-          stats: tr.stats,
-          blocked_patterns: tr.blocked_patterns || [],
-          forbidden_exact: tr.forbidden_exact || [],
-          takedowns: tr.takedowns || [],
-        };
-        fs.writeFileSync(outBlockJson, JSON.stringify(cleanJson, null, 2) + '\n');
+function writeTransparency(cleanJson) {
+  const outBlockJson = path.join(ROOT, 'policies', 'blocklist.json');
+  const outBlockMd = path.join(ROOT, 'policies', 'BLOCKLIST_AND_TRANSPARENCY.md');
+  fs.mkdirSync(path.dirname(outBlockJson), { recursive: true });
 
-        const tdRows = (cleanJson.takedowns.length
-          ? cleanJson.takedowns.map((t) => `| \`${escMd(t.domain)}\` | \`${escMd(t.status || 'serverHold')}\` | ${escMd(t.reason || 'AUP violation')} | ${t.date || '–'} |`).join('\n')
-          : '| – | – | No suspended domains recorded yet | – |');
+  const tdRows = (cleanJson.takedowns.length
+    ? cleanJson.takedowns.map((t) => `| \`${escMd(t.domain)}\` | \`${escMd(t.status || 'serverHold')}\` | ${escMd(t.reason || 'AUP violation')} | ${escMd(t.date || '–')} |`).join('\n')
+    : '| – | – | No suspended domains recorded yet | – |');
 
-        const patChips = cleanJson.blocked_patterns.map((p) => `\`${escMd(p)}\``).join(', ');
-        const forbChips = cleanJson.forbidden_exact.map((p) => `\`${escMd(p)}\``).join(', ');
+  const patChips = cleanJson.blocked_patterns.map((p) => `\`${escMd(p)}\``).join(', ');
+  const forbChips = cleanJson.forbidden_exact.map((p) => `\`${escMd(p)}\``).join(', ');
 
-        const blockMd = `# Public Blocklist & Moderation Transparency Log
+  const blockMd = `# Public Blocklist & Moderation Transparency Log
 
 Auto-synced from the live OpenIndo registry (\`https://openindo.com/api/openindo/transparency\`). Do not edit manually.
 
@@ -236,15 +265,19 @@ ${patChips}
 
 ${forbChips}
 `;
-        fs.writeFileSync(outBlockMd, blockMd);
-        console.log(`Synced transparency log (${cleanJson.stats.total_protected_rules} protection rules, ${cleanJson.takedowns.length} takedowns).`);
-      }
-    }
-  } catch (e) {
-    console.warn('[sync-domains] transparency sync skipped:', e.message);
-  }
+  fs.writeFileSync(outBlockJson, JSON.stringify(cleanJson, null, 2) + '\n');
+  fs.writeFileSync(outBlockMd, blockMd);
+  console.log(`Synced transparency log (${cleanJson.stats.total_protected_rules} protection rules, ${cleanJson.takedowns.length} takedowns).`);
+}
 
-  console.log(`Synced ${domains.length} .indo.dev domains (${stats.active_sites} live sites, ${stats.total_builders} builders).`);
+async function main() {
+  const [directory, transparency] = await Promise.all([
+    fetchFeed('explore', API_URL, parseDirectory),
+    fetchFeed('transparency', TRANSPARENCY_URL, parseTransparency),
+  ]);
+  if (!directory && !transparency) throw new Error('No valid snapshots to sync');
+  if (directory) writeDirectory(directory);
+  if (transparency) writeTransparency(transparency);
 }
 
 main().catch((err) => {

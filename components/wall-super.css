@@ -195,6 +195,9 @@
 }
 
 /* Single-Canvas 3D Globe Stage */
+.ws-globe-wrap {
+  position: relative;
+}
 .ws-canvas {
   position: relative;
   width: 100%;
@@ -303,6 +306,18 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62);
   padding: 14px;
+}
+.ws-popover.on-left {
+  right: auto;
+  left: 18px;
+}
+@media (max-width: 768px) {
+  .ws-popover {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin: 12px;
+  }
 }
 .ws-pop-head {
   display: flex;
