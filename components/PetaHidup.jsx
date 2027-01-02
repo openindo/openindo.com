@@ -32,17 +32,17 @@ function llToVec3(latDeg, lonDeg) {
   };
 }
 
-// Precompute 3D Indo-Pacific graticule polylines once at module load (zero trig allocations per frame!)
+// Precompute full-sphere 3D graticule polylines once at module load (zero trig allocations per frame!)
 const GRATICULE_LINES = (() => {
   const lines = [];
-  for (let lonDeg = 80; lonDeg <= 160; lonDeg += 10) {
+  for (let lonDeg = -180; lonDeg < 180; lonDeg += 15) {
     const pts = [];
-    for (let latDeg = -30; latDeg <= 30; latDeg += 4) pts.push(llToVec3(latDeg, lonDeg));
+    for (let latDeg = -75; latDeg <= 75; latDeg += 5) pts.push(llToVec3(latDeg, lonDeg));
     lines.push({ pts, equator: false });
   }
-  for (let latDeg = -20; latDeg <= 20; latDeg += 10) {
+  for (let latDeg = -60; latDeg <= 60; latDeg += 15) {
     const pts = [];
-    for (let lonDeg = 80; lonDeg <= 160; lonDeg += 4) pts.push(llToVec3(latDeg, lonDeg));
+    for (let lonDeg = -180; lonDeg <= 180; lonDeg += 5) pts.push(llToVec3(latDeg, lonDeg));
     lines.push({ pts, equator: latDeg === 0 });
   }
   return lines;
@@ -573,10 +573,10 @@ export default function PetaHidup({
         drawnPins.push(item);
       }
 
-      // Active radar spotlight pin index
-      const radarElapsed = (now - radarStartRef.current) / 2600;
+      // Active radar spotlight pin index (use monotonic rAF timestamp `now`, always >= 0)
+      const radarElapsed = Math.max(0, now) / 2600;
       const radarIdx = drawnPins.length > 0 ? Math.floor(radarElapsed) % drawnPins.length : -1;
-      const radarPhase = radarElapsed % 1;
+      const radarPhase = radarElapsed - Math.floor(radarElapsed);
 
       const cache = imgCacheRef.current;
       for (let i = 0; i < drawnPins.length; i++) {
@@ -590,7 +590,7 @@ export default function PetaHidup({
 
         // Radar / selected pulse ring
         if (isRadar || isSel) {
-          const pulseR = r + 3 + radarPhase * 18;
+          const pulseR = Math.max(1, r + 3 + radarPhase * 18);
           ctx.beginPath();
           ctx.arc(sx, sy, pulseR, 0, Math.PI * 2);
           ctx.strokeStyle = pin.isLive
@@ -886,7 +886,7 @@ export default function PetaHidup({
             <span>🇮🇩 {t('Indonesia', 'Indonesia')}</span>
             <span className="ws-cnt">({kotaSemua.length})</span>
           </button>
-          {kotaSemua.slice(0, 8).map((k) => (
+          {kotaSemua.slice(0, 7).map((k) => (
             <button
               key={k.nama}
               type="button"
