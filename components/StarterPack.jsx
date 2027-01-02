@@ -609,6 +609,14 @@ export default function StarterPack({ children }) {
               </a>
               <a
                 className="btn btn-ghost"
+                href="https://github.com/openindo/openindo.com/blob/main/policies/BLOCKLIST_AND_TRANSPARENCY.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('Daftar Blokir & Transparansi ↗', 'Blocklist & Transparency ↗')}
+              </a>
+              <a
+                className="btn btn-ghost"
                 href="https://github.com/openindo/openindo.com/tree/main/policies"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -638,8 +646,8 @@ export default function StarterPack({ children }) {
               </h3>
               <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--muted-fg)' }}>
                 {t(
-                  'Dilarang keras untuk penipuan/phishing, judi online (judol), SARA/ujaran kebencian, malware, CSAM, dan pencatutan merek/instansi. Laporan darurat ditindak serverHold segera (target < 6 jam, maks. 24 jam).',
-                  'Strictly prohibited for fraud/phishing, online gambling (judol), hate speech/SARA, malware, CSAM, and brand impersonation. Emergency reports receive immediate serverHold (< 6h target, max 24h).'
+                  'Dilarang keras untuk penipuan/phishing, judi online (judol), SARA/ujaran kebencian, malware, CSAM, dan pencatutan merek/instansi. Dilindungi 142.000+ aturan blokir otomatis & tindakan serverHold segera (< 6 jam SLA).',
+                  'Strictly prohibited for fraud/phishing, online gambling (judol), hate speech/SARA, malware, CSAM, and brand impersonation. Protected by 142,000+ automated block rules & immediate serverHold (< 6h SLA).'
                 )}
               </p>
             </div>

@@ -1,9 +1,18 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useBahasa } from './BahasaProvider';
 
 export default function DevPoliciesView() {
   const { isEn, t } = useBahasa();
+  const [tr, setTr] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/openindo/transparency')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.ok) setTr(d); })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="dev-wrap">
@@ -141,6 +150,53 @@ export default function DevPoliciesView() {
           </section>
         </div>
       )}
+
+      <section className="dev-doc" style={{ marginTop: 28 }}>
+        <section>
+          <h2>{t('Daftar Blokir Aktif & Log Transparansi Moderasi (Realtime)', 'Active Blocklist & Moderation Transparency Log (Realtime)')}</h2>
+          <p>
+            {t(
+              'Seluruh aturan proteksi pra-registrasi dan catatan domain yang dikenai status serverHold dipublikasikan secara terbuka tanpa data pribadi (patuh UU PDP & RFC 9537).',
+              'All pre-registration protection rules and suspended (serverHold) domain counts are published openly with zero personal data (UU PDP & RFC 9537 compliant).'
+            )}
+          </p>
+          <ul>
+            <li>
+              <strong>{t('Total aturan blokir & cadangan aktif:', 'Total active protection & block rules:')}</strong>{' '}
+              <code>{(tr?.stats?.total_protected_rules ?? 142258).toLocaleString(isEn ? 'en-US' : 'id-ID')}</code>{' '}
+              ({t('kamus cadangan', 'reserved labels')}: {(tr?.stats?.reserved_labels ?? 141784).toLocaleString(isEn ? 'en-US' : 'id-ID')},{' '}
+              {t('merek/bank/instansi', 'brands/banks/gov')}: {(tr?.stats?.forbidden_exact_labels ?? 423).toLocaleString(isEn ? 'en-US' : 'id-ID')},{' '}
+              {t('pola anti-phishing/judol/ilegal', 'anti-phishing/judol/illegal patterns')}: {tr?.stats?.blocked_pattern_rules ?? 51})
+            </li>
+            <li>
+              <strong>{t('Domain ditangguhkan (serverHold):', 'Suspended (serverHold) domains:')}</strong>{' '}
+              <code>{tr?.stats?.total_takedowns ?? 0}</code>
+            </li>
+            <li>
+              <strong>{t('Dokumen lengkap di GitHub:', 'Full documents on GitHub:')}</strong>{' '}
+              <a href="https://github.com/openindo/openindo.com/blob/main/policies/KEBIJAKAN_PENGGUNAAN.id.md" target="_blank" rel="noopener noreferrer">AUP (ID)</a> ·{' '}
+              <a href="https://github.com/openindo/openindo.com/blob/main/policies/ACCEPTABLE_USE_POLICY.md" target="_blank" rel="noopener noreferrer">AUP (EN)</a> ·{' '}
+              <a href="https://github.com/openindo/openindo.com/blob/main/policies/SYARAT_KETENTUAN_DAN_DISCLAIMER.id.md" target="_blank" rel="noopener noreferrer">Disclaimer (ID)</a> ·{' '}
+              <a href="https://github.com/openindo/openindo.com/blob/main/policies/TERMS_AND_LEGAL_DISCLAIMER.md" target="_blank" rel="noopener noreferrer">Terms (EN)</a> ·{' '}
+              <a href="https://github.com/openindo/openindo.com/blob/main/policies/ABUSE_AND_TAKEDOWN.md" target="_blank" rel="noopener noreferrer">Abuse SLA</a> ·{' '}
+              <a href="https://github.com/openindo/openindo.com/blob/main/policies/BLOCKLIST_AND_TRANSPARENCY.md" target="_blank" rel="noopener noreferrer">{t('Daftar Blokir & Transparansi', 'Blocklist & Transparency')}</a> ·{' '}
+              <a href="/api/openindo/transparency" target="_blank" rel="noopener noreferrer">JSON API</a>
+            </li>
+          </ul>
+          {tr?.takedowns?.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <p><strong>{t('Riwayat domain ditangguhkan (serverHold):', 'Suspended (serverHold) domain log:')}</strong></p>
+              <ul>
+                {tr.takedowns.slice(0, 20).map((item) => (
+                  <li key={`${item.domain}-${item.date}`}>
+                    <code>{item.domain}</code> · <code>{item.status || 'serverHold'}</code> · {item.reason} ({item.date || '–'})
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      </section>
     </div>
   );
 }
