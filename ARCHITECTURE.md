@@ -67,3 +67,4 @@ OpenIndo is built as an open-source, lightweight developer ecosystem that combin
 ### 4. Catalog Freshness Auditing
 - All 259+ free-tier entries live as individual YAML files in `catalog/<category>/<service>.yml` with `source` and `checked` timestamps.
 - `examples/catalog-verifier/verify-freshness.mjs` outputs a machine-readable JSON queue of stale entries that need re-verification.
+- `.github/workflows/refresh-catalog.yml` checks that queue against the official pages every week and opens a pull request with confirmed and changed limits. See [`examples/catalog-verifier/`](examples/catalog-verifier/README.md#scheduled-refresh).
